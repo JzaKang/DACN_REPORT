@@ -1,0 +1,81 @@
+% !TeX root = ../main.tex
+\begin{titlepage}
+% 1. Thiết lập lề riêng cho trang bìa nằm gọn trong khung TikZ
+\newgeometry{left=3.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+
+% 2. Vẽ khung viền
+\AddToShipoutPictureBG*{%
+    \AtPageLowerLeft{%
+        \begin{tikzpicture}[overlay]
+            % Khung ngoài
+            \draw[line width=3pt]
+            (3cm, 2cm) rectangle (\paperwidth-2cm, \paperheight-2cm);
+            % Khung trong
+            \draw[line width=1pt]
+            (3.1cm, 2.1cm) rectangle (\paperwidth-2.1cm, \paperheight-2.1cm);
+        \end{tikzpicture}%
+    }%
+}
+
+\begin{center}
+    \fontsize{13pt}{16pt}\selectfont
+    \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY} \\
+    \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY} \\
+    \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}
+
+    \vspace{0.5cm}
+
+    % Chèn Logo trực tiếp, không dùng môi trường figure
+    \includegraphics[width=3cm]{images/Logo_BK.png}
+
+    \vspace{0.5cm}
+
+    \fontsize{13pt}{16pt}\selectfont
+    \textbf{REPORT} \\
+    \textbf{SPECIALIZED PROJECT} \\
+    \textbf{SEMESTER 261 ACADEMIC YEAR 2026--2027}
+
+    \vspace{0.2cm}
+    \rule{0.85\textwidth}{0.5pt}
+    \vspace{0.2cm}
+    
+    % Sửa dãn dòng cho chữ 18pt (baselineskip 22pt) để không bị đè chữ
+    \fontsize{18pt}{22pt}\selectfont
+    \textcolor{blue}{\textbf{\MakeUppercase{Development of an AI-Integrated System for Personalized and Adaptive Travel Itinerary Planning}}}
+
+    \vspace{0.2cm}
+    \rule{0.85\textwidth}{0.5pt}
+
+    \vspace{0.4cm}
+
+    \fontsize{12pt}{15pt}\selectfont
+    \textbf{MAJOR: COMPUTER SCIENCE}
+
+    \vspace{0.6cm}
+
+    \begin{tabular}{l l}
+        \textbf{COUNCIL:} & <NAME> \\
+        \textbf{SUPERVISORS:} & Assoc. Prof. Dr. VO THI NGOC CHAU \\
+        \textbf{REVIEWER:} & \\
+    \end{tabular}
+    
+    \vspace{0.3cm}
+    \textbf{------o0o------}
+    \vspace{0.3cm}
+
+    \begin{tabular}{l l}
+        \textbf{STUDENT 1:} & NGUYEN QUOC DUY - 2352190 \\
+        \textbf{STUDENT 2:} & TRAN BAO PHUC LONG - 2352703 \\
+        \textbf{STUDENT 3:} & TRAN GIA KHANG - 2352501 \\
+    \end{tabular}
+
+    \vfill % Tự động đẩy dòng địa danh/ngày tháng xuống sát đáy khung
+
+    \fontsize{12pt}{15pt}\selectfont
+    HO CHI MINH CITY, December 2026
+
+\end{center}
+
+% 3. Khôi phục lại lề mặc định cho các trang nội dung sau
+\restoregeometry
+\end{titlepage}

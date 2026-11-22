@@ -1,0 +1,384 @@
+% !TeX root = ../main.tex
+\section{Implementation}
+\subsection{Frontend Implementation}
+
+\subsection{Backend Implementation}
+\label{sec:backend-impl}
+
+\subsubsection{Directory Structure}
+\label{sec:backend-structure}
+
+The Journie backend is built with FastAPI (Python~3.13) and uses \textbf{uv} for dependency
+management. The code is organised by layer: routes only handle HTTP, while services hold the
+business logic and are grouped by feature (constraint extraction and POI retrieval). Because
+services do not depend on HTTP, they can be tested and reused without starting the server.
+
+\begin{figure}[htbp]
+\centering
+\begin{forest}
+  for tree={
+    font=\ttfamily\footnotesize,
+    grow'=0,
+    folder,
+    s sep=1pt,
+    inner ysep=0.6pt,
+    edge={gray!70},
+  }
+  [journie-be/
+    [app/
+      [main.py]
+      [api/
+        [router.py]
+        [routes/
+          [chat.py\quad{\rmfamily\color{gray}POST /chat}]
+          [retrieval.py\quad{\rmfamily\color{gray}POST /retrieval}]
+          [health.py{,} root.py]
+        ]
+      ]
+      [core/
+        [config.py]
+        [errors.py]
+      ]
+      [schemas/
+        [extraction.py]
+        [retrieval.py]
+      ]
+      [services/
+        [gemini.py]
+        [extraction/
+          [prompt.py{,} service.py{,} processing.py]
+          [name\_aliases.csv]
+        ]
+        [retrieval/
+          [service.py{,} db.py{,} candidates.py]
+          [names.py{,} interests.py{,} hours.py]
+          [scoring.py{,} sections.py{,} text.py]
+          [taxonomy.py{,} ingest.py{,} poi.py{,} config.py]
+          [config/
+            [interest\_map.v2.yaml{,} keyword\_map.v1.yaml]
+          ]
+        ]
+      ]
+    ]
+    [db/\quad{\rmfamily\color{gray}schema.sql}]
+    [scripts/\quad{\rmfamily\color{gray}import\_parquet.py{,} coverage\_report.py}]
+    [tests/\quad{\rmfamily\color{gray}unit tests{,} integration/}]
+    [docs/\quad{\rmfamily\color{gray}API.md{,} endpoints/}]
+    [pyproject.toml{,} uv.lock{,} .env.example{,} vercel.json]
+  ]
+\end{forest}
+\caption{Backend directory structure of Journie}
+\label{fig:backend-tree}
+\end{figure}
+
+\begin{itemize}
+  \item \code{app/main.py}: Entry point. It creates the FastAPI application, registers the
+    error handler and routers, and initialises shared resources (HTTP client, database pool).
+  \item \code{app/api/}: HTTP layer.
+    \begin{itemize}
+      \item \code{router.py}: Aggregates the routers of all features.
+      \item \code{routes/}: REST endpoints, one file per feature.
+    \end{itemize}
+  \item \code{app/schemas/}: Pydantic models that validate request and response data.
+  \item \code{app/services/}: Core business logic.
+    \begin{itemize}
+      \item \code{gemini.py}: Client for the Gemini API.
+      \item \code{extraction/}: Pipeline that extracts travel constraints from free text.
+      \item \code{retrieval/}: Pipeline that finds and ranks POIs; its YAML mapping files are
+        stored in \code{config/}.
+    \end{itemize}
+  \item \code{app/core/}: Global configuration (\code{config.py}) and error handling
+    (\code{errors.py}).
+  \item \code{db/}: Database schema initialisation script.
+  \item \code{scripts/}: Data import and data-quality tools.
+  \item \code{tests/}: Unit and integration tests.
+  \item \code{docs/}: API documentation.
+  \item \code{pyproject.toml}, \code{uv.lock}: Project dependencies;
+    \code{.env.example}: Environment variable template; \code{vercel.json}: Deployment
+    configuration.
+\end{itemize}
+
+\paragraph{Main API endpoints.}
+Table~\ref{tab:backend-endpoints} summarises the endpoints currently exposed by the backend.
+Interactive documentation is generated automatically from the Pydantic models and served at
+\code{/docs} (Swagger UI) and \code{/redoc}.
+
+\begin{table}[htbp]
+\centering
+\caption{Main endpoints of the Journie backend}
+\label{tab:backend-endpoints}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Description} \\
+\midrule
+\code{POST} & \code{/chat} & Converts a free-text travel request (Vietnamese or English) into
+  a validated \code{Extraction}, together with the repairs applied, unresolved issues and metadata
+  (model, prompt version, latency, token usage). \\
+\code{POST} & \code{/retrieval} & Takes the \code{extraction} returned by \code{/chat} and
+  returns pinned places, name disambiguation candidates, names not found and ranked sections
+  of POI suggestions, each with explainable score components. No LLM is involved. \\
+\code{GET} & \code{/health} & Liveness check; returns \code{{"status": "ok"}}. \\
+\code{GET} & \code{/} & Root endpoint used to check that the service is up. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+% \paragraph{Request processing pipelines.}
+% Figure~\ref{fig:backend-pipelines} shows how the two business endpoints process a request.
+
+% \begin{figure}[htbp]
+% \centering
+% \begin{tikzpicture}[
+%   node distance=4mm and 3mm,
+%   box/.style={draw, rounded corners=2pt, fill=blue!6, align=center,
+%               font=\scriptsize, minimum height=9mm, text width=20mm},
+%   io/.style={box, fill=gray!12},
+%   arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+%   lbl/.style={font=\footnotesize\bfseries, anchor=west},
+% ]
+%   % /chat pipeline
+%   \node[lbl] (l1) {POST /chat};
+%   \node[io,  below=2mm of l1.south west, anchor=north west] (c0) {Free-text\\request};
+%   \node[box, right=of c0] (c1) {Build system\\prompt};
+%   \node[box, right=of c1] (c2) {Gemini call\\JSON schema,\\temperature 0};
+%   \node[box, right=of c2] (c3) {Pydantic\\validation};
+%   \node[box, right=of c3] (c4) {Deterministic\\repair \&\\diagnostics};
+%   \node[io,  right=of c4] (c5) {Extraction\\+ meta};
+%   \foreach \a/\b in {c0/c1,c1/c2,c2/c3,c3/c4,c4/c5} \draw[arr] (\a) -- (\b);
+
+%   % /retrieval pipeline
+%   \node[lbl, below=8mm of c0.south west, anchor=north west] (l2) {POST /retrieval};
+%   \node[io,  below=2mm of l2.south west, anchor=north west] (r0) {Extraction};
+%   \node[box, right=of r0] (r1) {Resolve names\\(pg\_trgm)};
+%   \node[box, right=of r1] (r2) {Plan interests\\via taxonomy};
+%   \node[box, right=of r2] (r3) {Fetch \& filter\\candidates\\(hours, avoid)};
+%   \node[box, right=of r3] (r4) {Score, rank \&\\diversify\\sections};
+%   \node[io,  right=of r4] (r5) {Pinned +\\sections};
+%   \foreach \a/\b in {r0/r1,r1/r2,r2/r3,r3/r4,r4/r5} \draw[arr] (\a) -- (\b);
+% \end{tikzpicture}
+% \caption{Request processing pipelines of the two business endpoints}
+% \label{fig:backend-pipelines}
+% \end{figure}
+
+% \begin{itemize}
+%   \item \textbf{Constraint extraction (\code{/chat}).} The system prompt is filled with a
+%     reference date (by default, today in the \code{Asia/Ho_Chi_Minh} time zone) so that relative
+%     expressions such as ``next weekend'' can be resolved. Gemini is called with a native
+%     \code{responseJsonSchema} at temperature~0. The output is then validated strictly against
+%     the \code{Extraction} model and passed through a deterministic repair step
+%     (alias canonicalisation, list/constraint synchronisation, detection of conflicts and
+%     missing fields). Prompt-injection attempts inside the user text produce an empty
+%     extraction by design. The configuration is the best one measured on the
+%     project's benchmark dataset (% TODO: cite the evaluation section
+%     83.6\% exact cases). Any change to the prompt, schema or processing therefore requires
+%     re-running the benchmark and incrementing the corresponding version constant.
+
+%   \item \textbf{POI retrieval (\code{/retrieval}).} Retrieval is fully deterministic. Must-visit,
+%     preferred and avoided places are matched by trigram similarity and classified as
+%     \emph{resolved}, \emph{ambiguous} or \emph{not found}. Interests are mapped to taxonomy
+%     nodes; non-standard keywords (e.g.\ a specific dish) are matched through structured columns
+%     or accent-aware full-text search. Opening hours exclude a place only when the hours are
+%     trusted (medium or high confidence and not contradicted); doubtful hours only add a
+%     \code{hours_maybe_closed} flag. Every \code{reason} shown to the user is built from stored
+%     columns, so the system cannot invent facts about a place.
+% \end{itemize}
+
+% \paragraph{Design patterns and mechanisms applied.}
+
+% \begin{itemize}
+%   \item \textbf{Dependency Injection.} Shared objects are provided to routes through FastAPI's
+%     \code{Depends}: \code{get_settings} returns the cached configuration,
+%     \code{get_gemini_client} builds a client from the shared HTTP connection pool, and
+%     \code{get_connection} borrows a database connection from the pool and returns it after
+%     the request (Listing~\ref{lst:backend-di}). Tests replace these providers with
+%     \code{app.dependency_overrides}, for example to inject a Gemini client backed by an
+%     \code{httpx.MockTransport}. The suite therefore needs no API key or network access.
+
+%   \item \textbf{Lifespan-managed shared resources.} A single \code{httpx.AsyncClient} and a
+%     single PostgreSQL connection pool are created once per process and stored in
+%     \code{app.state} (Listing~\ref{lst:backend-lifespan}). Reusing TCP/TLS connections avoids a
+%     new handshake on every request. Redirects are disabled so that the API key header
+%     is never forwarded to another host. The pool starts empty (\code{min_size=0}) and opens
+%     without waiting, so startup never blocks on the database. This suits short-lived serverless
+%     instances.
+
+%   \item \textbf{Standardised error handling (RFC~9457).} All intentional errors are raised as
+%     \code{ProblemError} and rendered as \code{application/problem+json} with a stable
+%     \code{type} slug, for example \code{llm-timeout} (504), \code{llm-rate-limited} (503,
+%     with \code{Retry-After}), \code{invalid-llm-output} (502) or
+%     \code{retrieval-db-unavailable} (503). The client can branch on the slug, while the
+%     \code{detail} text remains human-readable.
+
+%   \item \textbf{Configuration-driven mapping instead of conditional code.} The mapping from
+%     interests to taxonomy categories (\code{interest_map.v2.yaml}) and from keywords to
+%     structured columns such as Michelin status, cuisine or vegetarian options
+%     (\code{keyword_map.v1.yaml}) is stored as versioned data rather than \code{if/elif}
+%     chains. A new sub-category under an existing top level (e.g.\ a new \code{food.*} node) is
+%     picked up without any code change.
+
+%   \item \textbf{Pure functional core.} The steps that decide results (opening-hours checks,
+%     name classification, interest planning, scoring, section assembly) are pure functions
+%     without I/O. They are unit-tested exhaustively, while only the thin SQL layer needs
+%     integration tests.
+
+%   \item \textbf{Explainable scoring.} Each candidate keeps its score components. The final
+%     score is a weighted mean over the components that apply to the request, plus a small
+%     exploration term:
+%     \begin{equation}
+%       \text{score}(p) =
+%       \frac{\sum_{k \in A} w_k\, s_k(p)}{\sum_{k \in A} w_k}
+%       + w_{\text{explore}}\cdot \text{explore}(\text{seed}, p),
+%       \label{eq:backend-score}
+%     \end{equation}
+%     where $A \subseteq \{\text{match}, \text{time\_fit}, \text{proximity}\}$ contains only the
+%     components available for the request (\emph{time\_fit} only when dates or times are given,
+%     \emph{proximity} only when places are already selected), with
+%     $w_{\text{match}}=0.55$, $w_{\text{time\_fit}}=w_{\text{proximity}}=0.15$ and
+%     $w_{\text{explore}}=0.06$. The exploration value is a deterministic hash of the request seed
+%     and the POI identifier. The same request and its following pages therefore keep one
+%     order, while a new seed gives other suggestions. A greedy re-ranking then limits repeated
+%     cuisines, wards and famous places within each window of eight results.
+
+%   \item \textbf{Versioning for reproducibility.} Every response carries the versions of the
+%     components that produced it (\code{prompt_version}, \code{processing_version},
+%     \code{retrieval_version}, the interest/keyword map versions and the dataset
+%     \code{data_version}), so any result can be traced back to the exact configuration.
+% \end{itemize}
+
+% \begin{lstlisting}[style=journiecode, language=Python,
+%   caption={Shared resources created in the application lifespan (\texttt{app/main.py})},
+%   label={lst:backend-lifespan}]
+% @asynccontextmanager
+% async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+%     # One pooled client for outbound LLM calls; redirects stay off so
+%     # the API key header is never forwarded to another host.
+%     async with httpx.AsyncClient(follow_redirects=False) as client:
+%         app.state.http_client = client
+%         pool = create_pool(get_settings())
+%         app.state.db_pool = pool
+%         if pool is None:
+%             yield
+%             return
+%         await pool.open(wait=False)   # never blocks startup on the DB
+%         try:
+%             yield
+%         finally:
+%             await pool.close()
+
+% app = FastAPI(title="Journie API", lifespan=lifespan)
+% register_error_handlers(app)
+% app.include_router(api_router)
+% \end{lstlisting}
+
+% \begin{lstlisting}[style=journiecode, language=Python,
+%   caption={Database connection injected as a dependency (\texttt{routes/retrieval.py})},
+%   label={lst:backend-di}]
+% async def get_connection(request: Request) -> AsyncIterator[AsyncConnection]:
+%     pool = getattr(request.app.state, "db_pool", None)
+%     if pool is None:
+%         raise ProblemError(503, "retrieval-not-configured", ...)
+%     try:
+%         async with pool.connection() as conn:
+%             yield conn
+%     except (PoolTimeout, psycopg.OperationalError) as exc:
+%         raise _unavailable(exc) from exc
+
+% @router.post("")
+% async def retrieval(
+%     body: RetrievalRequest,
+%     conn: Annotated[AsyncConnection, Depends(get_connection)],
+% ) -> RetrievalResponse:
+%     return await retrieve(conn, body)
+% \end{lstlisting}
+
+\subsubsection{Running the Project}
+\label{sec:backend-run}
+
+The backend source code is hosted at
+\url{https://github.com/tbplong/journie-be}.
+
+\begin{enumerate}
+  \item \textbf{Prerequisites:} Python~3.13 or later, the \textbf{uv} package manager, a
+    Google AI Studio API key for Gemini and, for the retrieval endpoint, a PostgreSQL database
+    with the \code{pg_trgm} extension (Azure Database for PostgreSQL is used in deployment).
+
+  \item \textbf{Clone the repository:}
+\begin{lstlisting}[style=journieshell]
+git clone https://github.com/tbplong/journie-be.git
+cd journie-be
+\end{lstlisting}
+
+  \item \textbf{Install dependencies} (creates a virtual environment from \code{uv.lock}):
+\begin{lstlisting}[style=journieshell]
+uv sync
+\end{lstlisting}
+
+  \item \textbf{Configure environment variables:} copy \code{.env.example} to \code{.env} and fill
+    in the values. The local \code{.env} file is ignored by Git.
+\begin{lstlisting}[style=journieshell]
+# --- Gemini (required for POST /chat) ---
+GEMINI_API_KEY=your_gemini_api_key
+# Optional overrides (defaults = benchmarked configuration)
+# GEMINI_MODEL=gemini-3.5-flash-lite
+# GEMINI_TEMPERATURE=0.0
+# GEMINI_MAX_OUTPUT_TOKENS=4096
+# GEMINI_TIMEOUT_SECONDS=60
+
+# --- PostgreSQL (required for POST /retrieval) ---
+DATABASE_URL=postgresql://<user>:<password>@<server>.postgres.database.azure.com:5432/<db>?sslmode=require
+# DATABASE_SCHEMA=public
+# DATABASE_POOL_MAX_SIZE=3
+# DATABASE_TIMEOUT_SECONDS=10
+# DATABASE_PGBOUNCER=false   # true behind Azure PgBouncer (port 6432)
+\end{lstlisting}
+    If \code{GEMINI_API_KEY} or \code{DATABASE_URL} is not set, the corresponding endpoint
+    returns \code{503} (\code{llm-not-configured} or \code{retrieval-not-configured}) while the
+    rest of the API keeps working.
+
+  \item \textbf{Prepare the POI database} (only needed for \code{/retrieval}). The import script
+    creates the schema, the \code{pg_trgm} extension and the \code{pois} table if they are
+    missing, then upserts the dataset:
+\begin{lstlisting}
+uv run --group data python scripts/coverage_report.py data/places_1000.parquet
+uv run --group data python scripts/import_parquet.py data/places_1000.parquet --prune
+\end{lstlisting}
+
+  \item \textbf{Run the development server} with automatic reload:
+\begin{lstlisting}
+uv run fastapi dev app/main.py
+\end{lstlisting}
+    The API is then available at \url{http://127.0.0.1:8000}, with interactive
+    documentation at \url{http://127.0.0.1:8000/docs} (Figure~\ref{fig:backend-swagger}). For a
+    production-like run without reload:
+\begin{lstlisting}
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+\end{lstlisting}
+
+  \item \textbf{Run the tests and linter:}
+\begin{lstlisting}
+uv run pytest                      # unit tests (Gemini is mocked)
+uv run pytest -m integration       # SQL paths against a real PostgreSQL
+uv run ruff check app tests
+uv run python eval/run_eval.py --schema retrieval_test   # retrieval evaluation
+\end{lstlisting}
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+% TODO: replace with \includegraphics[width=0.9\linewidth]{images/backend_swagger.png}
+\placeholderfig{6cm}
+\caption{Interactive API documentation (Swagger UI) generated by FastAPI}
+\label{fig:backend-swagger}
+\end{figure}
+
+\paragraph{Deployment.}
+The backend is deployed as a serverless function on Vercel. The region is pinned to
+Singapore (\code{sin1}) in \code{vercel.json} so that it stays close to the PostgreSQL server in
+Southeast Asia. Offline tooling and data (\code{data/}, \code{eval/}, \code{scripts/},
+\code{tests/}, \code{db/}) are excluded from the function bundle through \code{.vercelignore}.
+Because \code{POST /chat} does not require login and every call is a paid Gemini request,
+a Vercel Firewall rate-limit rule is applied to this route
+(% TODO: confirm the configured limit
+e.g.\ 20 requests per minute per IP) so that a single client cannot exhaust the quota.
+% TODO: production URL of the deployed API, e.g. \url{https://<your-project>.vercel.app}

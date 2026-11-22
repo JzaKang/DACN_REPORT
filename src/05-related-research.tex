@@ -1,0 +1,61 @@
+% !TeX root = ../main.tex
+\section{Related Research}
+\subsection{Existed Software Applications}
+\subsubsection{Wanderlog}
+Wanderlog is a personal travel itinerary planning application, highlighted by its ability to integrate maps and expenses directly into the itinerary building process. Users can manually add or search for destinations, after which the system automatically displays them on a map and enables route optimization. Wanderlog supports sharing itineraries with friends while providing multi-device synchronization. The application offers a free version and a Pro version with advanced features such as PDF export, offline sync, and group travel support. The official website at \url{wanderlog.com} provides detailed information on features, user guides, and app downloads.
+
+\subsubsection{Stippl}
+Stippl is a comprehensive itinerary planning application equipped with budget management features, preparation checklists, and travel experience sharing. Users can plan on a day-by-day basis, calculate costs, manage preparation to-do lists, and share their journeys with the Stippl community. Stippl's core strength lies in combining financial management (budgeting) with social features, helping users not only travel but also share and connect over their passions. Detailed information is available at \url{stippl.io}.
+
+\subsubsection{GuideGeek}
+GuideGeek is an AI travel assistant developed by Matador Network. Its distinctive feature is operating as a chatbot that integrates across popular platforms such as Instagram, Messenger, and WhatsApp. GuideGeek utilizes AI to provide destination recommendations, travel tips, dining information, and activities tailored to users. This represents a distinct approach, focusing on convenience and personalization rather than detailed itinerary planning. The official website \url{guidegeek.com} offers a chatbot demo and real-world application case studies.
+
+\subsubsection{TripHunter AI Chatbot}
+TripHunter AI Chatbot is a pioneering product applying AI in the Vietnamese tourism industry. This chatbot is directly integrated into the TripHunter system, assisting customers with consultations, personalized service recommendations, and automated responses. With Natural Language Processing (NLP) capabilities, the chatbot enhances customer experience, increases engagement, and reduces the workload on support staff. This represents a crucial step forward in applying AI technology to Vietnamese tourism services, particularly amid the growing demand for online consultation and booking services.
+\subsubsection{Visit Vietnam}
+
+Visit Vietnam is a landmark national tourism super-app developed by Sun Group in collaboration with government authorities and Visa, scheduled for official operation in the second quarter of 2026. Built as a unified digital ecosystem, the platform is specifically optimized for Vietnam to seamlessly connect managers, local businesses, and \cite{visitvietnam}. 
+
+Key features of the platform include:
+\begin{itemize}
+  \item Personally optimization for seamless travel navigation across Vietnam.
+  \item An intelligent AI virtual assistant supporting long multi-day itinerary planning.
+  \item A reliable rating and review system for evaluating destinations and services.
+  \item An advanced search engine for finding attractions and cultural landmarks.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \label{tab:feature_comparison}
+    \begin{adjustbox}{width=\textwidth}
+        \begin{tabular}{|p{4.5cm}|p{5.5cm}|p{6cm}|}
+            \hline
+            \textbf{Criteria} & \textbf{Visit Vietnam} & \textbf{Journie (Proposed System)} \\ \hline
+            
+            \textbf{Personalization} 
+                & Deep personalization, categorize the type of travelling user want when creating account.
+                & Deep personalization via NLP extracting soft constraints (preferences, dietary rules, travel pace). \\ \hline
+            
+            \textbf{AI Virtual Assistant Support} 
+                & LLM-powered conversational assistant is provided in helping planing process. System can qualify users' additional demand, interest with high speed and accuracy of planning.
+                & Integrated LLM-powered conversational assistant with real-time query handling. \\ \hline
+            
+            \textbf{Real-Time Itinerary Tracking} 
+                & Static schedule display without spatiotemporal tracking. 
+                & Active spatiotemporal tracking for time budget management and schedule status. \\ \hline
+            
+            \textbf{Real-Time Contextual Adaptation} 
+                & None; requires manual re-planning on disruptions. 
+                & Dynamic replaner adapting to traffic, weather, and sudden venue closures. \\ \hline
+            
+            \textbf{Itinerary Level of Detail} 
+                & High-level spot listings without route optimization. 
+                & Granular daily timeline with optimized transit times, venue order, and coordinates. \\ \hline
+            
+            \textbf{Social Community \& Venue Reviews} 
+                & Strong emphasis on user reviews, rating feeds, and shared posts. 
+                & Targeted venue retrieval and review data integrated via RAG and map APIs. \\ \hline
+        \end{tabular}
+    \end{adjustbox}
+    \caption{Comparison Between Existing Travel Applications and Journie}
+\end{table}

@@ -1,0 +1,98 @@
+% !TeX root = ../main.tex
+\section{Introduction}
+\subsection{Motivation}
+Despite the strong growth potential of Vietnam's tourism industry, travelers currently face several persistent challenges that disrupt their journey:
+\begin{itemize}
+    \item Information overload and fragmentation: Travelers currently face scattered information across social networks, OTAs, and personal blogs. The lack of a centralized platform and structured data makes itinerary planning time-consuming and exhausting.
+    \item Tool fragmentation: A seamless workflow is currently missing. Users have to use TikTok for inspiration, Excel for planning, Booking for accommodation, and Google Maps for navigation. This lack of integration significantly reduces convenience.
+    \item Unpredictable external factors: Even when plans and calculations are nearly perfect, external variables can always arise and disrupt the initial plan. This inconvenience not only wastes travelers' time and dampens their excitement, but in some cases also causes service providers to lose favor with tourists, even when the situation is beyond their control.
+\end{itemize}
+
+
+Addressing these critical pain points requires more than just a random idea; the emergence of a breakthrough technological solution always stems from the convergence of timing, environment, and people. The project "AI-Powered Travel Itinerary Planning Support System" was initiated not only on pressing issues but also a strong belief: This is precisely the "golden moment" to reshape the travel experience in Vietnam, supported by three main pillars.
+
+First is the macroeconomic pulse and irreversible development trend. Vietnam's tourism industry is undergoing a strong breakthrough, officially becoming one of the spearhead economic sectors. According to statistics from the Vietnam National Authority of Tourism, between 2021 and 2025, tourism consistently made an impressive contribution of approximately 6–8\% to the national GDP, welcoming an estimated 55 million tourist arrivals \cite{dulich}. The demand for exploration, cultural experiences, and leisure among domestic and international tourists is higher than ever. In the context of Vietnam's tourism industry serving as a central pillar for the economy, applying Artificial Intelligence (AI) to personalize routes, optimize time, and reduce costs for travelers is not only an attractive business opportunity but also a strategic step to elevate the quality of national tourism services.
+
+A smart application cannot operate smoothly without a solid digital infrastructure. The second pillar of the project is the remarkable development of telecommunications and technological infrastructure in Vietnam. The conditions for deploying an AI mobile application have never been more favorable. According to a report from the Government Electronic Newspaper, by the end of October 2025, digital infrastructure covered 99.3\% of villages nationwide. In addition, Internet access speeds are constantly being upgraded, with high-speed 5G networks covering 26\% of residential areas \cite{chuyen_doi_so}. Besides, According to Ookla's July 2026 rankings, the global median mobile internet download speed reached 109.73 Mbps, while Vietnam achieved 205.58 Mbps—nearly double that figure. For fixed broadband, the global median speed was 127.70 Mbps, less than half of Vietnam's 307.11 Mbps. This contributed to boosting Vietnam's network speed ranking by 10 places into the global top 10 \cite{tocdomang}. This robust infrastructure ensures that whether travelers are planning at home, moving on the road, or standing in a new land, the AI application can respond in real time, process complex algorithms, and provide immediate recommendations without connection barriers. Vietnam's digital landscape serves as prime "digital real estate" for mobile applications to thrive.
+
+The decisive factor for the survival of any technology product is user adoption. Thus, the final pillar lies in the distinct shift in consumer behavior, especially among Gen Z—the most dynamic and primary travel force today. Gen Z and young Vietnamese people are fully accustomed to actively leveraging technology in every stage of their trip: from seeking inspiration, comparing prices, and planning itineraries to booking services and sharing experiences. They no longer prefer rigid, cookie-cutter tours, but crave deeply personalized, flexible, and unique journeys. Their openness to technology, dependence on smartphones, and spirit of embracing new experiences serve as abundant "fuel" driving the project's success.
+
+An East Asian philosophical concept highlighting three crucial pillars for project success—"Favorable Timing, Advantageous Environment, and Human Harmony" (representing Opportunity, Environment, and People)—aligns seamlessly with the above analysis to establish a highly robust motivational foundation for the project.
+
+However, a solution to this problem by developing travel planning apps are appearing everywhere on the globe. They offer popular features like route optimization, AI for natural conversation, and social networks built around travel destinations. Building on this, the project focuses on a completely different goal: optimizing schedule updates when unexpected events happen —such as venue closures or traffic accidents. This helps users have a smooth travel experience and reduces unnecessary time spent changing their plans.
+
+By bridging the gap between these persistent challenges and leveraging the three pillars, it is evident that we need an application that not only supports smart planning but can also proactively mitigate negative unforeseen events to optimize the overall travel experience for users. This is the driving force behind our project, aiming to contribute to technological advancement and enhance the competitive capability of Vietnam's tourism in the digital era.
+
+\subsection{Objectives}
+The primary objective of Journie is to build an intelligent itinerary planning support system powered by AI. The system focuses on developing a Recommendation System by leveraging Large Language Models (LLMs) integrated with a Retrieval-Augmented Generation (RAG) architecture to gather real-time information and support daily travel itinerary planning in optimal time, while ensuring alignment with travelers' personal preferences. Additionally, a Vietnamese NLP system is implemented to process natural language inputs provided by users for their trip, enabling the system to adapt to diverse objective factors such as allergies or specific personal requirements. Another highlight of Journie is its real-time information collection and itinerary generation capability; thus, for any shift in the original schedule, the system can adapt dynamically to ensure a complete and seamless travel experience for tourists.
+
+\subsection{Domain}
+\subsubsection{Functional Domain}
+The Journie system is designed to serve main user groups including travelers, service providers, and Business Administrators (BA). The primary functional modules of the project are detailed below:
+\begin{itemize}
+    \item Personalized Account Management
+    \begin{itemize}
+        \item Login / Registration – Centralized authentication system.
+        \item Profile management system to update user preferences, travel goals, and personalizations.
+    \end{itemize}
+    \item Smart Itinerary Planning System
+    \begin{itemize}
+        \item Itinerary creation: Users provide trip details in natural language. The system then gathers real-time data on weather, traffic, and venue descriptions, and organizes the itinerary and routing using open-source map APIs to generate an optimal plan regarding time, location, and individual needs.
+        \item Itinerary customization: An intuitive GUI allows users to make manual adjustments if system recommendations do not fully meet their expectations.
+        \item Trip management: Spatiotemporal tracking supports performance reporting, helping users track their time budget and upcoming destinations during the trip.
+        \item Real-time adaptive replanning: Leveraging the trip management subsystem, the system automatically adjusts or prompts users for alternative itinerary options whenever unexpected events occur, such as traffic jams, service closures, overcrowded spots, or timeline delays.
+    \end{itemize}
+    \item Search and Discovery System
+    \begin{itemize}
+        \item Keyword search support: Detailed venue info, services, web links, and reviews are attached for user reference and selection.
+        \item Location search support with filtering by price, location, etc.
+        \item Contextual keyword search: Keywords can include names, service types, or surrounding areas of a specific address.
+    \end{itemize}
+    \item Data Collection and Analytics System
+    \begin{itemize}
+        \item Analytics reporting: Trip details, duration, user counts, and interaction frequency are compiled for Business Administrators, alongside organized data reporting tools.
+        \item Machine learning optimization: Data on service usage frequency, real-time adjustment rates, and reasons for modification are collected to continually refine future itinerary generation performance.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Technology Domain}
+\begin{itemize}
+    \item System Architecture:
+    \item Tech Stack:
+    \begin{itemize}
+        \item FRONTEND : Next.js (React) framework for user interface design, with web components coded using CSS and TypeScript.
+        \item BACKEND :Python, leveraging a rich ecosystem of specialized AI libraries and open-source packages.
+        \item DATABASE : DuckDB as the relational database management system, providing SQL-based processing with high efficiency for large-scale data.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Significance of the Project}
+
+\subsubsection{Practical Significance}
+\begin{itemize}
+    \item Optimizing time and cost for travelers: Automating the planning workflow saves users significant time otherwise spent manually researching, reading reviews, and calculating routes.
+    \item Deep personalization of travel experiences: Overcomes the rigid nature of traditional tour packages by accurately analyzing natural language inputs (budget, preferences, dietary/allergy constraints, rest schedules) to create custom-tailored itineraries.
+    \item Flexible adaptation to real-world disruptions: Solves itinerary disruptions caused by unexpected events like traffic congestion, poor weather, delay in timeline, or sudden venue closures. The replanning mechanism re-optimizes unvisited destinations without ruining the overall trip.
+    \item Providing realistic and reliable information: Eliminates spatial-temporal AI hallucinations regarding distance, coordinates, and transit times commonly found in pure LLMs, providing fully executable real-world routes.
+\end{itemize}
+
+\subsubsection{Scientific Significance}
+\begin{itemize}
+    \item Hybrid Architecture combining LLMs and Constraint Optimization: Contributes a novel approach to the Itinerary Planning Problem. The system decouples responsibilities: LLMs handle natural language understanding and extract soft constraints, while handing over hard spatial, temporal, and financial constraints to specialized optimization algorithms (Constraint Programming / CP-SAT).
+    
+    \item Dynamic Incremental Replanning Problem: Proposes a multi-objective optimization model for real-time itinerary adjustment. This mechanism balances enhancing the quality of the new itinerary while minimizing the cost of change relative to the original plan:
+    $$
+    \mathcal{I}' = \arg\max_{\mathcal{I}} \left[ \text{Utility}(\mathcal{I}) - \lambda \cdot \text{ChangeCost}(\mathcal{I}, \mathcal{I}_{\text{old}}) \right]
+    $$
+    where the variables and parameters are defined as follows:
+    \begin{itemize}
+        \item $\mathcal{I}'$: The optimal updated itinerary selected by the algorithm.
+        \item $\mathcal{I}_{\text{old}}$: The original itinerary before any disruption occurred.
+        \item $\mathcal{I}$: A candidate itinerary evaluated during the optimization process.
+        \item $\text{Utility}(\mathcal{I})$: An objective function measuring the overall quality, relevance, and user satisfaction of candidate itinerary $\mathcal{I}$.
+        \item $\text{ChangeCost}(\mathcal{I}, \mathcal{I}_{\text{old}})$: A penalty function quantifying the degree of disruption or switching cost between $\mathcal{I}_{\text{old}}$ and $\mathcal{I}$ (e.g., time deviation, financial penalties, or canceled stops).
+        \item $\lambda \ge 0$: A trade-off hyperparameter balancing maximum utility against schedule stability (minimizing changes).
+    \end{itemize}
+
+    \item Efficient Integration of RAG and Dedicated Routing Engines: Establishes a seamless workflow integrating Retrieval-Augmented Generation (RAG), Vector Databases, and the Open Source Routing Machine (OSRM). This approach resolves real-world routing problems with low latency and significantly reduces token costs compared to processing directly within an LLM.
+\end{itemize}

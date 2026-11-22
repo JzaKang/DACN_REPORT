@@ -1,0 +1,97 @@
+% !TeX root = ../main.tex
+% Packages, layout and custom commands
+
+\usepackage{eso-pic}
+\usepackage{tikz}
+% =========================================================
+% 1. Mã hóa phông chữ & Ngôn ngữ (Font & Language)
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}        % T5 hỗ trợ tiếng Việt, T1 hỗ trợ tiếng Anh/Châu Âu
+\usepackage{lmodern}               % Bộ phông Latin Modern chất lượng cao
+\usepackage[utf8]{vietnam}         % Gói hỗ trợ tiếng Việt (hoặc dùng \usepackage[english,vietnamese]{babel})
+
+% =========================================================
+% 2. Định dạng trang & Bố cục (Layout & Formatting)
+% =========================================================
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}             % Cải thiện khoảng cách chữ và trình bày văn bản
+\usepackage{enumitem}              % Tùy biến danh sách (itemize, enumerate)
+
+% =========================================================
+% 3. Toán học (Mathematics)
+% =========================================================
+\usepackage{amsmath,amssymb}
+
+% =========================================================
+% 4. Bảng biểu (Tables)
+% =========================================================
+\usepackage{booktabs}              % Kẻ bảng chuyên nghiệp (\toprule, \midrule, \bottomrule)
+\usepackage{tabularx}              % Bảng tự điều chỉnh kích thước cột
+\usepackage{array}                 % Mở rộng tính năng cho cột trong bảng
+
+% =========================================================
+% 5. Hình ảnh, Màu sắc & Đồ họa (Graphics & TikZ)
+% =========================================================
+\usepackage{xcolor}                % Hỗ trợ màu sắc
+\usepackage{graphicx}              % Chèn hình ảnh
+\usepackage{subcaption}            % Tạo hình/bảng phụ (subfigures)
+\usepackage{adjustbox}             % Co giãn, cắt, xoay và căn chỉnh khung/bảng
+\usepackage{float}                 % Cố định vị trí hình/bảng ([H])
+\usepackage{tikz}                  % Vẽ hình học
+\usepackage{caption} 
+\usepackage{xltabular}              % Bảng dài tự động ngắt trang
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows}
+
+% =========================================================
+% 6. Liên kết & URL (Hyperlinks) - CẦN ĐẶT GẦN CUỐI
+% =========================================================
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue
+}
+\usepackage{xurl}                  % Khai báo SAU hyperref để ngắt dòng URL dài tự động
+
+
+\usepackage{listings}
+\usepackage{xcolor} % Thêm gói xcolor để có thể tô màu cho code (tùy chọn nhưng rất nên dùng)
+\usepackage[edges]{forest}         % Thư viện edges cung cấp khóa "folder" cho cây thư mục
+
+% =========================================================
+% 7. Thư mục tài liệu tham khảo (Bibliography)
+% =========================================================
+\usepackage[style=numeric, sorting=none, backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.18}
+\emergencystretch=2em
+\AtBeginBibliography{\small}
+
+% =========================================================
+% 8. Lệnh dùng trong phần Backend Implementation
+% =========================================================
+% \detokenize cho phép viết trực tiếp ký tự _ trong \code{...}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+% Khung giữ chỗ cho hình chưa có; thay bằng \includegraphics khi có ảnh
+\newcommand{\placeholderfig}[1]{%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering\textit{Image placeholder}}}%
+}
+\lstdefinestyle{journieshell}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  showstringspaces=false
+}
+\lstdefinestyle{journiecode}{style=journieshell}
+\lstset{style=journieshell}

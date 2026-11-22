@@ -1,0 +1,31 @@
+\documentclass[12pt,a4paper]{article}
+\input{src/preamble}
+
+\title{WEEK 40 - JOURNIE REPORT }
+\author{}
+\date{}
+
+\begin{document}
+% 1. Chèn file trang bìa
+\input{src/cover-page}
+
+% 2. Xóa số trang trên trang bìa và ngắt trang
+\thispagestyle{empty}
+\clearpage
+
+% 3. Đặt lại số trang bắt đầu từ 1 cho nội dung chính
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\maketitle
+\input{src/01-introduction}
+\input{src/02-theoretical-basis}
+\input{src/03-business-elements}
+\input{src/04-proposed-system}
+\input{src/05-related-research}
+\input{src/06-technology-stack}
+\input{src/07-implementation}
+
+\printbibliography[title={References}]
+
+\end{document}

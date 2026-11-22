@@ -1,0 +1,248 @@
+% !TeX root = ../main.tex
+\section{Proposed System}
+
+\subsection{System Description}
+\begin{itemize}
+    \item \textbf{MD-01 Itinerary Recommendation:} Provides automated itinerary generation driven by Natural Language Processing (NLP) from user inputs (budget, duration, preferences, travel style). Simultaneously supports service provider recommendations and integrates AI schedule optimization tailored specifically for enterprise operational workflows.
+    
+    \item \textbf{MD-02 Itinerary Management:} Allows users to flexibly customize itineraries (add, remove, or modify destinations and timestamps) via a Graphical User Interface (GUI) or direct AI interaction; supports personal storage, deletion, itinerary sharing via URL links, and ongoing itinerary cancellation.
+    
+    \item \textbf{MD-03 Itinerary Monitoring:} Supports real-time progress tracking of trips on an interactive map; automatically issues alerts when incidents related to weather, traffic, or service suspensions occur; triggers alternative destination recommendations and dynamically adapts routes.
+    
+    \item \textbf{MD-04 Data Analytics:} Collects and analyzes trip data to continuously improve recommendation algorithms; supports training custom AI models aligned with enterprise policies, and visualizes operational data through dashboards to support strategic decision-making.
+    
+    \item \textbf{MD-05 User Management:} Manages secure registration and login workflows (integrated with anti-bot verification); handles granular role-based permissions (Traveler, Business, Admin); grants enterprise permissions to manage employee accounts; supports personalized configurations (language, time zone, currency, and Light/Dark UI modes).
+    
+    \item \textbf{MD-06 System Administration:} Provides tools for System Administrators (Admin) to manage platform operations, including enabling/disabling feature modules for maintenance/upgrades, viewing activity audit logs, managing or blocking accounts, and sending system notifications via Broadcast or P2P channels.
+\end{itemize}
+
+\subsection{User Descriptions}
+\begin{itemize}
+    \item \textbf{Traveler (End User / Individual Traveler):}
+    \begin{itemize}
+        \item \textit{Description:} End users who utilize the system to plan and experience personal or group travel itineraries.
+        \item \textit{Permissions \& Interactions:} Register and log in independently; enter requirements in natural language for AI itinerary generation; edit, save, share, and monitor personal itineraries in real time; receive incident alerts; and customize personal settings (theme, language, currency).
+    \end{itemize}
+
+    \item \textbf{Business (Enterprise Account / Travel Agency):}
+    \begin{itemize}
+        \item \textit{Description:} Travel agencies, tour operators, or their employees seeking to leverage AI to optimize tours and manage clients.
+        \item \textit{Permissions \& Interactions:} Accounts provisioned by Admin; permitted to create and manage permissions for internal employee accounts; utilize custom AI systems trained specifically for corporate alignment; monitor analytics dashboards to formulate business strategies.
+    \end{itemize}
+
+    \item \textbf{Admin (System Administrator):}
+    \begin{itemize}
+        \item \textit{Description:} Technical operations team responsible for system maintenance, security management, and ensuring overall platform stability.
+        \item \textit{Permissions \& Interactions:} Holds highest administrative privileges; directly provisions Business accounts; creates, suspends, or deletes any account in the system; controls feature module toggling; accesses activity audit logs; and broadcasts system maintenance and security alerts.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Functional Requirements}
+
+\renewcommand{\arraystretch}{1.35}
+
+\begin{xltabular}{\textwidth}{l Y L{2.2cm} P{1.6cm} P{2.0cm} P{1.8cm}}
+    % --- 1. Caption on first page ---
+    \caption{List of Functional Requirements} \label{tab:danh-sach-yeu-cau} \\
+    \toprule
+    \textbf{ID} & \textbf{Requirement Description} & \textbf{Stakeholder} & \textbf{Priority} & \textbf{Feasibility} & \textbf{Testability} \\
+    \midrule
+    \endfirsthead
+
+    % --- 2. Repeated caption on subsequent pages ---
+    \multicolumn{6}{c}{\textit{Table \thetable: List of Functional Requirements (Continued)}} \\[0.5em]
+    \toprule
+    \textbf{ID} & \textbf{Requirement Description} & \textbf{Stakeholder} & \textbf{Priority} & \textbf{Feasibility} & \textbf{Testability} \\
+    \midrule
+    \endhead
+
+    % --- 3. Footer on intermediate pages ---
+    \endfoot
+
+    % --- 4. Footer on the last page ---
+    \bottomrule
+    \endlastfoot
+
+    % --- TABLE DATA ---
+    \multicolumn{6}{@{}l}{\textbf{Module 1: Itinerary Recommendation}} \\[0.5em]
+
+    FR1.1 & Users can create a new itinerary (blank or cloned from an existing one). Users enter requirements (destination, duration, budget, preferences, travel style) in natural language to let AI generate a highly personalized itinerary. 
+        & Traveler & Mandatory & Medium & High \\[0.8em]
+
+    FR1.2 & Users can request service provider recommendations for specific stops along the itinerary. 
+        & Traveler & Optional & High & High \\[0.8em]
+
+    FR1.3 & Businesses can be provided with a dedicated AI system optimized for tour scheduling that protects partner vendor interests while ensuring an optimal customer experience.
+        & Traveler & Optional & Medium & High \\[0.8em]
+    
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 2: Itinerary Management}} \\[0.5em]
+    FR2.1 & Users can edit an existing itinerary, including adding, deleting, or modifying destinations and timestamps via the GUI or by submitting requests to the AI. 
+        & Traveler & Mandatory & High & High \\[0.8em]
+    
+    FR2.2 & Users can save created itineraries to their personal accounts for future access. 
+        & Traveler & Mandatory & High & High \\[0.8em]
+    
+    FR2.3 & Users can delete saved itineraries from their personal accounts. 
+        & Traveler & Optional & High & High \\[0.8em]
+    
+    FR2.4 & Users can share created itineraries with others via a link. 
+        & Traveler & Optional & High & High \\[0.8em]
+    
+    
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 3: Itinerary Monitoring}} \\[0.5em]
+    FR3.1 & Users can monitor the progress of a created itinerary via an interactive map interface similar to Google Maps operating in real time or near real time.
+        & Traveler & Mandatory & High & High \\[0.8em]
+
+    FR3.2 & Users can receive notifications regarding weather events, traffic issues, or service suspensions at destinations along the itinerary. 
+        & Traveler & Mandatory & High & High \\[0.8em]
+    
+    FR3.3 & Trigger itinerary modification and suggest alternative locations when incidents occur or when timelines are delayed and current destinations become unsuitable. 
+        & Traveler & Optional & High & High \\[0.8em]
+
+    FR3.4 & Automatically adapt to minor external events that do not significantly impact the overall experience (e.g., rerouting due to traffic jams, delaying schedule if the user is running late, provided subsequent stops are not heavily impacted). \textbf{*Minor external events} : Traffic jams, Restriction Roads due to construction, local events, Most of the incidents that only affect the route taken with no impact on user experience.
+        & Traveler & Optional & High & High \\[0.8em]
+    
+    FR3.5 & Users can cancel an ongoing itinerary while it is in progress. 
+        & Traveler & Optional & High & High \\[0.8em]
+    
+    FR3.6 & Notify users of any auto-change to the itinerary, including updates to POI information, schedule adjustments, or route modifications. 
+        & Traveler & Mandatory & High & High \\[0.8em]
+    
+    FR3.7 & Request user to allow app to access location data in real-time.
+        & Traveler & Optional & High & High \\[0.8em]
+
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 4: Data Analytics}} \\[0.5em]
+
+    FR4.1 & User itineraries can be collected and analyzed to continuously refine recommendation algorithms. 
+        & Admin & Mandatory & High & High \\[0.8em]
+    
+    FR4.2 & Enterprise AI models can be trained separately to align with corporate vision and policies; trip data collected from enterprise accounts will be visualized on dashboards to support managerial decision-making. 
+        & Admin, Business & Mandatory & High & High \\[0.8em]
+    
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 5: User Management}} \\[0.5em]
+
+    FR5.1 & Users register a new account (username/password) with anti-bot verification. 
+        & Traveler & Mandatory & High & High \\[0.8em]
+    
+    FR5.2 & Enterprise accounts are created directly by the Admin. 
+        & Admin, Business & Mandatory & High & High \\[0.8em]
+    
+    FR5.3 & Login using password with anti-bot verification; enterprise account usernames correspond to employee corporate email addresses. 
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+    
+    FR5.4 & Users can update personal information (profile/POI), preferences, and travel tastes for each trip. 
+        & Traveler & Optional & High & High \\[0.8em]
+
+    FR5.5 & Users can request a password reset upon forgetting their password. 
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR5.6 & Enterprise accounts can register employee accounts and manage role permissions to support customer itinerary management and analyze business strategies.
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.7 & Enterprises have the authority to unilaterally delete employee accounts when staff leave the company.
+        & Business & Mandatory & High & High \\[0.8em]
+    
+    FR5.8 & Admin has the authority to delete any account type from the system. 
+        & Admin & Mandatory & High & High \\[0.8em]
+    
+    FR5.9 & Users can toggle the UI between Light and Dark modes. 
+        & Traveler, Business, Admin & Optional & High & High \\[0.8em]
+    
+    FR5.10 & Configure preferences such as language, time zone, and currency per account. 
+        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em] 
+
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 6: System Administration}} \\[0.5em]
+
+    FR6.1 & Enable or disable system modules in case maintenance or refactoring is required. 
+        & Admin & Mandatory & High & High \\[0.8em]
+    
+    FR6.2 & Users can view their own activity history, and Admins can view activity history across all users. 
+        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR6.3 & Admin manages user accounts (view, delete, block) across individual users, enterprise accounts, and employees. 
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.4 & Communication channels between Admin and users support Broadcast and P2P messaging for maintenance announcements or account block/deletion notices. 
+        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
+
+\end{xltabular}
+
+\newpage
+
+\subsection{Non-Functional Requirements}
+\renewcommand{\arraystretch}{1.35}
+\begin{xltabular}{\textwidth}{l X P{2.2cm} P{2.2cm}}
+    \caption{List of Non-Functional Requirements} \label{tab:nfr-list} \\
+    \toprule
+    \textbf{ID} & \textbf{Non-Functional Requirement Description} & \textbf{Feasibility} & \textbf{Testability} \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{4}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    % NFR1: Performance
+    \multicolumn{4}{@{}l}{\textbf{1. Performance \& Scalability}} \\[0.5em]
+    NFR1.1 & AI responds and generates personalized itineraries within 3 seconds. & Medium & High \\[0.8em]
+    NFR1.2 & System supports a minimum concurrent load of 10,000 users. & Medium & High \\[0.8em]
+
+    \midrule
+    % NFR2: Reliability
+    \multicolumn{4}{@{}l}{\textbf{2. Reliability \& Availability}} \\[0.5em]
+    NFR2.1 & System uptime achieves a minimum of 99.9\% monthly. & High & High \\[1em]
+    NFR2.2 & User itinerary data is automatically backed up every 6 hours. & High & High \\[1em]
+
+    \midrule
+    % NFR3: Security
+    \multicolumn{4}{@{}l}{\textbf{3. Security \& Privacy}} \\[0.5em]
+    NFR3.1 & All data transmission flows utilize HTTPS/TLS 1.3 protocol. & High & High \\[1em]
+    NFR3.2 & User passwords and personal data must be encrypted before database storage. & High & High \\[1em]
+
+    \midrule
+    % NFR4: Usability
+    \multicolumn{4}{@{}l}{\textbf{4. Usability}} \\[0.5em]
+    NFR4.1 & User interface automatically optimizes display (Responsive) across Mobile and Desktop. & High & High \\[1em]
+    NFR4.2 & Toggling Light/Dark UI mode responds within 200 ms. & High & High \\[1em]
+\end{xltabular}
+\subsection{Data Requirements}
+\subsubsection{Database Description}
+
+The Journie database is built around the people who use the system, the itineraries they create and the real-world events that can disrupt those itineraries. It contains twelve entity types, three of which are weak entities, connected by thirteen relationship types and one specialization.
+
+Every account in the system is stored in the USER entity, which is identified by User\_ID. For each user the database keeps a composite Full Name made up of First Name and Sur Name, together with an Email used for logging in, a hashed Password and the Create Time of the account. Each user also has a composite Settings attribute that holds personal display preferences: the Theme mode of the interface, the display Language and the Currency in which costs and budgets are shown. USER is specialized on the defining attribute User Type into four subclasses: ADMIN, BUSINESS\_ADMIN, BUSINESS\_EMPLOYEE and TRAVELER. The specialization is disjoint and total, which means that every user belongs to exactly one of these four types, and each subclass inherits all attributes and relationships of USER.
+
+The ADMIN is the administrator of the whole system. It has no attributes of its own beyond those inherited from USER, but it carries two important responsibilities. First, an admin provides business accounts: through the Provide relationship one admin can create many BUSINESS\_ADMIN accounts, and every business account must have been provided by exactly one admin. Second, an admin is the sender of system notifications, as described later.
+
+The BUSINESS\_ADMIN represents a partner business, such as a travel agency or a tour operator, that uses Journie to serve its own customers. A business is identified by its TaxCode and is described by its CompanyName, its SubscriptionType, the ServicePlan that determines which features it can use, and a composite ContactInfo consisting of a Fax no.\ and an Address. A business admin manages its own staff: through a second Provide relationship it creates many BUSINESS\_EMPLOYEE accounts, and every employee must belong to exactly one business. A business admin can also partner with points of interest through the Partners relationship. This is a many-to-many relationship, so a business can partner with many POIs and a POI can partner with many businesses, and each partnership carries a Priority that tells the AI how strongly to favour that POI when it plans trips for the business. Finally, each business owns one customized AI model, stored in the weak entity BUSINESS\_AI\_MODEL. This model cannot exist without its owning business and is identified by the business's TaxCode together with its partial key Model\_ID. For each model the database records its Version, the PolicyConfig that adapts the AI's behaviour to the business's rules, the time it was last trained (TrainedAt) and its current Status.
+
+The BUSINESS\_EMPLOYEE is a staff member of a partner business who uses the system on the business's behalf, for example to build itineraries for the company's customers. Besides the attributes inherited from USER, an employee has a Joined\_On date that records when the employee joined the business account and an Emp\_role that describes the employee's role within the business.
+
+The TRAVELER is an individual end user who asks the system for trip plans and follows them during the journey. Its attributes describe the traveler's personal preferences so that the AI can personalize every itinerary it generates: TravelInterest records what the traveler likes, such as culture, food or nature; TravelStyle records how the traveler prefers to travel, for example relaxed, budget or adventurous; and DietaryRestriction is a multivalued attribute that lists every dietary restriction that must be respected when the system suggests places to eat.
+
+At the centre of the database is the ITINERARY entity, which stores a trip plan generated by the AI from a user's request. Each itinerary is identified by ItineraryID and records its Destination, a composite Time attribute made up of the Start and End of the trip, the Party Size, the Request Context that holds the original natural-language request and its context, the current Status of the itinerary and its Created\_Time. Itineraries are produced through the Create relationship: one user can create many itineraries, while each itinerary is created by exactly one user. Because Create is defined on USER rather than on a single subclass, both travelers and business staff can create trips. An itinerary can also be built from an existing one through the recursive Cloned from relationship, which links an itinerary to the itinerary it was copied from in a one-to-one manner.
+
+The places that make up a trip are stored in the POI (point of interest) entity, which represents attractions, restaurants, hotels and other locations that can be visited. The attributes of POI will be specified later. Itineraries and POIs are connected through the many-to-many Include relationship, so a single itinerary includes many POIs and the same POI can appear in many different itineraries.
+
+While a trip is in progress, the traveler's movement is recorded in the weak entity TRACKER, which is owned by ITINERARY through the identifying relationship Tracked\_by. One itinerary can have many tracking records, and each record belongs to exactly one itinerary and is identified by the ItineraryID together with its partial key Timestamp, the moment at which the location was captured. Each tracking record stores the Coordinate of the traveler at that time and a multivalued POI visited attribute that lists the points of interest already visited, which lets the system know how far the traveler has progressed through the plan.
+
+When a trip has to be changed, the change is stored in the weak entity MOD\_REQUEST, which is owned by ITINERARY through the identifying relationship Belongs to. An itinerary can have many modification requests, while every request must belong to exactly one itinerary and is identified by the ItineraryID together with its partial key ModID. Each request records its Mod Type, which describes the kind of change, such as reordering, replacing or removing a stop, the Content that gives the details of the change, and the Timestamp at which the request was created.
+
+Modification requests are raised by real-world events, which are stored in the INCIDENT entity. An incident is identified by IncidentID and describes a disruption such as heavy traffic, bad weather or the closure of a venue. For each incident the database records its Type, its Severity, the Time at which it occurred or was detected, a Description, and the Affected\_Area where it takes place. Through the Affects relationship an incident is linked to the POI it affects. Through the Send relationship an incident sends modification requests to the itineraries it disrupts: one incident can send many requests, while each request is sent by exactly one incident. Together, Affects, Send and Belongs to show how the system reacts to change. An incident affects a place, a modification request is created for each trip that depends on that place, and the itinerary is then revised accordingly.
+
+Communication with users is handled by the NOTIFICATION entity. Each notification is identified by NotiID and has a Title, a Content body, the Channel through which it is delivered, such as in-app, email or push, and the Time\_Sent at which it was dispatched. Notifications are created by administrators through the Send relationship: one admin can send many notifications, and each notification is sent by exactly one admin. They reach users through the many-to-many Receive relationship, in which a user can receive many notifications and a notification can be received by many users. Participation of NOTIFICATION in Receive is total, so every notification stored in the database must have been delivered to at least one user.
+\subsubsection{Conceptual Data Model}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Images/EERD.drawio.png}
+    \caption{System EERD}
+    \label{fig:system_eerd}
+\end{figure}
