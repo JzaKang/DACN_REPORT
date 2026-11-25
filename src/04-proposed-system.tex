@@ -3,17 +3,19 @@
 
 \subsection{System Description}
 \begin{itemize}
-    \item \textbf{MD-01 Itinerary Recommendation:} Provides automated itinerary generation driven by Natural Language Processing (NLP) from user inputs (budget, duration, preferences, travel style). Simultaneously supports service provider recommendations and integrates AI schedule optimization tailored specifically for enterprise operational workflows.
-    
-    \item \textbf{MD-02 Itinerary Management:} Allows users to flexibly customize itineraries (add, remove, or modify destinations and timestamps) via a Graphical User Interface (GUI) or direct AI interaction; supports personal storage, deletion, itinerary sharing via URL links, and ongoing itinerary cancellation.
-    
-    \item \textbf{MD-03 Itinerary Monitoring:} Supports real-time progress tracking of trips on an interactive map; automatically issues alerts when incidents related to weather, traffic, or service suspensions occur; triggers alternative destination recommendations and dynamically adapts routes.
-    
-    \item \textbf{MD-04 Data Analytics:} Collects and analyzes trip data to continuously improve recommendation algorithms; supports training custom AI models aligned with enterprise policies, and visualizes operational data through dashboards to support strategic decision-making.
-    
-    \item \textbf{MD-05 User Management:} Manages secure registration and login workflows (integrated with anti-bot verification); handles granular role-based permissions (Traveler, Business, Admin); grants enterprise permissions to manage employee accounts; supports personalized configurations (language, time zone, currency, and Light/Dark UI modes).
-    
-    \item \textbf{MD-06 System Administration:} Provides tools for System Administrators (Admin) to manage platform operations, including enabling/disabling feature modules for maintenance/upgrades, viewing activity audit logs, managing or blocking accounts, and sending system notifications via Broadcast or P2P channels.
+    \item \textbf{MD-01 Itinerary Recommendation:} Recommends services and Points of Interest (POIs) from the user's natural-language requests by extracting their requirements and retrieving a matching POI list; provides a general POI catalogue with a search engine (search by name, filter by category), detailed POI views with status reporting, and management of personal POI sets (create automatically or by hand, add POIs, view and delete sets).
+
+    \item \textbf{MD-02 Itinerary Management:} Allows users to create itineraries (blank or cloned from an existing one) and generate an itinerary with an optimized schedule from a new or saved POI set, using knowledge retrieval (adapted to current conditions) and optimized routing; supports viewing, saving, deleting and sharing itineraries, and editing them either manually (with validation) or automatically by the AI (accepted or rejected by the user), after which the schedule and route are replanned.
+
+    \item \textbf{MD-03 Itinerary Monitoring:} Tracks trip progress on an interactive map using the user's real-time location (with permission); detects external incidents (weather, traffic, closed locations); automatically adapts the itinerary to minor events and notifies the user, or sends an edit request that the user can accept or reject when an incident is significant; allows the user to cancel an ongoing itinerary.
+
+    \item \textbf{MD-04 Data Analytics:} Collects itinerary data to train and improve the recommendation models; provides a general dashboard for Admin and a business operation dashboard for Business accounts, both supporting data filtering/sorting, data visualization and report export.
+
+    \item \textbf{MD-05 User Management:} Manages personal profiles and travel preferences, avatar upload, account information (email address, phone number), password reset via email and Light/Dark UI modes; lets Business accounts create and manage employee accounts (view, block, delete, reassign roles on business resources); lets Admin create Business accounts and assign them a private AI model.
+
+    \item \textbf{MD-06 System Administration:} Provides tools for the Admin to enable/disable system modules, manage users' accounts (view profile and activity history, delete, block, unblock) and send system notifications through communication channels; users can view their own activity history and receive system notifications.
+
+    \item \textbf{MD-07 System Authentication:} Handles account registration and login with anti-bot verification, a ``Remember me'' option, and recovery of a forgotten password or username via a confirmation email.
 \end{itemize}
 
 \subsection{User Descriptions}
@@ -21,19 +23,19 @@
     \item \textbf{Traveler (End User / Individual Traveler):}
     \begin{itemize}
         \item \textit{Description:} End users who utilize the system to plan and experience personal or group travel itineraries.
-        \item \textit{Permissions \& Interactions:} Register and log in independently; enter requirements in natural language for AI itinerary generation; edit, save, share, and monitor personal itineraries in real time; receive incident alerts; and customize personal settings (theme, language, currency).
+        \item \textit{Permissions \& Interactions:} Register and log in independently; request service/POI recommendations in natural language, search the POI catalogue and build personal POI sets; create, generate, edit, save, delete and share itineraries; track trips in real time, receive incident alerts and accept or reject suggested changes; update profile, travel preferences, avatar and account information; view their own activity history and receive system notifications.
     \end{itemize}
 
     \item \textbf{Business (Enterprise Account / Travel Agency):}
     \begin{itemize}
         \item \textit{Description:} Travel agencies, tour operators, or their employees seeking to leverage AI to optimize tours and manage clients.
-        \item \textit{Permissions \& Interactions:} Accounts provisioned by Admin; permitted to create and manage permissions for internal employee accounts; utilize custom AI systems trained specifically for corporate alignment; monitor analytics dashboards to formulate business strategies.
+        \item \textit{Permissions \& Interactions:} Accounts provisioned by Admin together with a private AI model; use the itinerary recommendation, management and monitoring functions; create employee accounts and assign their roles on business resources; view, block, delete employee accounts and reassign their roles; monitor the business operation dashboard (filter, visualize, export reports) to formulate business strategies.
     \end{itemize}
 
     \item \textbf{Admin (System Administrator):}
     \begin{itemize}
         \item \textit{Description:} Technical operations team responsible for system maintenance, security management, and ensuring overall platform stability.
-        \item \textit{Permissions \& Interactions:} Holds highest administrative privileges; directly provisions Business accounts; creates, suspends, or deletes any account in the system; controls feature module toggling; accesses activity audit logs; and broadcasts system maintenance and security alerts.
+        \item \textit{Permissions \& Interactions:} Holds the highest administrative privileges; creates Business accounts and assigns private models; collects itinerary data and trains models; monitors the general dashboard; enables or disables system modules; views, deletes, blocks and unblocks any account and its activity history; sends system notifications through communication channels.
     \end{itemize}
 \end{itemize}
 
@@ -66,109 +68,155 @@
     % --- TABLE DATA ---
     \multicolumn{6}{@{}l}{\textbf{Module 1: Itinerary Recommendation}} \\[0.5em]
 
-    FR1.1 & Users can create a new itinerary (blank or cloned from an existing one). Users enter requirements (destination, duration, budget, preferences, travel style) in natural language to let AI generate a highly personalized itinerary. 
-        & Traveler & Mandatory & Medium & High \\[0.8em]
+    FR1.1 & Users can request service recommendations by entering their needs in natural language; the system extracts the user's requirements and retrieves a list of matching POIs. (UC 1.1, 1.2, 1.3)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
 
-    FR1.2 & Users can request service provider recommendations for specific stops along the itinerary. 
-        & Traveler & Optional & High & High \\[0.8em]
+    FR1.2 & Users can save a recommended POI list as a POI set for later use. (UC 1.6)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
 
-    FR1.3 & Businesses can be provided with a dedicated AI system optimized for tour scheduling that protects partner vendor interests while ensuring an optimal customer experience.
-        & Traveler & Optional & Medium & High \\[0.8em]
-    
+    FR1.3 & Users can view the general POI list and search for POIs by name or filter them by category. (UC 1.7, 1.8, 1.9, 1.10)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR1.4 & Users can view the details of a POI and report its current status (e.g., closed, relocated, incorrect information). (UC 1.4, 1.5)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR1.5 & Users can view their list of POI sets, create a new set and delete an existing set. (UC 1.11, 1.12, 1.13)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR1.6 & Users can create a POI set by hand by choosing POIs from the general list, search results or POI details and adding them into the set. (UC 1.14, 1.15, 1.16)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 2: Itinerary Management}} \\[0.5em]
-    FR2.1 & Users can edit an existing itinerary, including adding, deleting, or modifying destinations and timestamps via the GUI or by submitting requests to the AI. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR2.2 & Users can save created itineraries to their personal accounts for future access. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR2.3 & Users can delete saved itineraries from their personal accounts. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR2.4 & Users can share created itineraries with others via a link. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    
+
+    FR2.1 & Users can view their itinerary list and the details of each itinerary. (UC 2.1, 2.2)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.2 & Users can delete an itinerary and share an itinerary with others via a link. (UC 2.3, 2.4)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR2.3 & Users can create a new itinerary, either blank or cloned from an existing one. (UC 2.5, 2.6, 2.7)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.4 & Users can generate an itinerary with an optimized schedule from a POI set, either newly created or chosen from their saved POI sets. (UC 2.8, 2.9, 1.13, 2.19)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
+    FR2.5 & When generating or replanning an itinerary, the system retrieves relevant knowledge about the POIs, adapted to current conditions (weather, opening hours, traffic,...), and computes an optimized route via the Map API. (UC 2.10, 2.11, 2.18)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
+    FR2.6 & Users can save a generated or edited itinerary to their account. (UC 2.12)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.7 & Users can edit an itinerary manually (adding, removing or modifying destinations and timestamps); every manual change is validated to keep the itinerary consistent and feasible. (UC 2.13, 2.14, 2.16)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.8 & Users can let the AI modify an itinerary automatically and then accept or reject the proposed edit. (UC 2.15, 2.21, 2.22)
+        & Traveler, Business & Optional & Medium & High \\[0.8em]
+
+    FR2.9 & After each edit, the system replans the schedule and route, using the user's new requirements extracted from natural language when provided. (UC 2.17, 2.20)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 3: Itinerary Monitoring}} \\[0.5em]
-    FR3.1 & Users can monitor the progress of a created itinerary via an interactive map interface similar to Google Maps operating in real time or near real time.
-        & Traveler & Mandatory & High & High \\[0.8em]
 
-    FR3.2 & Users can receive notifications regarding weather events, traffic issues, or service suspensions at destinations along the itinerary. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR3.3 & Trigger itinerary modification and suggest alternative locations when incidents occur or when timelines are delayed and current destinations become unsuitable. 
-        & Traveler & Optional & High & High \\[0.8em]
+    FR3.1 & Users can track the progress of an ongoing trip on an interactive map in real time or near real time. (UC 3.1)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
 
-    FR3.4 & Automatically adapt to minor external events that do not significantly impact the overall experience (e.g., rerouting due to traffic jams, delaying schedule if the user is running late, provided subsequent stops are not heavily impacted). \textbf{*Minor external events} : Traffic jams, Restriction Roads due to construction, local events, Most of the incidents that only affect the route taken with no impact on user experience.
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR3.5 & Users can cancel an ongoing itinerary while it is in progress. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR3.6 & Notify users of any auto-change to the itinerary, including updates to POI information, schedule adjustments, or route modifications. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR3.7 & Request user to allow app to access location data in real-time.
-        & Traveler & Optional & High & High \\[0.8em]
+    FR3.2 & The system requests the user's permission to access their location in real time before tracking a trip. (UC 3.2)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR3.3 & The system detects external incidents affecting the itinerary, such as weather events, traffic issues or service suspensions at destinations. (UC 3.3)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR3.4 & The system automatically adapts the itinerary to minor external events that do not significantly impact the overall experience (e.g., rerouting due to traffic jams, delaying the schedule when the user is running late) and notifies the user of every automatic change. \textbf{*Minor external events}: traffic jams, road restrictions due to construction, local events, and most incidents that only affect the route taken with no impact on user experience. (UC 3.4, 3.5)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR3.5 & When an incident is too significant to be handled automatically, the system sends an edit request (with alternative suggestions) to the user, who can accept or reject it. (UC 3.6, 3.7, 3.8)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR3.6 & Users can cancel an ongoing itinerary while it is in progress. (UC 3.9)
+        & Traveler, Business & Optional & High & High \\[0.8em]
 
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 4: Data Analytics}} \\[0.5em]
 
-    FR4.1 & User itineraries can be collected and analyzed to continuously refine recommendation algorithms. 
+    FR4.1 & Admin can collect itinerary data from the system and use it to train the recommendation models. (UC 4.1, 4.2)
+        & Admin & Mandatory & Medium & High \\[0.8em]
+
+    FR4.2 & Admin can view a general dashboard showing system-wide statistics. (UC 4.3)
         & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR4.2 & Enterprise AI models can be trained separately to align with corporate vision and policies; trip data collected from enterprise accounts will be visualized on dashboards to support managerial decision-making. 
-        & Admin, Business & Mandatory & High & High \\[0.8em]
-    
+
+    FR4.3 & Business accounts can view a business operation dashboard showing statistics on their own itineraries and customers. (UC 4.4)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR4.4 & Dashboards support filtering/sorting data, visualizing data through charts and exporting reports. (UC 4.5, 4.6, 4.7, 4.8)
+        & Admin, Business & Optional & High & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 5: User Management}} \\[0.5em]
 
-    FR5.1 & Users register a new account (username/password) with anti-bot verification. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR5.2 & Enterprise accounts are created directly by the Admin. 
-        & Admin, Business & Mandatory & High & High \\[0.8em]
-    
-    FR5.3 & Login using password with anti-bot verification; enterprise account usernames correspond to employee corporate email addresses. 
-        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
-    
-    FR5.4 & Users can update personal information (profile/POI), preferences, and travel tastes for each trip. 
+    FR5.1 & Travelers can update their profile and travel preferences. (UC 5.1)
         & Traveler & Optional & High & High \\[0.8em]
 
-    FR5.5 & Users can request a password reset upon forgetting their password. 
-        & Traveler, Business & Mandatory & High & High \\[0.8em]
-
-    FR5.6 & Enterprise accounts can register employee accounts and manage role permissions to support customer itinerary management and analyze business strategies.
-        & Business & Mandatory & High & High \\[0.8em]
-
-    FR5.7 & Enterprises have the authority to unilaterally delete employee accounts when staff leave the company.
-        & Business & Mandatory & High & High \\[0.8em]
-    
-    FR5.8 & Admin has the authority to delete any account type from the system. 
-        & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR5.9 & Users can toggle the UI between Light and Dark modes. 
+    FR5.2 & Users can toggle the UI between Light and Dark modes. (UC 5.2)
         & Traveler, Business, Admin & Optional & High & High \\[0.8em]
-    
-    FR5.10 & Configure preferences such as language, time zone, and currency per account. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em] 
+
+    FR5.3 & Users can upload an avatar image. (UC 5.3)
+        & Traveler, Business, Admin & Optional & High & High \\[0.8em]
+
+    FR5.4 & Users can reset their password; the system emails the user a password reset URL. (UC 5.4, 5.5)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR5.5 & Users can change their account information, including email address and phone number. (UC 5.6, 5.7, 5.8)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR5.6 & Business accounts can view their employee list and the details of each employee. (UC 5.9, 5.10)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.7 & Business accounts can block or delete employee accounts (e.g., when staff leave the company) and reassign employee roles. (UC 5.11, 5.12, 5.13)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.8 & Business accounts can create employee accounts by inserting account information and assigning roles on business resources. (UC 5.14, 5.15, 5.16)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.9 & Admin creates Business accounts and assigns each of them a private AI model aligned with the enterprise's policies. (UC 5.17, 5.18)
+        & Admin, Business & Mandatory & Medium & High \\[0.8em]
 
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 6: System Administration}} \\[0.5em]
 
-    FR6.1 & Enable or disable system modules in case maintenance or refactoring is required. 
-        & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR6.2 & Users can view their own activity history, and Admins can view activity history across all users. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
-
-    FR6.3 & Admin manages user accounts (view, delete, block) across individual users, enterprise accounts, and employees. 
+    FR6.1 & Admin can view the list of system modules and enable or disable them when maintenance or refactoring is required. (UC 6.1, 6.3, 6.4)
         & Admin & Mandatory & High & High \\[0.8em]
 
-    FR6.4 & Communication channels between Admin and users support Broadcast and P2P messaging for maintenance announcements or account block/deletion notices. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
+    FR6.2 & Admin can view the list of users and view each user's account profile and activity history. (UC 6.2, 6.5, 6.10, 6.11)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.3 & Admin can delete, block and unblock users' accounts (individual users, enterprise accounts and employees). (UC 6.6, 6.7, 6.8)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.4 & Admin can view the list of communication channels, choose a channel and send notifications (e.g., maintenance announcements, account block/deletion notices). (UC 6.9, 6.12, 6.13)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.5 & Users can view their own activity history. (UC 6.14)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR6.6 & Users receive system notifications in the application. (UC 6.15)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 7: System Authentication}} \\[0.5em]
+
+    FR7.1 & Users can register a new account with anti-bot verification. (UC 7.1, 7.3)
+        & Traveler & Mandatory & High & High \\[0.8em]
+
+    FR7.2 & Users can log in with username and password with anti-bot verification; enterprise account usernames correspond to employee corporate email addresses. (UC 7.2, 7.3)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR7.3 & Users can choose ``Remember me'' to stay logged in on their device. (UC 7.4)
+        & Traveler, Business, Admin & Optional & High & High \\[0.8em]
+
+    FR7.4 & Users who forget their password or username can insert their email address to receive a confirmation mail for recovery. (UC 7.5, 7.6, 7.7, 7.8)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
 
 \end{xltabular}
 
@@ -246,3 +294,247 @@ Communication with users is handled by the NOTIFICATION entity. Each notificatio
     \caption{System EERD}
     \label{fig:system_eerd}
 \end{figure}
+
+% Allow line breaks after underscores in long identifiers (restored at the end of the section)
+\let\OrigUnderscore\_
+\renewcommand{\_}{\OrigUnderscore\allowbreak}
+\subsubsection{Logical Data Model}
+
+The logical data model is obtained by mapping the EERD into a relational schema. Each entity type, weak entity type, multivalued attribute and many-to-many relationship type becomes a relation, while one-to-one and one-to-many relationship types are represented by foreign keys. Figure~\ref{fig:relational_mapping} shows the resulting schema, which consists of twenty-two relations. In the figure, primary key attributes are underlined and every arrow points from a foreign key to the primary key it references.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Images/EERD_Relational_Mapping.drawio.png}
+    \caption{Relational schema mapped from the EERD}
+    \label{fig:relational_mapping}
+\end{figure}
+
+The mapping applies the standard EER-to-relational rules as follows.
+
+\begin{itemize}
+    \item \textbf{Regular entity types.} Each strong entity type is mapped to its own relation whose primary key is the key attribute of the entity: USER (User\_ID), POI (POI\_ID), INCIDENT (Incident\_ID), POI\_SET (Set\_ID), ITINERARY (Itinerary\_ID), POI\_REPORT (Report\_ID), CHANNEL (Channel\_ID), NOTIFICATION (Noti\_ID) and SYSTEM\_MODULE (Module\_ID). Composite attributes are flattened into their simple components: Full Name becomes First\_Name and Sur\_Name, Settings becomes Theme\_Mode, Language and Currency, Contact Info of a business becomes Fax\_No and Address, and the Time of an itinerary becomes Start\_Time and End\_Time. Derived attributes, such as the Cost of an itinerary, are not stored because they can be computed when the data is queried.
+
+    \item \textbf{Specialization.} The disjoint and total specialization of USER is mapped with one relation for the superclass and one relation for each subclass. USER keeps all common attributes together with the defining attribute User\_Type, while ADMIN, TRAVELER, BUSINESS\_ADMIN and BUSINESS\_EMPLOYEE each take User\_ID as both their primary key and a foreign key to USER, and only store the attributes specific to that subclass. This approach keeps the subclass relations free of null-valued columns and allows relationships to be attached to exactly the subclass that participates in them.
+
+    \item \textbf{Weak entity types.} Each weak entity type becomes a relation whose primary key combines the primary key of its owner with its own partial key. AUTH\_TOKEN (User\_ID, Token) and ACTIVITY\_LOG (User\_ID, Log\_No) are owned by USER; ROUTE\_SEGMENT (Itinerary\_ID, Seq\_No) and MOD\_REQUEST (Itinerary\_ID, Mod\_ID) are owned by ITINERARY; and BUSINESS\_AI\_MODEL (Business\_Admin\_ID, Model\_ID) is owned by BUSINESS\_ADMIN.
+
+    \item \textbf{One-to-many relationship types.} A one-to-many relationship is mapped by adding the primary key of the ``one'' side as a foreign key in the relation on the ``many'' side. This gives Admin\_ID in BUSINESS\_ADMIN (an admin provides many business accounts), Business\_Admin\_ID in BUSINESS\_EMPLOYEE (a business manages many employees), User\_ID in POI\_SET and ITINERARY (a user owns many POI sets and creates many itineraries), Set\_ID in ITINERARY (an itinerary is built from a POI set), Start\_POI\_ID and End\_POI\_ID in ROUTE\_SEGMENT (the two ends of each segment), Incident\_ID in MOD\_REQUEST (an incident triggers many modification requests), POI\_ID and User\_ID in POI\_REPORT (a report is about one POI and submitted by one user), and Channel\_ID and Admin\_ID in NOTIFICATION (a notification is delivered via one channel and sent by one admin).
+
+    \item \textbf{One-to-one relationship types.} A one-to-one relationship is mapped by placing a foreign key on one side and declaring it unique. POI\_ID in INCIDENT records the POI affected by an incident, Cloned\_From\_ID in ITINERARY is a recursive foreign key to the itinerary it was copied from, and the pair (Itinerary\_ID, Mod\_ID) in NOTIFICATION refers to the modification request that a notification reports.
+
+    \item \textbf{Many-to-many relationship types.} Each many-to-many relationship becomes a separate relation whose primary key is the combination of the foreign keys of the two participating relations, together with any attributes of the relationship: POI\_PARTNER (Partners, with Priority), POI\_SET\_CONTAINS (Contains), ITINERARY\_INCLUDES\_POI (Include, with Timeslot, Status and Visit\_Timestamp), NOTI\_RECEIVER (Receive) and ADMIN\_CONFIGURES\_MODULE (Configure, with Updated\_Time).
+
+    \item \textbf{Multivalued attributes.} The multivalued attribute Dietary\_Restriction of TRAVELER is moved into the relation TRAVELER\_DIETARY\_RESTRICTION, whose primary key is the pair (User\_ID, Dietary\_Restriction), so that a traveler can record any number of dietary restrictions without repeating the rest of the traveler data.
+\end{itemize}
+
+As a result, every relation in the schema has a single, well-defined primary key, every non-key attribute depends only on that key, and no attribute holds a set of values. The schema is therefore in third normal form, which avoids update anomalies when users, itineraries and their related data change.
+
+\subsubsection{Physical Data Model}
+
+The physical data model implements the logical schema on PostgreSQL. The following design decisions were made when translating the relations into tables.
+
+\begin{itemize}
+    \item \textbf{Naming.} All table and column names use lowercase snake\_case, for example User\_ID becomes user\_id. Because \texttt{USER} is a reserved keyword in PostgreSQL, the USER relation is implemented as the table \texttt{users}.
+
+    \item \textbf{Surrogate keys.} The primary keys of strong entities are declared as \texttt{BIGINT GENERATED ALWAYS AS IDENTITY}, so key values are generated by the database and cannot be overwritten by the application. Partial keys of weak entities (\texttt{log\_no}, \texttt{model\_id}, \texttt{seq\_no}, \texttt{mod\_id}) use \texttt{INT}, since they only need to be unique within their owner.
+
+    \item \textbf{Data types.} PostgreSQL-specific types are used where they describe the data more precisely: \texttt{TIMESTAMPTZ} for all points in time so that trips across time zones are stored correctly, \texttt{INTERVAL} for the duration of a route segment, \texttt{NUMERIC(10,2)} for distances in kilometres, \texttt{INET} for the device IP address in the activity log, \texttt{JSONB} for the flexible policy configuration of a business AI model, \texttt{BOOLEAN} for flags, and \texttt{TEXT} for free-form content such as descriptions and request contexts.
+
+    \item \textbf{Integrity constraints.} \texttt{NOT NULL} enforces total participation, for example every itinerary must have a creator and every notification must have a channel. \texttt{UNIQUE} enforces one-to-one relationships (\texttt{incident.poi\_id}, \texttt{itinerary.cloned\_from\_id}, \texttt{business\_ai\_model.business\_admin\_id} and the pair (\texttt{itinerary\_id}, \texttt{mod\_id}) in \texttt{notification}) as well as natural keys such as e-mail and tax code. \texttt{CHECK} constraints restrict \texttt{user\_type} to the four subclasses, require a positive party size and sequence number, a non-negative distance, an end time that is not earlier than the start time, and require the two columns of the composite foreign key in \texttt{notification} to be either both null or both set.
+
+    \item \textbf{Referential actions.} \texttt{ON DELETE CASCADE} is used where the child row cannot exist without its parent: subclass rows, weak entities and rows of many-to-many tables. \texttt{ON DELETE SET NULL} is used for optional links whose loss should not remove the referencing row, such as the source POI set or cloned itinerary of an itinerary, the incident behind a modification request, and the admin who sent a notification. \texttt{ON DELETE RESTRICT} prevents deleting rows that other data still depends on: an admin who has provided business accounts, a POI used as the start or end of a route segment, and a channel that is still in use.
+
+    \item \textbf{Default values.} Timestamps such as \texttt{create\_time}, \texttt{created\_time}, \texttt{time\_sent} and \texttt{report\_time} default to \texttt{now()}. Status columns start in a defined state (\texttt{'DRAFT'} for itineraries and \texttt{'PENDING'} for POI reports), and user settings default to the light theme, Vietnamese language and VND currency.
+
+    \item \textbf{Indexes.} PostgreSQL automatically creates indexes for primary keys and unique constraints but not for foreign keys. Additional B-tree indexes are therefore created on every foreign key column that is not already the leading column of a key, for example \texttt{itinerary(user\_id)}, \texttt{route\_segment(start\_poi\_id)} and \texttt{noti\_receiver(noti\_id)}, so that joins and cascading deletes do not require full table scans.
+
+    \item \textbf{Security.} The \texttt{password} column stores only a password hash, never the plain-text password, in line with requirement NFR3.2.
+\end{itemize}
+
+Table~\ref{tab:physical_db} lists every table together with the data type and constraints of each column. In the table, PK denotes a primary key and FK denotes a foreign key, followed by the table and column it references and its delete action.
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{|L{3.0cm}|L{3.1cm}|L{2.9cm}|Y|}
+    \caption{Physical database design} \label{tab:physical_db} \\
+    \hline
+    \textbf{Table name} & \textbf{Attribute name} & \textbf{Data type} & \textbf{Constraints} \\
+    \hline
+    \endfirsthead
+    \hline
+    \textbf{Table name} & \textbf{Attribute name} & \textbf{Data type} & \textbf{Constraints} \\
+    \hline
+    \endhead
+    \multicolumn{4}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+    \endlastfoot
+
+    % ---------------- users ----------------
+    \textbf{users} & user\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & user\_type & VARCHAR(20) & NOT NULL, CHECK IN ('ADMIN', 'BUSINESS\_ADMIN', 'BUSINESS\_EMPLOYEE', 'TRAVELER') \\ \cline{2-4}
+    & first\_name & VARCHAR(100) & NOT NULL \\ \cline{2-4}
+    & sur\_name & VARCHAR(100) & NOT NULL \\ \cline{2-4}
+    & email & VARCHAR(255) & NOT NULL, UNIQUE \\ \cline{2-4}
+    & password & VARCHAR(255) & NOT NULL \\ \cline{2-4}
+    & create\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & theme\_mode & VARCHAR(20) & DEFAULT 'light' \\ \cline{2-4}
+    & language & VARCHAR(10) & DEFAULT 'vi' \\ \cline{2-4}
+    & currency & CHAR(3) & DEFAULT 'VND' \\ \hline
+
+    % ---------------- admin ----------------
+    \textbf{admin} & user\_id & BIGINT & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- traveler ----------------
+    \textbf{traveler} & user\_id & BIGINT & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & travel\_interest & TEXT & \\ \cline{2-4}
+    & travel\_style & VARCHAR(100) & \\ \hline
+
+    % ---------------- traveler_dietary_restriction ----------------
+    \textbf{traveler\_dietary\_restriction} & user\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ traveler(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & dietary\_restriction & VARCHAR(100) & PK, NOT NULL \\ \hline
+
+    % ---------------- business_admin ----------------
+    \textbf{business\_admin} & user\_id & BIGINT & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & company\_name & VARCHAR(255) & NOT NULL \\ \cline{2-4}
+    & tax\_code & VARCHAR(50) & UNIQUE \\ \cline{2-4}
+    & subscription\_type & VARCHAR(50) & \\ \cline{2-4}
+    & service\_plan & VARCHAR(50) & \\ \cline{2-4}
+    & fax\_no & VARCHAR(30) & \\ \cline{2-4}
+    & address & TEXT & \\ \cline{2-4}
+    & admin\_id & BIGINT & NOT NULL, FK $\rightarrow$ admin(user\_id), ON DELETE RESTRICT \\ \hline
+
+    % ---------------- business_employee ----------------
+    \textbf{business\_employee} & user\_id & BIGINT & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & joined\_on & DATE & \\ \cline{2-4}
+    & emp\_role & VARCHAR(100) & \\ \cline{2-4}
+    & business\_admin\_id & BIGINT & NOT NULL, FK $\rightarrow$ business\_admin(user\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- business_ai_model ----------------
+    \textbf{business\_ai\_model} & business\_admin\_id & BIGINT & PK, NOT NULL, UNIQUE, FK $\rightarrow$ business\_admin(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & model\_id & INT & PK, NOT NULL \\ \cline{2-4}
+    & version & VARCHAR(50) & \\ \cline{2-4}
+    & trained\_at & TIMESTAMPTZ & \\ \cline{2-4}
+    & status & VARCHAR(30) & \\ \cline{2-4}
+    & policy\_config & JSONB & \\ \hline
+
+    % ---------------- auth_token ----------------
+    \textbf{auth\_token} & user\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & token & VARCHAR(512) & PK, NOT NULL \\ \cline{2-4}
+    & token\_type & VARCHAR(30) & NOT NULL \\ \cline{2-4}
+    & expires\_at & TIMESTAMPTZ & NOT NULL \\ \cline{2-4}
+    & is\_used & BOOLEAN & NOT NULL, DEFAULT FALSE \\ \hline
+
+    % ---------------- activity_log ----------------
+    \textbf{activity\_log} & user\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & log\_no & INT & PK, NOT NULL \\ \cline{2-4}
+    & action & VARCHAR(100) & NOT NULL \\ \cline{2-4}
+    & target & VARCHAR(255) & \\ \cline{2-4}
+    & timestamp & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & device\_ip & INET & \\ \hline
+
+    % ---------------- poi ----------------
+    \textbf{poi} & poi\_id & BIGINT & PK, IDENTITY \\ \hline
+
+    % ---------------- poi_partner ----------------
+    \textbf{poi\_partner} & poi\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & business\_admin\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ business\_admin(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & priority & INT & \\ \hline
+
+    % ---------------- incident ----------------
+    \textbf{incident} & incident\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & time & TIMESTAMPTZ & NOT NULL \\ \cline{2-4}
+    & type & VARCHAR(50) & NOT NULL \\ \cline{2-4}
+    & severity & VARCHAR(20) & \\ \cline{2-4}
+    & description & TEXT & \\ \cline{2-4}
+    & affected\_area & TEXT & \\ \cline{2-4}
+    & poi\_id & BIGINT & UNIQUE, FK $\rightarrow$ poi(poi\_id), ON DELETE SET NULL \\ \hline
+
+    % ---------------- poi_set ----------------
+    \textbf{poi\_set} & set\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & set\_name & VARCHAR(255) & NOT NULL \\ \cline{2-4}
+    & created\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & updated\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & user\_id & BIGINT & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- poi_set_contains ----------------
+    \textbf{poi\_set\_contains} & set\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ poi\_set(set\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & poi\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- itinerary ----------------
+    \textbf{itinerary} & itinerary\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & status & VARCHAR(30) & NOT NULL, DEFAULT 'DRAFT' \\ \cline{2-4}
+    & start\_time & TIMESTAMPTZ & \\ \cline{2-4}
+    & end\_time & TIMESTAMPTZ & CHECK (end\_time $\geq$ start\_time) \\ \cline{2-4}
+    & destination & VARCHAR(255) & \\ \cline{2-4}
+    & request\_context & TEXT & \\ \cline{2-4}
+    & created\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & party\_size & INT & CHECK (party\_size $>$ 0) \\ \cline{2-4}
+    & vehicle & VARCHAR(50) & \\ \cline{2-4}
+    & user\_id & BIGINT & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & set\_id & BIGINT & FK $\rightarrow$ poi\_set(set\_id), ON DELETE SET NULL \\ \cline{2-4}
+    & cloned\_from\_id & BIGINT & UNIQUE, FK $\rightarrow$ itinerary(itinerary\_id), ON DELETE SET NULL \\ \hline
+
+    % ---------------- itinerary_includes_poi ----------------
+    \textbf{itinerary\_includes\_poi} & itinerary\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ itinerary(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & poi\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & timeslot & VARCHAR(50) & \\ \cline{2-4}
+    & status & VARCHAR(30) & \\ \cline{2-4}
+    & visit\_timestamp & TIMESTAMPTZ & \\ \hline
+
+    % ---------------- route_segment ----------------
+    \textbf{route\_segment} & itinerary\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ itinerary(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & seq\_no & INT & PK, NOT NULL, CHECK (seq\_no $>$ 0) \\ \cline{2-4}
+    & transport\_mode & VARCHAR(30) & \\ \cline{2-4}
+    & distance & NUMERIC(10,2) & CHECK (distance $\geq$ 0) \\ \cline{2-4}
+    & duration & INTERVAL & \\ \cline{2-4}
+    & start\_poi\_id & BIGINT & NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE RESTRICT \\ \cline{2-4}
+    & end\_poi\_id & BIGINT & NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE RESTRICT \\ \hline
+
+    % ---------------- mod_request ----------------
+    \textbf{mod\_request} & itinerary\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ itinerary(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & mod\_id & INT & PK, NOT NULL \\ \cline{2-4}
+    & mod\_type & VARCHAR(50) & NOT NULL \\ \cline{2-4}
+    & content & TEXT & \\ \cline{2-4}
+    & timestamp & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & incident\_id & BIGINT & FK $\rightarrow$ incident(incident\_id), ON DELETE SET NULL \\ \hline
+
+    % ---------------- poi_report ----------------
+    \textbf{poi\_report} & report\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & report\_type & VARCHAR(50) & NOT NULL \\ \cline{2-4}
+    & content & TEXT & \\ \cline{2-4}
+    & report\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & review\_status & VARCHAR(30) & NOT NULL, DEFAULT 'PENDING' \\ \cline{2-4}
+    & poi\_id & BIGINT & NOT NULL, FK $\rightarrow$ poi(poi\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & user\_id & BIGINT & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- channel ----------------
+    \textbf{channel} & channel\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & channel\_type & VARCHAR(30) & NOT NULL \\ \cline{2-4}
+    & channel\_name & VARCHAR(100) & NOT NULL \\ \hline
+
+    % ---------------- notification ----------------
+    \textbf{notification} & noti\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & title & VARCHAR(255) & NOT NULL \\ \cline{2-4}
+    & content & TEXT & \\ \cline{2-4}
+    & time\_sent & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
+    & channel\_id & BIGINT & NOT NULL, FK $\rightarrow$ channel(channel\_id), ON DELETE RESTRICT \\ \cline{2-4}
+    & admin\_id & BIGINT & FK $\rightarrow$ admin(user\_id), ON DELETE SET NULL \\ \cline{2-4}
+    & itinerary\_id & BIGINT & UNIQUE (itinerary\_id, mod\_id), FK (itinerary\_id, mod\_id) $\rightarrow$ mod\_request, ON DELETE CASCADE \\ \cline{2-4}
+    & mod\_id & INT & CHECK (null together with itinerary\_id) \\ \hline
+
+    % ---------------- noti_receiver ----------------
+    \textbf{noti\_receiver} & user\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & noti\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ notification(noti\_id), ON DELETE CASCADE \\ \hline
+
+    % ---------------- system_module ----------------
+    \textbf{system\_module} & module\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
+    & module\_name & VARCHAR(100) & NOT NULL, UNIQUE \\ \cline{2-4}
+    & description & TEXT & \\ \cline{2-4}
+    & is\_enabled & BOOLEAN & NOT NULL, DEFAULT TRUE \\ \hline
+
+    % ---------------- admin_configures_module ----------------
+    \textbf{admin\_configures\_module} & admin\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ admin(user\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & module\_id & BIGINT & PK, NOT NULL, FK $\rightarrow$ system\_module(module\_id), ON DELETE CASCADE \\ \cline{2-4}
+    & updated\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
+\end{xltabular}
+}
+\let\_\OrigUnderscore
