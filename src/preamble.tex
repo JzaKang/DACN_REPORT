@@ -41,7 +41,9 @@
 \usepackage{tikz}                  % Vẽ hình học
 \usepackage{caption} 
 \usepackage{xltabular}              % Bảng dài tự động ngắt trang
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows,
+                shapes.multipart, calc}
+\usepackage{pdflscape}             % Trang ngang (landscape) cho hình lớn
 
 % =========================================================
 % 6. Liên kết & URL (Hyperlinks) - CẦN ĐẶT GẦN CUỐI
@@ -60,6 +62,8 @@
 \usepackage{listings}
 \usepackage{xcolor} % Thêm gói xcolor để có thể tô màu cho code (tùy chọn nhưng rất nên dùng)
 \usepackage[edges]{forest}         % Thư viện edges cung cấp khóa "folder" cho cây thư mục
+\usepackage{algorithm}             % Đặt SAU hyperref
+\usepackage{algpseudocode}
 
 % =========================================================
 % 7. Thư mục tài liệu tham khảo (Bibliography)
