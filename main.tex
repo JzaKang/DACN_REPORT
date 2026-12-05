@@ -13,6 +13,16 @@
 \thispagestyle{empty}
 \clearpage
 
+% Phần mở đầu: Lời cam đoan, Lời cảm ơn, Tóm tắt, Abstract, Mục lục, Danh sách hình/bảng
+\pagenumbering{roman}
+\input{src/front-matter}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
 % 3. Đặt lại số trang bắt đầu từ 1 cho nội dung chính
 \pagenumbering{arabic}
 \setcounter{page}{1}
@@ -20,12 +30,18 @@
 \maketitle
 \input{src/01-introduction}
 \input{src/02-theoretical-basis}
-\input{src/03-business-elements}
+\input{src/03-related-works}
 \input{src/04-proposed-system}
-\input{src/05-related-research}
-\input{src/06-technology-stack}
-\input{src/07-implementation}
+\input{src/05-analysis-design}
+\input{src/06-implementation}
+\input{src/07-evaluation}
+\input{src/08-conclusion}
 
 \printbibliography[title={References}]
+
+% Phụ lục
+\clearpage
+\appendix
+\input{src/appendix}
 
 \end{document}

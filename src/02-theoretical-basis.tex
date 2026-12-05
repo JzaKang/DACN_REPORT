@@ -57,6 +57,10 @@ Viewing tourism through an economic lens reveals diverse models that shape how t
     \item Educational Tourists: Aimed at students or researchers going on short-term study abroad, language learning, or field surveys. They stay medium to long term, manage budgets strictly, and need access to knowledge facilities and heritage sites such as museums, memorials, shrines, and academic areas.
 \end{itemize}
 
+\subsubsection{Tourism Service Supply Chain}
+% TODO: to be written
+
+
 \subsection{The Tourist Journey}
 
 \subsubsection{Definition}
@@ -81,6 +85,56 @@ Therefore, an AI-Driven technology solution capable of aggregating information, 
 \label{sec:technical-foundations}
 
 The technical foundation of Journie differs from a conventional travel recommender whose main task is to rank destinations. Journie addresses the broader \emph{Tourist Trip Design Problem} (TTDP), in which an itinerary is an ordered set of visits to points of interest (POIs) that must respect tourist constraints and POI attributes. The TTDP literature explicitly considers factors such as travel distance, expected visiting duration, opening hours, entrance fees, and the amount of time available for sightseeing, while seeking POIs that match tourist preferences \cite{gavalas2014ttdp}. Consequently, Journie's technical core is organized around constraint-aware itinerary construction and optimization; recommendation, semantic retrieval, and large language models are supporting components rather than the sole mechanism for generating a trip plan.
+
+\subsubsection{Recommendation, Semantic Representation, and Vector Retrieval}
+\label{subsec:recommendation-vector-retrieval}
+
+Recommender systems are commonly classified into content-based, collaborative, and hybrid approaches \cite{adomavicius2005recommender}. In Journie, recommendation should be positioned primarily as a \emph{candidate-generation and relevance-estimation} layer. Its purpose is to identify POIs that are likely to match the user's interests before the constraint optimizer determines whether those candidates can be assembled into a feasible itinerary.
+
+Semantic retrieval can complement classical recommendation when user requirements are expressed in natural language. Modern sentence-embedding models map text into vector representations suitable for semantic similarity search; Sentence-BERT, for example, was designed to produce semantically meaningful sentence embeddings that can be compared using cosine similarity \cite{reimers2019sbert}. The standard cosine similarity between two vector representations is defined as \cite{manning2008ir}:
+
+\begin{equation}
+    \operatorname{sim}(d_1,d_2)
+    =
+    \frac{\vec{V}(d_1)\cdot\vec{V}(d_2)}
+    {\lVert\vec{V}(d_1)\rVert\,\lVert\vec{V}(d_2)\rVert},
+    \label{eq:cosine-similarity}
+\end{equation}
+
+\noindent where \(\vec{V}(d_1)\) and \(\vec{V}(d_2)\) are the vector representations of two objects, the numerator is their dot product, and \(\lVert\vec{V}(d_1)\rVert\) and \(\lVert\vec{V}(d_2)\rVert\) are their Euclidean lengths \cite{manning2008ir}. In Journie, the objects being compared can be instantiated as an embedded user request and an embedded POI description or structured textual representation. This is an application of the standard cosine-similarity measure, not a new similarity formula introduced by the project.
+
+This candidate-retrieval stage should not be confused with itinerary optimization. A high semantic-similarity score indicates relevance, but it does not establish temporal or budget feasibility. The final itinerary must still be validated against the hard constraints handled by the optimization layer.
+
+\subsubsection{Artificial Intelligence (AI) and Machine Learning (ML)}
+% TODO: to be written
+
+\subsubsection{Large Language Models and Retrieval-Augmented Generation}
+\label{subsec:llm-rag}
+
+Large Language Models (LLMs) can provide a natural-language interface for travel planning, but their role in Journie should be clearly separated from deterministic feasibility checking. A practical use is to transform free-form user requests into structured information, such as destination, available dates, preferred categories, desired pace, or budget-related preferences. LLMs can also generate human-readable explanations of a completed itinerary.
+
+Retrieval-Augmented Generation (RAG) combines a parametric language model with external non-parametric memory retrieved from a document collection. Lewis et al. introduced RAG models that combine a pretrained sequence-to-sequence generator with a dense vector index accessed by a neural retriever, allowing generation to be conditioned on retrieved external information \cite{lewis2020rag}. This architecture is useful when the system must answer contextual travel questions or summarize information that is not reliably contained in the model's parameters.
+
+In Journie, RAG should therefore be considered a supporting information-retrieval mechanism rather than the authority that determines whether an itinerary is feasible. Operational values such as coordinates, opening hours, entrance fees, visit durations, and inter-POI travel times should be represented as structured data and supplied directly to the optimization and validation components. Retrieved text can enrich explanations and discovery, but it should not silently replace structured constraint data when correctness depends on exact values.
+
+\subsubsection{Core Technical Concepts and Evaluation Dimensions}
+\label{subsec:core-concepts-evaluation}
+
+The following concepts are central when evaluating Journie's itinerary-generation pipeline:
+
+\begin{itemize}
+    \item \textbf{Feasible itinerary:} an itinerary whose assignments satisfy all hard constraints defined by the selected planning model. In Journie, this includes the applicable temporal, routing, and user-declared mandatory restrictions. This interpretation follows the classical CSP notion of a solution as an assignment satisfying all required constraints \cite{rossi2006handbook}.
+
+    \item \textbf{Preference-aware itinerary:} a feasible itinerary that additionally reflects soft user preferences. Soft-constraint literature provides the conceptual basis for distinguishing required properties from preferred properties \cite{meseguer2006soft}.
+
+    \item \textbf{Optimization quality:} the quality of the feasible itinerary according to the objective used by the chosen optimization model. In OP-family models, a central objective is the amount of reward collected by visiting selected vertices within the route constraints \cite{vansteenwegen2011orienteering}. Journie's concrete objective must be documented separately once its scoring model is finalized.
+
+    \item \textbf{Computational efficiency:} the time and resources needed to retrieve candidate POIs, obtain routing estimates, solve the constrained planning problem, and return a usable itinerary. This is particularly relevant because TTDP systems are expected to produce plans interactively \cite{gavalas2014ttdp,souffriau2008personalized}.
+
+    \item \textbf{Recommendation quality:} if the candidate-generation subsystem is evaluated independently, established recommender-system measures such as ranking accuracy, coverage, novelty, and diversity can be considered, depending on the available ground truth and evaluation protocol \cite{ricci2022recommender}.
+\end{itemize}
+
+The key architectural implication is that Journie should not evaluate itinerary quality solely through recommendation accuracy. A POI ranking may be relevant while the resulting itinerary is infeasible. Therefore, evaluation should report recommendation quality, constraint feasibility, optimization quality, and runtime as distinct aspects of system performance.
 
 \subsubsection{Constraint-Aware Tourist Trip Design}
 \label{subsec:constraint-aware-ttdp}
@@ -155,49 +209,11 @@ For Journie, the routing component should be conceptually separated from the iti
 
 This separation also makes the architecture extensible. An initial implementation may rely on static travel-time estimates, whereas a later version can incorporate time-dependent travel times when reliable traffic or public-transport data are available. The TTDP literature shows that time-dependent travel costs materially change the route-planning problem and have been studied through time-dependent TOPTW variants \cite{gavalas2014ttdp}.
 
-\subsubsection{Recommendation, Semantic Representation, and Vector Retrieval}
-\label{subsec:recommendation-vector-retrieval}
+\subsection{Foundations of Reviews and the User Community}
+% TODO: to be written
 
-Recommender systems are commonly classified into content-based, collaborative, and hybrid approaches \cite{adomavicius2005recommender}. In Journie, recommendation should be positioned primarily as a \emph{candidate-generation and relevance-estimation} layer. Its purpose is to identify POIs that are likely to match the user's interests before the constraint optimizer determines whether those candidates can be assembled into a feasible itinerary.
+\subsubsection{Online Travel Communities and User-Generated Content (UGC)}
+% TODO: to be written
 
-Semantic retrieval can complement classical recommendation when user requirements are expressed in natural language. Modern sentence-embedding models map text into vector representations suitable for semantic similarity search; Sentence-BERT, for example, was designed to produce semantically meaningful sentence embeddings that can be compared using cosine similarity \cite{reimers2019sbert}. The standard cosine similarity between two vector representations is defined as \cite{manning2008ir}:
-
-\begin{equation}
-    \operatorname{sim}(d_1,d_2)
-    =
-    \frac{\vec{V}(d_1)\cdot\vec{V}(d_2)}
-    {\lVert\vec{V}(d_1)\rVert\,\lVert\vec{V}(d_2)\rVert},
-    \label{eq:cosine-similarity}
-\end{equation}
-
-\noindent where \(\vec{V}(d_1)\) and \(\vec{V}(d_2)\) are the vector representations of two objects, the numerator is their dot product, and \(\lVert\vec{V}(d_1)\rVert\) and \(\lVert\vec{V}(d_2)\rVert\) are their Euclidean lengths \cite{manning2008ir}. In Journie, the objects being compared can be instantiated as an embedded user request and an embedded POI description or structured textual representation. This is an application of the standard cosine-similarity measure, not a new similarity formula introduced by the project.
-
-This candidate-retrieval stage should not be confused with itinerary optimization. A high semantic-similarity score indicates relevance, but it does not establish temporal or budget feasibility. The final itinerary must still be validated against the hard constraints handled by the optimization layer.
-
-\subsubsection{Large Language Models and Retrieval-Augmented Generation}
-\label{subsec:llm-rag}
-
-Large Language Models (LLMs) can provide a natural-language interface for travel planning, but their role in Journie should be clearly separated from deterministic feasibility checking. A practical use is to transform free-form user requests into structured information, such as destination, available dates, preferred categories, desired pace, or budget-related preferences. LLMs can also generate human-readable explanations of a completed itinerary.
-
-Retrieval-Augmented Generation (RAG) combines a parametric language model with external non-parametric memory retrieved from a document collection. Lewis et al. introduced RAG models that combine a pretrained sequence-to-sequence generator with a dense vector index accessed by a neural retriever, allowing generation to be conditioned on retrieved external information \cite{lewis2020rag}. This architecture is useful when the system must answer contextual travel questions or summarize information that is not reliably contained in the model's parameters.
-
-In Journie, RAG should therefore be considered a supporting information-retrieval mechanism rather than the authority that determines whether an itinerary is feasible. Operational values such as coordinates, opening hours, entrance fees, visit durations, and inter-POI travel times should be represented as structured data and supplied directly to the optimization and validation components. Retrieved text can enrich explanations and discovery, but it should not silently replace structured constraint data when correctness depends on exact values.
-
-\subsubsection{Core Technical Concepts and Evaluation Dimensions}
-\label{subsec:core-concepts-evaluation}
-
-The following concepts are central when evaluating Journie's itinerary-generation pipeline:
-
-\begin{itemize}
-    \item \textbf{Feasible itinerary:} an itinerary whose assignments satisfy all hard constraints defined by the selected planning model. In Journie, this includes the applicable temporal, routing, and user-declared mandatory restrictions. This interpretation follows the classical CSP notion of a solution as an assignment satisfying all required constraints \cite{rossi2006handbook}.
-
-    \item \textbf{Preference-aware itinerary:} a feasible itinerary that additionally reflects soft user preferences. Soft-constraint literature provides the conceptual basis for distinguishing required properties from preferred properties \cite{meseguer2006soft}.
-
-    \item \textbf{Optimization quality:} the quality of the feasible itinerary according to the objective used by the chosen optimization model. In OP-family models, a central objective is the amount of reward collected by visiting selected vertices within the route constraints \cite{vansteenwegen2011orienteering}. Journie's concrete objective must be documented separately once its scoring model is finalized.
-
-    \item \textbf{Computational efficiency:} the time and resources needed to retrieve candidate POIs, obtain routing estimates, solve the constrained planning problem, and return a usable itinerary. This is particularly relevant because TTDP systems are expected to produce plans interactively \cite{gavalas2014ttdp,souffriau2008personalized}.
-
-    \item \textbf{Recommendation quality:} if the candidate-generation subsystem is evaluated independently, established recommender-system measures such as ranking accuracy, coverage, novelty, and diversity can be considered, depending on the available ground truth and evaluation protocol \cite{ricci2022recommender}.
-\end{itemize}
-
-The key architectural implication is that Journie should not evaluate itinerary quality solely through recommendation accuracy. A POI ranking may be relevant while the resulting itinerary is infeasible. Therefore, evaluation should report recommendation quality, constraint feasibility, optimization quality, and runtime as distinct aspects of system performance.
+\subsubsection{Processing and Mining Community Data}
+% TODO: to be written
