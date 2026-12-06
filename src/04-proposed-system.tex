@@ -289,4 +289,44 @@ Modification requests are raised by real-world events, which are stored in the I
 Communication with users is handled by the NOTIFICATION entity. Each notification is identified by NotiID and has a Title, a Content body, the Channel through which it is delivered, such as in-app, email or push, and the Time\_Sent at which it was dispatched. Notifications are created by administrators through the Send relationship: one admin can send many notifications, and each notification is sent by exactly one admin. They reach users through the many-to-many Receive relationship, in which a user can receive many notifications and a notification can be received by many users. Participation of NOTIFICATION in Receive is total, so every notification stored in the database must have been delivered to at least one user.
 
 \subsubsection{Data Quality Requirements}
-% TODO: to be written
+
+Table~\ref{tab:data-quality} lists the data quality requirements of the system and how each of them is enforced.
+
+\begin{xltabular}{\textwidth}{L{2.4cm} Y L{7.2cm}}
+    \caption{Data Quality Requirements} \label{tab:data-quality} \\
+    \toprule
+    \textbf{Criterion} & \textbf{Requirement} & \textbf{Implementation} \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    \textbf{Integrity} & Data must maintain its logical relationships, and no orphaned data is allowed to exist, except for references to POIs removed from the source data.
+        & \textbf{Database:} Use \texttt{FOREIGN KEY} constraints with \texttt{ON DELETE CASCADE} for dependent data and \texttt{ON DELETE SET NULL} for optional links. References to POIs are the exception: they are not declared as foreign keys, because the POI table is refreshed by an import job. \newline
+          \textbf{Application:} Handle complex deletion logic (e.g., deleting a user) to ensure that related data is processed correctly, and treat an unknown POI identifier as a place that could not be loaded. \\
+    \midrule
+
+    \textbf{Validity} & Data must conform to the predefined formats, types and value ranges.
+        & \textbf{Database:} Use appropriate data types and \texttt{CHECK} constraints, including \texttt{CHECK ... IN (...)} for enumerated values. \newline
+          \textbf{Application:} Perform input validation on both the client side and the server side. \\
+    \midrule
+
+    \textbf{Accuracy} & Data must correctly reflect its real-world values.
+        & \textbf{Process:} Ensure the quality of the crawling scripts. \newline
+          \textbf{System:} Provide a ``Report content'' feature for users. \newline
+          \textbf{Operation:} Manual review process carried out by the Admin. \\
+    \midrule
+
+    \textbf{Consistency} & Data must be uniform across the entire system.
+        & \textbf{Database:} Use a normalized design with \texttt{FOREIGN KEY} constraints. \newline
+          \textbf{Application:} Define common rules for data processing. \\
+    \midrule
+
+    \textbf{Uniqueness} & Data must not contain duplicates where they are not allowed.
+        & \textbf{Database:} Use \texttt{UNIQUE} constraints and \texttt{PRIMARY KEY} constraints (including composite primary keys). \\
+\end{xltabular}

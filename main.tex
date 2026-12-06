@@ -1,7 +1,7 @@
 \documentclass[12pt,a4paper]{article}
 \input{src/preamble}
 
-\title{WEEK 40 - JOURNIE REPORT }
+\title{}
 \author{}
 \date{}
 
@@ -16,12 +16,15 @@
 % Phần mở đầu: Lời cam đoan, Lời cảm ơn, Tóm tắt, Abstract, Mục lục, Danh sách hình/bảng
 \pagenumbering{roman}
 \input{src/front-matter}
+\begingroup
+\hypersetup{linkcolor=black}       % Mục lục và danh sách hình/bảng dùng chữ đen
 \tableofcontents
 \clearpage
 \listoffigures
 \clearpage
 \listoftables
 \clearpage
+\endgroup
 
 % 3. Đặt lại số trang bắt đầu từ 1 cho nội dung chính
 \pagenumbering{arabic}
@@ -42,6 +45,7 @@
 % Phụ lục
 \clearpage
 \appendix
+\hypersetup{allcolors=black}       % Liên kết trong phụ lục dùng chữ đen
 \input{src/appendix}
 
 \end{document}

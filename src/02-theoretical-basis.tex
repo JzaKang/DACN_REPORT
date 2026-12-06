@@ -57,12 +57,8 @@ Viewing tourism through an economic lens reveals diverse models that shape how t
     \item Educational Tourists: Aimed at students or researchers going on short-term study abroad, language learning, or field surveys. They stay medium to long term, manage budgets strictly, and need access to knowledge facilities and heritage sites such as museums, memorials, shrines, and academic areas.
 \end{itemize}
 
-\subsubsection{Tourism Service Supply Chain}
-% TODO: to be written
-
 
 \subsection{The Tourist Journey}
-
 \subsubsection{Definition}
 According to a research paper by Google on the tourist journey, it can be divided into 5 stages:
 \begin{enumerate}
@@ -107,6 +103,11 @@ This candidate-retrieval stage should not be confused with itinerary optimizatio
 
 \subsubsection{Artificial Intelligence (AI) and Machine Learning (ML)}
 % TODO: to be written
+AI/ML is the core technology that enables Journie to learn from data, support users in many functions as:
+\begin{itemize}
+    \item Tourism Data Analysis: AI/ML can help analyze data from users activities to understand their preferences, habits and interests. Providing the personalized recommendations.
+    \item Itinerary Optimization problem: AI/ML can help optimize the Tourist Itinerary qualifying the constraints of time, budget, interests and external factors involving weather, traffic or events...
+\end{itemize}
 
 \subsubsection{Large Language Models and Retrieval-Augmented Generation}
 \label{subsec:llm-rag}
@@ -127,7 +128,7 @@ The following concepts are central when evaluating Journie's itinerary-generatio
 
     \item \textbf{Preference-aware itinerary:} a feasible itinerary that additionally reflects soft user preferences. Soft-constraint literature provides the conceptual basis for distinguishing required properties from preferred properties \cite{meseguer2006soft}.
 
-    \item \textbf{Optimization quality:} the quality of the feasible itinerary according to the objective used by the chosen optimization model. In OP-family models, a central objective is the amount of reward collected by visiting selected vertices within the route constraints \cite{vansteenwegen2011orienteering}. Journie's concrete objective must be documented separately once its scoring model is finalized.
+    \item \textbf{Optimization quality:} the quality of the feasible itinerary according to the objective used by the chosen optimization model. In OP-family models, a central objective is the amount of reward collected by visiting selected vertices within the route constraints \cite{vansteenwegen2011orienteering}. Journie follows the same principle: it first maximizes the total score of the scheduled places, and then, among plans with equal scores, prefers those that break fewer soft travel rules, balance the days better and require less travel (Equation~\ref{eq:objective}).
 
     \item \textbf{Computational efficiency:} the time and resources needed to retrieve candidate POIs, obtain routing estimates, solve the constrained planning problem, and return a usable itinerary. This is particularly relevant because TTDP systems are expected to produce plans interactively \cite{gavalas2014ttdp,souffriau2008personalized}.
 
@@ -159,46 +160,56 @@ Constraint Programming provides a general foundation for representing combinator
 
 In practical planning problems, not every requirement has the same status. Classical constraints specify conditions that must hold for a solution to be acceptable, whereas soft-constraint frameworks extend the classical model to represent preferences and trade-offs that are desirable but may be violated when necessary \cite{meseguer2006soft}. This distinction maps naturally to Journie.
 
-Examples of potential \emph{hard constraints} in Journie include POI opening hours, the user's trip start and end times, temporal consistency between consecutive activities, mandatory POIs, and an explicit maximum budget when the user specifies it as a strict limit. Examples of \emph{soft constraints} include preference for particular POI categories, preference for shorter transfers, desired travel pace, or preference for highly rated places. The exact set of hard and soft constraints, and the way each soft preference is prioritized, should be specified later in the system-design chapter rather than assumed in the theoretical foundation.
+The \emph{hard constraints} in Journie are that each visit takes place within the opening hours of the POI, each day starts and ends at the traveler's location within the available hours, each POI is visited at most once, and avoided places never appear. Must-visit places are handled as a priority: they are kept before any other place when not everything fits, but one can still be left out if no feasible schedule contains it. The \emph{soft constraints} include relevance to the user's interests, preferred places, variety among the suggested places, an even spread of restaurants and workload over the days, and short total travel. Table~\ref{tab:flow-constraints} lists the constraints and where each one is enforced.
 
 This separation is important because the optimization process must first preserve feasibility with respect to hard constraints and then use the remaining degrees of freedom to improve preference satisfaction. Journie therefore treats user preference as an optimization signal without allowing it to silently override conditions that define whether the itinerary is physically and temporally executable.
 
-\subsubsection{Orienteering Problems with Time Windows}
+\subsubsection{Team Orienteering Problem with Time Windows}
 \label{subsec:orienteering-time-windows}
 
-The OP and its variants provide a direct operational-research foundation for personalized itinerary planning. Vansteenwegen et al. describe the OP as the problem of finding a length-limited path that visits a subset of vertices and maximizes the collected vertex scores \cite{vansteenwegen2011orienteering}. A formulation reproduced by Verbeeck defines a binary decision variable \(x_{ij}\), equal to 1 when vertex \(j\) is visited immediately after vertex \(i\), and 0 otherwise \cite{verbeeck2016orienteering}. Its objective is \cite{verbeeck2016orienteering}:
+The OP described in Section~\ref{subsec:constraint-aware-ttdp} builds a single route, which corresponds to a trip of one day. Two extensions are needed to represent a real trip. Adding an interval during which each location can be visited gives the Orienteering Problem with Time Windows (OPTW) \cite{verbeeck2016orienteering}. Planning several routes at once, instead of one, gives the \emph{Team} Orienteering Problem (TOP) \cite{vansteenwegen2011orienteering}. The Team Orienteering Problem with Time Windows (TOPTW) combines both: given a set of locations, each with a score, a service time and a time window, it maximizes the total score collected by a fixed number of routes, while every visit respects its time window and every route respects its time budget \cite{vansteenwegen2009ils}.
+
+The term \emph{team} comes from the original setting, in which each member of a team follows one route. In tourist trip planning, the routes are the days of the trip rather than different people \cite{gavalas2014ttdp}. The elements of the TOPTW therefore map directly to itinerary planning:
+
+\begin{itemize}
+    \item \textbf{Locations} are the POIs selected for the trip.
+    \item \textbf{Scores} express how important it is to include each POI.
+    \item \textbf{Service times} are the typical visit durations.
+    \item \textbf{Time windows} come from the opening hours.
+    \item \textbf{Routes} are the trip days, each with its own start and end time.
+\end{itemize}
+
+Let node \(0\) be the starting location, \(P = \{1,\dots,n\}\) the set of POIs, and \(m\) the number of days. Each POI \(i\) has a score \(s_i\), a visit duration \(\tau_i\), and a time window \([a_i, b_i]\) in which the visit may start. The travel time from \(i\) to \(j\) is \(t_{ij}\), and day \(d\) is available during \([B_d, E_d]\). A solution is a set of tours \(T_1,\dots,T_m\), one per day, where \(T_d = (i_1,\dots,i_{k_d})\) is an ordered list of POIs. The objective is to maximize the total score over all days:
 
 \begin{equation}
-    \max \sum_{i=2}^{v-1}\sum_{j=2}^{v} r_i x_{ij},
-    \label{eq:op-objective}
+    \max \sum_{d=1}^{m}\sum_{i \in T_d} s_i.
+    \label{eq:toptw-objective}
 \end{equation}
 
-\noindent where \(v\) denotes the end vertex index, \(r_i\) is the reward associated with vertex \(i\), and \(x_{ij}\) indicates whether the route moves directly from vertex \(i\) to vertex \(j\) \cite{verbeeck2016orienteering}. In a tourism application, a reward can represent the estimated interest of a tourist in a POI; this interpretation has been used in personalized tourist-trip planning literature \cite{souffriau2008personalized}.
-
-The same OP formulation constrains the route by a maximum available travel-time budget \cite{verbeeck2016orienteering}:
+\noindent Each POI is visited at most once during the whole trip, so no two days share a POI:
 
 \begin{equation}
-    \sum_{i=1}^{v-1}\sum_{j=2}^{v} t_{ij}x_{ij} \leq t^{\max},
-    \label{eq:op-time-budget}
+    T_d \cap T_{d'} = \emptyset, \qquad \forall\, d \neq d'.
+    \label{eq:toptw-once}
 \end{equation}
 
-\noindent where \(t_{ij}\) is the travel time from vertex \(i\) to vertex \(j\), \(x_{ij}\) is the same route-selection variable defined above, and \(t^{\max}\) is the maximum route time allowed by the formulation \cite{verbeeck2016orienteering}.
+\noindent Within a day, the arrival time \(A_i\) and the visit start time \(S_i\) follow from the previous stop. A traveler who arrives before the window opens has to wait, and a visit cannot start after the window closes:
 
-When each POI is only available during a particular interval, the problem becomes the Orienteering Problem with Time Windows (OPTW). In the formulation summarized by Verbeeck, the start-of-service time \(w_i\) for vertex \(i\) must satisfy the lower and upper time-window bounds \cite{verbeeck2016orienteering}:
+\begin{align}
+    A_{i_1} &= B_d + t_{0 i_1}, \qquad A_{i_{j+1}} = S_{i_j} + \tau_{i_j} + t_{i_j i_{j+1}}, \label{eq:toptw-arrival}\\
+    S_i &= \max(A_i, a_i) \leq b_i. \label{eq:toptw-window}
+\end{align}
+
+\noindent Finally, every non-empty tour must return to the starting location before the day ends:
 
 \begin{equation}
-    o_i \leq w_i,
-    \label{eq:optw-open}
+    S_{i_{k_d}} + \tau_{i_{k_d}} + t_{i_{k_d} 0} \leq E_d.
+    \label{eq:toptw-return}
 \end{equation}
 
-\begin{equation}
-    w_i \leq c_i,
-    \label{eq:optw-close}
-\end{equation}
+These conditions show why the days cannot be planned independently. The planner must decide at the same time which POIs to visit, on which day, and in which order, because a POI assigned to one day is no longer available to the others. With \(m = 1\), the model reduces to the OPTW. As in the OP, a solution does not have to visit every location, which suits trips where the selected POIs do not all fit in the available time.
 
-\noindent where \(o_i\) is the opening time of vertex \(i\), \(c_i\) is its closing-time bound, and \(w_i\) is the service-start time at that vertex \cite{verbeeck2016orienteering}. The same formulation also incorporates service duration and temporal connectivity between consecutive vertices; therefore, time windows affect not only POI selection but also the order and timing of visits \cite{verbeeck2016orienteering}.
-
-The equations in this subsubsection are literature formulations used to establish the mathematical background. They do not imply that Journie's final implementation must copy the same Mixed-Integer Programming model verbatim. The system-design chapter should explicitly state which decision variables, constraints, objective terms, and solving technique are implemented in Journie.
+The OP is NP-hard \cite{vansteenwegen2011orienteering}, and so is the TOPTW, which contains it as a special case. Exact methods can therefore become too slow for interactive use, and heuristics such as Iterated Local Search are used to find good solutions in a short time \cite{vansteenwegen2009ils}. Journie adopts the TOPTW as its routing model. Section~\ref{sec:design-flow} presents the complete model, which allows several time windows per POI and adds must-visit places, soft travel rules and workload balance between days, together with the solving algorithm.
 
 \subsubsection{Route Planning and Travel-Time Modeling}
 \label{subsec:routing-travel-time}
@@ -209,11 +220,3 @@ For Journie, the routing component should be conceptually separated from the iti
 
 This separation also makes the architecture extensible. An initial implementation may rely on static travel-time estimates, whereas a later version can incorporate time-dependent travel times when reliable traffic or public-transport data are available. The TTDP literature shows that time-dependent travel costs materially change the route-planning problem and have been studied through time-dependent TOPTW variants \cite{gavalas2014ttdp}.
 
-\subsection{Foundations of Reviews and the User Community}
-% TODO: to be written
-
-\subsubsection{Online Travel Communities and User-Generated Content (UGC)}
-% TODO: to be written
-
-\subsubsection{Processing and Mining Community Data}
-% TODO: to be written

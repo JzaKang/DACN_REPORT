@@ -96,7 +96,7 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for Itinerary Recommendation}
     \label{fig:itinerary_recommendation}
 \end{figure}
-\textbf{Module 1: Itinerary Recommendation} Provides users with some functions allow them to generate itinerary based on their requiremetns like:
+Provides users with some functions allow them to generate itinerary based on their requiremetns like:
 \begin{itemize}
     \item Natural language processor to extract user requirements.
     \item Recommendation system about POIs based on user requirements and preferences
@@ -109,7 +109,7 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for Itinerary Management}
     \label{fig:itinerary_management}
 \end{figure}
-\textbf{Module 2: Itinerary Management} Allows users to manage and refine their itineraries after they are created, including:
+Allows users to manage and refine their itineraries after they are created, including:
 \begin{itemize}
     \item View, save, delete and share itineraries with other users.
     \item Edit itineraries either manually (with validation to ensure every change stays consistent and feasible) or automatically by the system.
@@ -123,7 +123,7 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for Itinerary Monitoring}
     \label{fig:itinerary_monitoring}
 \end{figure}
-\textbf{Module 3: Trip Tracking and Real-time Adaptation} Supports users while the trip is in progress, with functions such as:
+Supports users while the trip is in progress, with functions such as:
 \begin{itemize}
     \item Track trip progress on an interactive map using the user's real-time location (with their permission).
     \item Cancel an ongoing itinerary at any time.
@@ -138,7 +138,7 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for Data Analytics}
     \label{fig:data_analytics}
 \end{figure}
-\textbf{Module 4: Analytics and Reporting} Provides administrators and business partners with insights into how the system is used, including:
+Provides administrators and business partners with insights into how the system is used, including:
 \begin{itemize}
     \item Collect and analyze itinerary data, together with location data shared by users, to discover travel trends and behaviors.
     \item An analytics dashboard that visualizes key statistics for both administrators and businesses.
@@ -152,9 +152,9 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for User Management}
     \label{fig:user_management}
 \end{figure}
-\textbf{Module 5: Account and Authentication Management} Handles user accounts and access to the system for every type of user (Traveller, Business and Admin):
+Handles user accounts and access to the system for every type of user (Traveller, Business and Admin):
 \begin{itemize}
-    \item Register an account and log in securely with anti-bot verification and password verification, with error notifications and password reset when login fails.
+    \item Change account information (email address and phone number), upload an avatar image, and reset the password through a link sent by email.
     \item Update profile information and travel preferences, and switch between light and dark mode.
     \item Business accounts can manage their employee accounts (create, assign roles, delete).
     \item Administrators can create enterprise accounts and delete any account in the system.
@@ -167,7 +167,7 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for System Administration}
     \label{fig:system_administration}
 \end{figure}
-\textbf{Module 6: System Administration and Notification} Gives administrators control over the whole system and keeps users informed, with functions such as:
+Gives administrators control over the whole system and keeps users informed, with functions such as:
 \begin{itemize}
     \item Enable or disable system modules.
     \item Manage users' accounts (view, delete, block).
@@ -181,6 +181,13 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for System Authentication}
     \label{fig:system_authentication}
 \end{figure}
+Controls how users gain access to the system and recover their accounts, with functions such as:
+\begin{itemize}
+    \item Register a new traveler account, with anti-bot verification to block automated sign-ups.
+    \item Log in with a username and password, also protected by anti-bot verification, for every type of user (Traveler, Business and Admin).
+    \item Choose ``Remember me'' to stay logged in on the same device until the user logs out or the session expires.
+    \item Recover a forgotten password or username by entering the registered email address. The system then sends a confirmation email containing a one-time password reset link or the username.
+\end{itemize}
 
 
 \subsubsection{Business Model}
@@ -376,7 +383,7 @@ Journie stores strongly related entities such as users, trips, itinerary days, i
 \small
 \begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
 \toprule
-\textbf{Criterion} & \textbf{PostgreSQL + PostGIS} & \textbf{MySQL Spatial} & \textbf{MongoDB GeoJSON} \\
+\textbf{Criterion} & \textbf{PostgreSQL} & \textbf{MySQL Spatial} & \textbf{MongoDB GeoJSON} \\
 \midrule
 Relational trip/itinerary model & \textbf{Strong} & Strong & Moderate; document modeling is flexible but less natural for some relational constraints \\
 Geospatial ecosystem & \textbf{Very strong}: mature PostGIS functions and indexes & Strong for common spatial operations & Strong for common geospatial queries \\
@@ -422,267 +429,46 @@ A future production topology may use Redis for:
 \end{itemize}
 
 \subsubsection{Storage Service}
-% TODO: to be written
 
+\paragraph{Amazon Web Services (AWS) and Amazon S3}
+
+Amazon Web Services (AWS) is Amazon's cloud computing platform. It provides computing, storage, database and networking services on demand with pay-as-you-go pricing, so a project can use them without buying or maintaining its own servers \cite{aws_overview}. For file storage, AWS offers Amazon Simple Storage Service (Amazon S3), an object storage service. S3 keeps each file as an object inside a container called a bucket and identifies it by a unique key \cite{aws_s3_guide}.
+
+Journie needs this type of service for files uploaded by users, such as avatar images. Storing image files directly in PostgreSQL would enlarge the database and its backups, while the local disk of a serverless function is temporary and cannot keep uploaded files. The image is therefore stored in S3, and the database keeps only its address in the \texttt{avatar\_url} column.
+
+S3 fits this need for three reasons. First, its standard storage class is designed for 99.999999999\% durability and 99.99\% availability over a given year, so the risk of losing a stored file is very low \cite{aws_s3_durability}. Second, storage grows with the data, and no capacity has to be reserved in advance. Third, buckets are private by default \cite{aws_s3_guide}, and the backend can issue a presigned URL that allows the browser to upload or download a specific object for a limited time \cite{aws_s3_presigned}. Image data then does not have to pass through the FastAPI application, and AWS credentials are never exposed to the client.
+
+However, using AWS also has several drawbacks:
+
+\begin{itemize}
+    \item \textbf{Costs are harder to predict:} S3 charges separately for storage, requests and data transfer to the internet beyond the free allowance \cite{aws_s3_pricing}, so the bill depends on how often images are viewed as well as on how many are stored.
+    \item \textbf{Configuration is complex:} Access policies, bucket permissions and cross-origin (CORS) rules must be set correctly. A mistake can block valid uploads or expose private files.
+    \item \textbf{Another provider must be managed:} Journie's application runs on Vercel and its database on Azure, so AWS adds a separate account, set of credentials and bill.
+    \item \textbf{The system depends on the provider:} If S3 is unavailable, images cannot be loaded, and moving to another provider requires migrating the files and updating their stored addresses.
+\end{itemize}
+
+These drawbacks are acceptable at Journie's current scale. The stored files are small images, and an S3 outage would affect only the display and upload of images, not itinerary generation. Amazon S3 is therefore selected as the storage service.
 \subsubsection{Data Crawling Technology}
 % TODO: to be written
 
-\subsubsection{System Context and Selection Principles}
-
-Journie is a web-based intelligent travel planning system that constructs \textbf{feasible, personalized, and optimized itineraries}. Its central technical problem is not merely to recommend places of interest (POIs), but to select, schedule, and order POIs while respecting real-world constraints such as opening hours, visit durations, travel times, daily time windows, budget limits, and user-defined mandatory activities.
-
-The system therefore separates four concerns that are often conflated in travel-planning applications:
-
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{Preference understanding and recommendation}: estimate which POIs are relevant to the user.
-    \item \textbf{Routing}: estimate travel distance and duration between candidate POIs.
-    \item \textbf{Constraint optimization}: construct a schedule that satisfies modeled hard constraints while optimizing soft objectives.
-    \item \textbf{Natural-language assistance}: translate free-form user requests into structured preferences and explain the resulting itinerary.
-\end{enumerate}
-
-The final itinerary is produced by deterministic application logic and a mathematical optimization engine, rather than by trusting a generative model to enforce temporal, geographic, or budget constraints. Feasibility claims in this document refer specifically to the \emph{constraints encoded in the optimization model and the quality of the available input data}; they do not imply that external data such as opening hours or travel-time estimates are always perfectly accurate.
-
-The technology stack is evaluated using the criteria in Table~\ref{tab:selection_criteria}.
-
-\begin{table}[H]
-\caption{Primary technology-selection criteria for Journie}
-\label{tab:selection_criteria}
-\begin{tabularx}{\textwidth}{@{}p{3.4cm}Y@{}}
-\toprule
-\textbf{Criterion} & \textbf{Interpretation in Journie} \\
-\midrule
-Interactive responsiveness & The itinerary editor, map, filters, and re-optimization controls must update without full-page reloads. \\
-Constraint-model compatibility & The backend must integrate cleanly with optimization libraries and support testable hard/soft constraints. \\
-Geospatial capability & The data layer must support proximity queries, coordinates, and geographic filtering. \\
-Operational simplicity & The thesis/MVP should avoid infrastructure that is not justified by the expected workload. \\
-Cost control & Open-source or low-cost components are preferred when they do not materially reduce system quality. \\
-Replaceability & External AI, routing, and retrieval components should be isolated behind service interfaces so that providers can be changed later. \\
-Academic defensibility & Technology choices should follow from system requirements and explicit trade-offs rather than popularity alone. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsubsection{Candidate Retrieval and Recommendation}
-
-Recommendation and optimization solve different problems. The recommendation layer estimates \emph{which POIs are relevant}; the optimization layer decides \emph{which relevant POIs can fit and when they should be visited}.
-
-For the MVP, Journie selects a \textbf{weighted content-based scoring approach}. It works without historical interaction data, is easy to explain, and produces a numerical score that can be consumed by the optimizer. A representative score is:
-
-\begin{equation}
-S_i =
-\alpha C_i +
-\beta R_i +
-\gamma P_i +
-\delta B_i +
-\epsilon G_i,
-\end{equation}
-
-where $C_i$ is category/preference match, $R_i$ is normalized rating, $P_i$ is popularity, $B_i$ is budget compatibility, and $G_i$ is geographic suitability. Weights are empirical parameters and must be validated rather than treated as universal constants.
-
-\begin{table}[H]
-
-\caption{Comparison of recommendation approaches for the initial system}
-\label{tab:recommendation_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{Weighted Content Scoring} & \textbf{Embedding-based Retrieval} & \textbf{Collaborative Filtering} \\
-\midrule
-Requires historical users/interactions & No & No & \textbf{Yes} \\
-Explainability & \textbf{High} & Moderate & Moderate to low \\
-Semantic understanding of descriptions & Limited & \textbf{Strong} & Indirect \\
-Implementation complexity for MVP & \textbf{Low} & Moderate & High due to cold-start data requirements \\
-Fit for thesis prototype & \textbf{Selected baseline} & Optional experiment / extension & Future option when interaction data is sufficient \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-This baseline keeps the main research emphasis on constraint-aware itinerary construction while leaving a clear path for later recommendation experiments.
-
-\subsubsection{Routing and Travel-Time Service}
-
-\paragraph{OSRM}
-
-The optimizer needs an origin--destination matrix containing travel durations and/or distances between candidate POIs. OSRM provides a Table service that returns route durations and distances between supplied coordinate pairs \cite{osrm_table}. This maps directly to Journie's optimization input.
-
-\begin{table}[H]
-
-\caption{Comparison of routing options}
-\label{tab:routing_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{OSRM (self-hosted)} & \textbf{Google Routes API} & \textbf{GraphHopper (self-hosted/cloud)} \\
-\midrule
-Route matrix support & \textbf{Yes}: Table service \cite{osrm_table} & \textbf{Yes}: Compute Route Matrix \cite{google_routes_matrix} & Yes \\
-Traffic-aware routing & Not provided as a live-traffic service by the default OSM-based deployment & \textbf{Available} for supported routing preferences \cite{google_routes_matrix} & Depends on deployment/product tier and data source \\
-Per-request provider cost & None; infrastructure cost remains & Usage-based billing; matrix requests are billed per element \cite{google_routes_billing} & Self-hosted or commercial service options \\
-Operational effort & Requires hosting and OSM data preparation & Low infrastructure effort & Moderate for self-hosting \\
-Fit for repeated optimization experiments & \textbf{Strong} because requests are locally controlled & Strong data quality, but cost and quotas must be managed & Strong alternative \\
-\textbf{Decision} & \textbf{Selected for MVP} & Possible production/traffic-aware alternative & Viable alternative \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subparagraph{Known limitation.}
-A default self-hosted OSRM deployment estimates travel time from its configured routing profile and map data; it does not provide live traffic conditions comparable to a traffic-aware commercial routing API. Therefore, travel time should be treated as an estimate. A future version can introduce a traffic-aware provider through the same routing-service interface without changing the optimizer's contract.
-
-\subsubsection{Constraint Optimization Engine}
-
-\paragraph{Google OR-Tools CP-SAT}
-
-Google OR-Tools provides several optimization technologies, including CP-SAT and mixed-integer programming interfaces \cite{ortools_mip}. Journie selects \textbf{CP-SAT} for the initial optimization model because itinerary construction is dominated by discrete decisions: whether a POI is selected, which day it belongs to, visit ordering, time-window feasibility, and optional/mandatory activities.
-
-The selection is not based on a claim that CP-SAT is universally superior to MIP. OR-Tools itself notes that solver choice depends on problem structure \cite{ortools_mip}. The thesis should therefore validate CP-SAT empirically on representative Journie instances.
-
-\begin{table}[H]
-
-\caption{Comparison of itinerary-generation approaches}
-\label{tab:optimization_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.0cm}YYYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{CP-SAT} & \textbf{Mixed-Integer Programming} & \textbf{Metaheuristics (e.g., GA)} & \textbf{LLM-only generation} \\
-\midrule
-Hard-constraint handling & \textbf{Explicit}; feasible solutions satisfy encoded constraints & \textbf{Explicit}; strong for linear formulations & Usually handled through repair rules or penalties & No mathematical feasibility guarantee \\
-Discrete scheduling flexibility & \textbf{Strong} & Strong, formulation-dependent & Strong but heuristic & Flexible text generation, not a solver \\
-Optimality information & Can return explicit solver status and prove optimality when status is \texttt{OPTIMAL} \cite{ortools_cpsat} & Can provide bounds/gaps depending on solver & No general proof of optimality & None \\
-Predictability / testability & \textbf{High} for a fixed model and solver configuration & High & Lower due to stochastic search & Lower due to generative variability \\
-Qualitative language understanding & Requires external scoring/NLP & Requires external scoring/NLP & Requires external scoring/NLP & \textbf{Strong} \\
-\textbf{Role in Journie} & \textbf{Selected optimizer} & Important benchmark/alternative & Experimental alternative & Supporting NLP only, not itinerary feasibility \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subparagraph{Hard constraints.}
-Examples include:
-\begin{itemize}
-    \item a visit must occur inside the POI's available opening interval;
-    \item visits and travel segments must not overlap;
-    \item travel time between consecutive POIs must be respected;
-    \item all scheduled activities must fit inside the day's available time window;
-    \item mandatory or locked POIs must remain in the itinerary;
-    \item a hard budget limit, if configured as hard, must not be exceeded.
-\end{itemize}
-
-\subparagraph{Soft objectives.}
-Examples include preference score, POI quality, itinerary diversity, travel time, idle time, and budget deviation. A scalarized objective can be expressed as
-
-\begin{equation}
-\max \quad
-w_1 \sum_i x_i S_i
-+ w_2 \sum_i x_i Q_i
-- w_3 \sum_{i,j} y_{ij} T_{ij}
-- w_4 \sum_{i,j} y_{ij} D_{ij}
-- \sum_k \lambda_k P_k,
-\end{equation}
-
-where $x_i$ indicates whether POI $i$ is selected, $y_{ij}$ represents a transition between POIs, $S_i$ is the recommendation score, $Q_i$ is a quality score, $T_{ij}$ and $D_{ij}$ are route time and distance, and $P_k$ are soft-constraint penalties. Because CP-SAT operates on integer variables and coefficients, continuous scores should be scaled to integer representations before they enter the model \cite{ortools_cpsat}.
-
-\subparagraph{Solver status and feasibility.}
-CP-SAT can return \texttt{OPTIMAL}, \texttt{FEASIBLE}, \texttt{INFEASIBLE}, \texttt{MODEL\_INVALID}, or \texttt{UNKNOWN} \cite{ortools_cpsat}. Journie should therefore report solver state explicitly. A \texttt{FEASIBLE} result satisfies the encoded hard constraints but is not necessarily optimal; \texttt{OPTIMAL} additionally proves optimality for the modeled objective.
-
-\subsubsection{Artificial Intelligence and Large Language Models}
-
-\paragraph{Architectural Role}
-
-Generative AI is a supporting component, not the scheduling authority. The LLM has two primary roles:
-
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{Upstream intent extraction}: transform a request such as ``a relaxed three-day cultural trip with coffee stops and a limited budget'' into structured preferences and constraints.
-    \item \textbf{Downstream explanation}: convert the computed itinerary and solver metadata into user-friendly explanations.
-\end{enumerate}
-
-The Gemini API supports structured output constrained by JSON Schema, which is appropriate for converting free-form text into validated parameters before they reach business logic \cite{gemini_structured_output}. The application must still validate LLM output against its own Pydantic/domain schemas.
-
-\paragraph{LLM Provider Selection}
-
-The current implementation selects the \textbf{Gemini API using a configurable Flash-class model}. The model version should be pinned in deployment configuration rather than hard-coded into the architecture chapter, because hosted model versions change over time.
-
-\begin{table}[H]
-
-\caption{Comparison of LLM deployment approaches}
-\label{tab:llm_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{Gemini API} & \textbf{Alternative Hosted LLM API} & \textbf{Self-hosted Open-Weight Model} \\
-\midrule
-Structured extraction & \textbf{Native JSON-Schema structured output} \cite{gemini_structured_output} & Commonly available, provider-dependent & Model/tooling-dependent \\
-Infrastructure burden & \textbf{Low} & Low & High relative to API use; requires inference infrastructure \\
-Provider portability & Moderate; requires adapter layer & Moderate; requires adapter layer & High model control but higher operations burden \\
-Fit for MVP & \textbf{Strong} & Strong & Moderate unless local deployment is itself a research goal \\
-\textbf{Decision} & \textbf{Selected implementation} & Replaceable alternative & Future/privacy-oriented option \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The LLM is accessed through a dedicated service interface so that provider replacement does not affect recommendation, routing, or optimization logic.
-
-\subsubsection{Resulting System Architecture}
-
-Figure~\ref{fig:journie_architecture} summarizes the separation of concerns.
-
-\begin{figure}[H]
-\begin{tikzpicture}[
-    node distance=9mm and 13mm,
-    box/.style={draw, rounded corners, align=center, minimum height=9mm, minimum width=30mm, font=\small},
-    optional/.style={draw, dashed, rounded corners, align=center, minimum height=9mm, minimum width=30mm, font=\small},
-    arrow/.style={-{Latex[length=2.2mm]}, thick}
-]
-    \node[box] (user) {User};
-    \node[box, below=of user] (frontend) {React + TypeScript + Vite\\SPA};
-    \node[box, below=of frontend] (api) {FastAPI};
-
-    % Đổi thứ tự: LLM (trái) -> Recommendation (giữa) -> Routing (phải)
-    \node[box, below left=14mm and 34mm of api] (llm) {LLM Service\\Gemini API};
-    \node[box, below=14mm of api] (rec) {Recommendation\\Weighted scoring};
-    \node[box, below right=14mm and 34mm of api] (route) {Routing\\OSRM};
-
-    \node[box, below=20mm of rec] (solver) {Optimization\\OR-Tools CP-SAT};
-    \node[box, below=of solver] (db) {PostgreSQL + PostGIS};
-
-    \node[optional, right=22mm of db] (pgv) {Optional\\pgvector};
-    \node[optional, left=22mm of db] (redis) {Optional\\Redis};
-
-    \draw[arrow] (user) -- (frontend);
-    \draw[arrow] (frontend) -- (api);
-    \draw[arrow] (api) -- (llm);
-    \draw[arrow] (api) -- (rec);
-    \draw[arrow] (api) -- (route);
-    
-    % Mũi tên từ LLM sang Rec đi ngang liền kề, không bị vướng
-    \draw[arrow] (llm) -- (rec);
-    \draw[arrow] (rec) -- (solver);
-    \draw[arrow] (route) -- (solver);
-    
-    \draw[arrow] (solver) -- (db);
-    \draw[arrow,dashed] (pgv) -- (db);
-    \draw[arrow,dashed] (redis) -- (db);
-\end{tikzpicture}
-\caption{High-level Journie architecture and separation of responsibilities. Dashed components are optional extensions rather than MVP requirements.}
-\label{fig:journie_architecture}
-\end{figure}
-
-The architecture can be summarized as:
-
-\begin{quote}
-\textbf{The LLM interprets intent, the recommendation layer scores relevant POIs, the routing engine estimates movement costs, and the constraint solver constructs the feasible itinerary.}
-\end{quote}
-
-This separation keeps generative uncertainty outside the hard feasibility logic and allows each component to be evaluated independently.
-
 \subsubsection{Summary of Selected Technology Stack}
 
-\begin{table}[H]
-
-\caption{Final Journie technology-stack decision}
-\label{tab:tech_stack_summary}
+% xltabular (instead of table[H]) lets this long table break across pages
+\begingroup
 \small
-\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{4.3cm}p{2.2cm}Y@{}}
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}L{3.7cm}L{2.4cm}Y@{}}
+\caption{Final Journie technology-stack decision}
+\label{tab:tech_stack_summary} \\
 \toprule
 \textbf{Layer} & \textbf{Technology} & \textbf{Status} & \textbf{Primary rationale} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Status} & \textbf{Primary rationale} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
 Frontend architecture & Single Page Application & Selected & Best fit for the interactive itinerary-planning workspace. \\
 Frontend framework & React + TypeScript + Vite & Selected & Stateful UI, strong typing, simple static deployment, fast development workflow. \\
 Server-state synchronization & TanStack Query & Selected & Dedicated asynchronous query/cache model for FastAPI resources. \\
@@ -695,9 +481,8 @@ Routing & OSRM (self-hosted) & Selected MVP & Direct route-matrix support and no
 Constraint optimization & Google OR-Tools CP-SAT & Selected & Explicit discrete constraints, solver statuses, and configurable objective optimization. \\
 LLM/NLP & Gemini API via provider abstraction & Selected implementation & Structured intent extraction and explanation without assigning feasibility to the LLM. \\
 Distributed cache/job state & Redis & Optional & Introduce when shared caching or background-job coordination becomes necessary. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{xltabular}
+\endgroup
 
 \subsubsection{Key Trade-offs and Limitations}
 
