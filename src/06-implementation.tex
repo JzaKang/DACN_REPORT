@@ -1,12 +1,124 @@
 % !TeX root = ../main.tex
 \section{Implementation}
 \subsection{Frontend Implementation}
+\label{sec:frontend-impl}
 
 \subsubsection{Directory Structure}
-% TODO: to be written
+\label{sec:frontend-structure}
+
+The Journie frontend is a single-page application built with React~19, TypeScript and Vite, and
+styled with Tailwind CSS. The code is organised by role: pages and components display the
+interface, \code{api/} communicates with the backend, \code{store/} keeps the interface state, and
+\code{domain/} holds the travel logic. Figure~\ref{fig:frontend-tree} shows the main directories
+and files.
+
+\begin{figure}[H]
+\centering
+\begin{forest}
+  for tree={
+    font=\ttfamily\footnotesize,
+    grow'=0,
+    folder,
+    s sep=1pt,
+    inner ysep=0.6pt,
+    edge={gray!70},
+  }
+  [journie-fe/
+    [src/
+      [main.tsx{,} App.tsx{,} index.css]
+      [app/
+        [AppRoutes.tsx{,} AppShell.tsx{,} guards.tsx]
+      ]
+      [pages/
+        [LandingPage.tsx{,} SharedTripPage.tsx]
+        [auth/\quad{\rmfamily\color{gray}login, registration, account recovery}]
+        [app/\quad{\rmfamily\color{gray}traveller pages}
+          [admin/\quad{\rmfamily\color{gray}administrator pages}]
+          [business/\quad{\rmfamily\color{gray}business pages}]
+        ]
+      ]
+      [sections/{,} layouts/\quad{\rmfamily\color{gray}landing page}]
+      [components/
+        [ui/{,} icons/{,} charts/{,} motion/]
+        [trip/{,} map/{,} place/{,} sets/{,} recommend/]
+        [assistant/{,} auth/{,} admin/{,} weather/{,} ...]
+      ]
+      [api/
+        [http.ts{,} queries.ts]
+        [extraction.ts{,} catalog.ts{,} routing.ts{,} assistant.ts]
+        [auth.ts{,} trips.ts{,} profile.ts{,} ...]
+      ]
+      [domain/
+        [types.ts{,} planner.ts{,} edit.ts{,} replan.ts{,} openingHours.ts{,} ...]
+      ]
+      [store/
+        [authStore.ts{,} uiStore.ts{,} cityStore.ts{,} ...]
+      ]
+      [hooks/{,} lib/{,} utils/{,} types/]
+      [i18n/{,} content/{,} assets/{,} styles/]
+    ]
+    [api/\quad{\rmfamily\color{gray}place-photo.ts (Vercel function)}]
+    [server/\quad{\rmfamily\color{gray}placePhoto.ts}]
+    [public/\quad{\rmfamily\color{gray}icons{,} place photos}]
+    [tests/{,} eval/{,} docs/{,} tools/]
+    [package.json{,} vite.config.ts{,} tsconfig.json{,} .env.example{,} vercel.json]
+  ]
+\end{forest}
+\caption{Frontend directory structure of Journie}
+\label{fig:frontend-tree}
+\end{figure}
+
+\begin{itemize}
+  \item \code{src/main.tsx}, \code{src/App.tsx}: Entry point and top-level routes. Most pages are
+    loaded only when they are needed, which keeps the first download smaller.
+  \item \code{src/app/}: Frame of the signed-in area, including its navigation
+    (\code{AppShell.tsx}), its routes (\code{AppRoutes.tsx}) and the checks that restrict pages by
+    login status and user role (\code{guards.tsx}).
+  \item \code{src/pages/}: One component per screen, grouped into authentication, traveller,
+    administrator and business pages.
+  \item \code{src/sections/}, \code{src/layouts/}: Content sections and layout of the public
+    landing page.
+  \item \code{src/components/}: Reusable interface parts, grouped by feature. For example,
+    \code{trip/} contains the itinerary timeline, \code{map/} the Leaflet route map and \code{ui/}
+    the basic controls.
+  \item \code{src/api/}: Data access layer.
+    \begin{itemize}
+      \item \code{http.ts}: Shared HTTP client. It handles timeouts and errors, and uses the
+        browser's storage for features whose backend endpoints are not available yet.
+      \item \code{queries.ts}: TanStack Query hooks that load, cache and update data.
+      \item Other files: Functions for each feature, such as \code{extraction.ts} for
+        \code{POST /chat}, \code{catalog.ts} for \code{POST /retrieval} and \code{routing.ts} for
+        \code{POST /routing}.
+    \end{itemize}
+  \item \code{src/domain/}: Data types and travel logic that do not depend on the interface, such
+    as opening hours, itinerary editing and replanning.
+  \item \code{src/store/}: Zustand stores for the login session, interface state and selected
+    city.
+  \item \code{src/hooks/}, \code{src/lib/}, \code{src/utils/}, \code{src/types/}: Shared React
+    hooks, helper functions and types.
+  \item \code{src/i18n/}, \code{src/content/}, \code{src/assets/}, \code{src/styles/}: Vietnamese
+    and English text, static content, images and styles.
+  \item \code{api/}, \code{server/}: A small serverless function that retrieves place photos, so
+    that the key of the photo service is never sent to the browser.
+  \item \code{public/}: Static files served without processing.
+  \item \code{tests/}, \code{eval/}, \code{docs/}, \code{tools/}: Test scripts, evaluation scripts,
+    technical documents and development tools.
+  \item \code{package.json}: Dependencies and commands; \code{vite.config.ts} and
+    \code{tsconfig.json}: Build and TypeScript configuration; \code{.env.example}: Environment
+    variable template; \code{vercel.json}: Deployment configuration.
+\end{itemize}
 
 \subsubsection{Running the Project}
-% TODO: to be written
+\label{sec:frontend-run}
+
+The frontend is deployed on Vercel and connected to the deployed backend, so no installation is
+required. Users can open the application in a web browser at
+\url{https://journie-travel.vercel.app}.
+
+The landing page is public, while the planning features require an account. Users can register or
+choose one of the demo accounts on the login page, which cover the three roles of traveller,
+business and administrator. The source code is hosted at
+\url{https://github.com/tbplong/journie-fe}.
 
 \subsection{Backend Implementation}
 \label{sec:backend-impl}
@@ -16,10 +128,11 @@
 
 The Journie backend is built with FastAPI (Python~3.13) and uses \textbf{uv} for dependency
 management. The code is organised by layer: routes only handle HTTP, while services hold the
-business logic and are grouped by feature (constraint extraction and POI retrieval). Because
-services do not depend on HTTP, they can be tested and reused without starting the server.
+business logic and are grouped by feature (constraint extraction, POI retrieval, itinerary routing
+and the travel assistant). Because services do not depend on HTTP, they can be tested and reused
+without starting the server. Figure~\ref{fig:backend-tree} shows the main directories and files.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \begin{forest}
   for tree={
@@ -38,16 +151,16 @@ services do not depend on HTTP, they can be tested and reused without starting t
         [routes/
           [chat.py\quad{\rmfamily\color{gray}POST /chat}]
           [retrieval.py\quad{\rmfamily\color{gray}POST /retrieval}]
+          [routing.py\quad{\rmfamily\color{gray}POST /routing/days{,} POST /routing}]
+          [assistant.py\quad{\rmfamily\color{gray}POST /assistant}]
           [health.py{,} root.py]
         ]
       ]
       [core/
-        [config.py]
-        [errors.py]
+        [config.py{,} errors.py{,} ratelimit.py]
       ]
       [schemas/
-        [extraction.py]
-        [retrieval.py]
+        [extraction.py{,} retrieval.py{,} routing.py{,} assistant.py]
       ]
       [services/
         [gemini.py]
@@ -58,19 +171,34 @@ services do not depend on HTTP, they can be tested and reused without starting t
         [retrieval/
           [service.py{,} db.py{,} candidates.py]
           [names.py{,} interests.py{,} hours.py]
-          [scoring.py{,} sections.py{,} text.py]
+          [scoring.py{,} sections.py{,} semantic.py{,} text.py]
           [taxonomy.py{,} ingest.py{,} poi.py{,} config.py]
           [config/
-            [interest\_map.v2.yaml{,} keyword\_map.v1.yaml]
+            [interest\_map.v2.yaml{,} keyword\_map.v1.yaml{,} poi\_overrides.csv]
           ]
+        ]
+        [routing/
+          [service.py{,} instance.py{,} ils.py{,} osrm.py]
+          [rules.py{,} visits.py{,} validate.py]
+          [config/
+            [rules.yaml{,} visit\_minutes.yaml]
+          ]
+        ]
+        [assistant/
+          [service.py{,} prompt.py{,} knowledge.py{,} voice.md]
+          [knowledge/\quad{\rmfamily\color{gray}travel and application guides}]
         ]
       ]
     ]
     [db/\quad{\rmfamily\color{gray}schema.sql}]
     [scripts/\quad{\rmfamily\color{gray}import\_parquet.py{,} coverage\_report.py}]
     [tests/\quad{\rmfamily\color{gray}unit tests{,} integration/}]
-    [docs/\quad{\rmfamily\color{gray}API.md{,} endpoints/}]
-    [pyproject.toml{,} uv.lock{,} .env.example{,} vercel.json]
+    [eval/{,} bench/\quad{\rmfamily\color{gray}retrieval evaluation{,} routing benchmark}]
+    [docs/\quad{\rmfamily\color{gray}API.md{,} endpoints/{,} deploy-oracle-vm.md}]
+    [deploy/\quad{\rmfamily\color{gray}Caddyfile{,} osrm/{,} vm/}]
+    [.github/workflows/\quad{\rmfamily\color{gray}deploy.yml}]
+    [Dockerfile{,} docker-compose.yml]
+    [pyproject.toml{,} uv.lock{,} .env.example]
   ]
 \end{forest}
 \caption{Backend directory structure of Journie}
@@ -79,7 +207,8 @@ services do not depend on HTTP, they can be tested and reused without starting t
 
 \begin{itemize}
   \item \code{app/main.py}: Entry point. It creates the FastAPI application, registers the
-    error handler and routers, and initialises shared resources (HTTP client, database pool).
+    error handler and routers, and initialises shared resources (HTTP client, database pool and
+    rate limiters).
   \item \code{app/api/}: HTTP layer.
     \begin{itemize}
       \item \code{router.py}: Aggregates the routers of all features.
@@ -90,18 +219,27 @@ services do not depend on HTTP, they can be tested and reused without starting t
     \begin{itemize}
       \item \code{gemini.py}: Client for the Gemini API.
       \item \code{extraction/}: Pipeline that extracts travel constraints from free text.
-      \item \code{retrieval/}: Pipeline that finds and ranks POIs; its YAML mapping files are
+      \item \code{retrieval/}: Pipeline that finds and ranks POIs; its mapping files are
         stored in \code{config/}.
+      \item \code{routing/}: Pipeline that divides the selected places between the trip days and
+        schedules each day. It contains the ILS solver (\code{ils.py}), the OSRM client
+        (\code{osrm.py}) and the plan checker (\code{validate.py}); travel rules and visit
+        durations are stored in \code{config/}.
+      \item \code{assistant/}: Travel assistant that answers questions using the place data and
+        the guides in \code{knowledge/}.
     \end{itemize}
-  \item \code{app/core/}: Global configuration (\code{config.py}) and error handling
-    (\code{errors.py}).
+  \item \code{app/core/}: Global configuration (\code{config.py}), error handling
+    (\code{errors.py}) and request rate limiting (\code{ratelimit.py}).
   \item \code{db/}: Database schema initialisation script.
   \item \code{scripts/}: Data import and data-quality tools.
   \item \code{tests/}: Unit and integration tests.
-  \item \code{docs/}: API documentation.
+  \item \code{eval/}, \code{bench/}: Evaluation of the retrieval results and benchmark of the
+    routing solver.
+  \item \code{docs/}: API documentation and deployment guide.
+  \item \code{Dockerfile}, \code{docker-compose.yml}, \code{deploy/}, \code{.github/workflows/}:
+    Container definitions, server configuration and automatic deployment.
   \item \code{pyproject.toml}, \code{uv.lock}: Project dependencies;
-    \code{.env.example}: Environment variable template; \code{vercel.json}: Deployment
-    configuration.
+    \code{.env.example}: Environment variable template.
 \end{itemize}
 
 \paragraph{Main API endpoints.}
@@ -109,7 +247,7 @@ Table~\ref{tab:backend-endpoints} summarises the endpoints currently exposed by 
 Interactive documentation is generated automatically from the Pydantic models and served at
 \code{/docs} (Swagger UI) and \code{/redoc}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Main endpoints of the Journie backend}
 \label{tab:backend-endpoints}
@@ -124,12 +262,17 @@ Interactive documentation is generated automatically from the Pydantic models an
 \code{POST} & \code{/retrieval} & Takes the \code{extraction} returned by \code{/chat} and
   returns pinned places, name disambiguation candidates, names not found and ranked sections
   of POI suggestions, each with explainable score components. No LLM is involved. \\
+\code{POST} & \code{/routing/days} & Divides the selected places between the trip days, so that
+  the traveller can review the result before scheduling. \\
+\code{POST} & \code{/routing} & Orders the places of each day and returns a day-by-day itinerary
+  with arrival times. \\
+\code{POST} & \code{/assistant} & Answers a travel question in Vietnamese or English and returns
+  the places mentioned in the answer. Only places found in the database are recommended. \\
 \code{GET} & \code{/health} & Liveness check; returns \code{{"status": "ok"}}. \\
 \code{GET} & \code{/} & Root endpoint used to check that the service is up. \\
 \bottomrule
 \end{tabularx}
 \end{table}
-\clearpage
 % \paragraph{Request processing pipelines.}
 % Figure~\ref{fig:backend-pipelines} shows how the two business endpoints process a request.
 
@@ -306,8 +449,9 @@ The backend source code is hosted at
 
 \begin{enumerate}
   \item \textbf{Prerequisites:} Python~3.13 or later, the \textbf{uv} package manager, a
-    Google AI Studio API key for Gemini and, for the retrieval endpoint, a PostgreSQL database
-    with the \code{pg_trgm} extension (Azure Database for PostgreSQL is used in deployment).
+    Google AI Studio API key for Gemini and, for the retrieval and routing endpoints, a PostgreSQL
+    database with the \code{pg_trgm} and \code{vector} extensions (Azure Database for PostgreSQL
+    is used in deployment).
 
   \item \textbf{Clone the repository:}
 \begin{lstlisting}[style=journieshell]
@@ -323,7 +467,7 @@ uv sync
   \item \textbf{Configure environment variables:} copy \code{.env.example} to \code{.env} and fill
     in the values. The local \code{.env} file is ignored by Git.
 \begin{lstlisting}[style=journieshell]
-# --- Gemini (required for POST /chat) ---
+# --- Gemini (required for POST /chat and POST /assistant) ---
 GEMINI_API_KEY=your_gemini_api_key
 # Optional overrides (defaults = benchmarked configuration)
 # GEMINI_MODEL=gemini-3.5-flash-lite
@@ -331,20 +475,24 @@ GEMINI_API_KEY=your_gemini_api_key
 # GEMINI_MAX_OUTPUT_TOKENS=4096
 # GEMINI_TIMEOUT_SECONDS=60
 
-# --- PostgreSQL (required for POST /retrieval) ---
+# --- PostgreSQL (required for POST /retrieval and POST /routing) ---
 DATABASE_URL=postgresql://<user>:<password>@<server>.postgres.database.azure.com:5432/<db>?sslmode=require
 # DATABASE_SCHEMA=public
 # DATABASE_POOL_MAX_SIZE=3
 # DATABASE_TIMEOUT_SECONDS=10
 # DATABASE_PGBOUNCER=false   # true behind Azure PgBouncer (port 6432)
-\end{lstlisting}
-    If \code{GEMINI_API_KEY} or \code{DATABASE_URL} is not set, the corresponding endpoint
-    returns \code{503} (\code{llm-not-configured} or \code{retrieval-not-configured}) while the
-    rest of the API keeps working.
 
-  \item \textbf{Prepare the POI database} (only needed for \code{/retrieval}). The import script
-    creates the schema, the \code{pg_trgm} extension and the \code{pois} table if they are
-    missing, then upserts the dataset:
+# --- OSRM road distances (optional, used by POST /routing) ---
+# OSRM_URL=http://localhost:5000
+\end{lstlisting}
+    If \code{GEMINI_API_KEY} or \code{DATABASE_URL} is not set, the endpoints that require it
+    return \code{503} (\code{llm-not-configured} or \code{retrieval-not-configured}) while the
+    rest of the API keeps working. Without \code{OSRM_URL}, routing estimates distances from
+    straight lines.
+
+  \item \textbf{Prepare the POI database} (needed for \code{/retrieval} and \code{/routing}). The import
+    script creates the schema, the two extensions and the \code{pois} table if they are missing,
+    then upserts the dataset:
 \begin{lstlisting}
 uv run --group data python scripts/coverage_report.py data/places_1000.parquet
 uv run --group data python scripts/import_parquet.py data/places_1000.parquet --prune
@@ -379,15 +527,31 @@ uv run python eval/run_eval.py --schema retrieval_test   # retrieval evaluation
 \end{figure}
 
 \paragraph{Deployment.}
-The backend is deployed as a serverless function on Vercel. The region is pinned to
-Singapore (\code{sin1}) in \code{vercel.json} so that it stays close to the PostgreSQL server in
-Southeast Asia. Offline tooling and data (\code{data/}, \code{eval/}, \code{scripts/},
-\code{tests/}, \code{db/}) are excluded from the function bundle through \code{.vercelignore}.
-Because \code{POST /chat} does not require login and every call is a paid Gemini request,
-a Vercel Firewall rate-limit rule is applied to this route
-(% TODO: confirm the configured limit
-e.g.\ 20 requests per minute per IP) so that a single client cannot exhaust the quota.
-% TODO: production URL of the deployed API, e.g. \url{https://<your-project>.vercel.app}
+The backend is deployed on a virtual machine on Oracle Cloud and is available at
+\url{https://journie-api.duckdns.org}, with interactive documentation at
+\url{https://journie-api.duckdns.org/docs}. Docker Compose runs three containers on this machine:
+\begin{itemize}
+  \item \textbf{Caddy:} Reverse proxy that receives requests from the internet, manages the HTTPS
+    certificate and forwards the requests to the API.
+  \item \textbf{API:} The FastAPI application, run by Uvicorn. Its image contains only the
+    \code{app/} directory and the runtime dependencies.
+  \item \textbf{OSRM:} Routing server with the road map of Vietnam. Only the other containers can
+    access it.
+\end{itemize}
+
+The PostgreSQL database is hosted separately on Azure and is accessed through \code{DATABASE_URL}. Cross-origin
+browser requests are accepted only from the origins listed in \code{CORS_ORIGINS}, which include
+the deployed frontend.
+
+Deployment is automated with GitHub Actions. Each push to the \code{main} branch runs the unit
+tests. If they pass, the workflow connects to the virtual machine, rebuilds the containers and
+checks that \code{/health} responds.
+
+\code{POST /chat} and \code{POST /assistant} do not require login, and each call uses the Gemini
+quota. The backend therefore limits each of these endpoints, by default, to 6 requests per minute
+per IP address and 20 requests per minute in total. Requests over the limit receive \code{429} with
+a \code{Retry-After} header. The counters are kept in the memory of the API process, so the API
+currently runs as a single process.
 
 
 \subsection{Database Implementation}

@@ -434,7 +434,7 @@ A future production topology may use Redis for:
 
 Amazon Web Services (AWS) is Amazon's cloud computing platform. It provides computing, storage, database and networking services on demand with pay-as-you-go pricing, so a project can use them without buying or maintaining its own servers \cite{aws_overview}. For file storage, AWS offers Amazon Simple Storage Service (Amazon S3), an object storage service. S3 keeps each file as an object inside a container called a bucket and identifies it by a unique key \cite{aws_s3_guide}.
 
-Journie needs this type of service for files uploaded by users, such as avatar images. Storing image files directly in PostgreSQL would enlarge the database and its backups, while the local disk of a serverless function is temporary and cannot keep uploaded files. The image is therefore stored in S3, and the database keeps only its address in the \texttt{avatar\_url} column.
+Journie needs this type of service for files uploaded by users, such as avatar images. Storing image files directly in PostgreSQL would enlarge the database and its backups, while keeping them on the backend server's own disk would tie them to a single machine and require a separate backup process. The image is therefore stored in S3, and the database keeps only its address in the \texttt{avatar\_url} column.
 
 S3 fits this need for three reasons. First, its standard storage class is designed for 99.999999999\% durability and 99.99\% availability over a given year, so the risk of losing a stored file is very low \cite{aws_s3_durability}. Second, storage grows with the data, and no capacity has to be reserved in advance. Third, buckets are private by default \cite{aws_s3_guide}, and the backend can issue a presigned URL that allows the browser to upload or download a specific object for a limited time \cite{aws_s3_presigned}. Image data then does not have to pass through the FastAPI application, and AWS credentials are never exposed to the client.
 
@@ -443,7 +443,7 @@ However, using AWS also has several drawbacks:
 \begin{itemize}
     \item \textbf{Costs are harder to predict:} S3 charges separately for storage, requests and data transfer to the internet beyond the free allowance \cite{aws_s3_pricing}, so the bill depends on how often images are viewed as well as on how many are stored.
     \item \textbf{Configuration is complex:} Access policies, bucket permissions and cross-origin (CORS) rules must be set correctly. A mistake can block valid uploads or expose private files.
-    \item \textbf{Another provider must be managed:} Journie's application runs on Vercel and its database on Azure, so AWS adds a separate account, set of credentials and bill.
+    \item \textbf{Another provider must be managed:} Journie's frontend runs on Vercel, its backend on Oracle Cloud and its database on Azure, so AWS adds a separate account, set of credentials and bill.
     \item \textbf{The system depends on the provider:} If S3 is unavailable, images cannot be loaded, and moving to another provider requires migrating the files and updating their stored addresses.
 \end{itemize}
 
@@ -553,7 +553,7 @@ These trade-offs are acceptable because Journie's primary research contribution 
 \textbf{Deployment} &
 \textbf{Simple.} Only one unit is deployed, with a simple CI/CD pipeline. &
 \textbf{Simple.} Like Layered Architecture, the whole application is packaged and deployed as
-  one artifact; for Journie it runs as one serverless function. The CI/CD pipeline stays simple
+  one artifact; for Journie it runs as one Docker container. The CI/CD pipeline stays simple
   and suits a small team. &
 \textbf{Complex.} The lifecycle of many services must be deployed and managed, which requires
   orchestration tools such as Kubernetes and a full DevOps process. &
@@ -580,11 +580,11 @@ Based on this comparison, Journie adopts a \textbf{Modular Monolith Architecture
     retrieval module's data access (\code{fetch_by_ids}), opening-hours model and distance
     function. Splitting them into services would duplicate this logic or add network calls on
     the critical path.
-  \item \textbf{Statelessness enables serverless deployment.} The API keeps no session and stores
-    nothing about the user. Every request carries all of its inputs, for example the
+  \item \textbf{Statelessness simplifies deployment.} The API keeps no session and stores
+    no user data. Every request carries all of its inputs, for example the
     \code{extraction} returned by \code{/chat} or the place cards returned by
-    \code{/retrieval}. Any instance can therefore serve any request, and the application can
-    run as short-lived serverless functions.
+    \code{/retrieval}. The application container can therefore be rebuilt, restarted or moved to
+    another server without migrating any data.
   \item \textbf{A path to future extraction.} If one pipeline later needs its own scaling, for
     example the CPU-bound routing solver, its module can be moved behind its own endpoint
     because it already communicates only through Pydantic contracts.
@@ -616,8 +616,8 @@ The main components of the system architecture are:
     The client calls the backend first and falls back to the browser's \code{localStorage}
     when an endpoint is not available.
   \item \textbf{Backend Application:} A single FastAPI application (Python~3.13, Pydantic,
-    httpx, psycopg~3), deployed as one Vercel serverless function. It consists of two groups of
-    modules:
+    httpx, psycopg~3), deployed as one Docker container on an Oracle Cloud virtual machine, behind
+    a Caddy reverse proxy that provides HTTPS. It consists of two groups of modules:
     \begin{itemize}
       \item \textbf{Feature Modules} -- business modules, each consisting of a
         \emph{Router}, a \emph{Service} and a module-specific component:
@@ -661,8 +661,9 @@ The main components of the system architecture are:
       \item \textbf{Google Gemini API:} \code{gemini-3.5-flash-lite} for constraint
         extraction and \code{gemini-embedding-2} for query embeddings.
       \item \textbf{OSRM server}~\cite{luxen2011osrm} (optional): Road-distance matrices for
-        routing. If it is not configured or fails, the backend estimates distances from
-        straight lines.
+        routing. In deployment, it is self-hosted in a separate container on the same virtual
+        machine as the backend. If it is not configured or fails, the backend estimates distances
+        from straight lines.
     \end{itemize}
     On the frontend side, the map uses OpenStreetMap tiles and the public OSRM demo server for
     route geometry. Place photos come from Wikimedia Commons, Mapillary (optional) and Google
@@ -1843,7 +1844,7 @@ On the INST-M set, where not every place fits as in most real requests, ILS was 
 points closer to the best known solutions. OR-Tools was better on the OPT set, where visiting
 every node is feasible. Both solvers returned only feasible solutions. Journie uses ILS because
 real trips usually contain more selected places than the days allow. ILS also adds no native
-dependency to the serverless bundle: OR-Tools is installed only for the benchmark.
+dependency to the deployed application: OR-Tools is installed only for the benchmark.
 
 \begin{table}[htbp]
 \centering
@@ -1910,8 +1911,7 @@ The backend exposes a RESTful JSON API over HTTPS, designed around the following
 \newpage
 \paragraph{Endpoints.}
 Table~\ref{tab:api-endpoints} lists the endpoints.
-% TODO: replace with the deployed base URL, e.g. https://<project>.vercel.app
-The base URL of the deployed API is \code{https://<api-host>}.
+The base URL of the deployed API is \url{https://journie-api.duckdns.org}.
 
 \begin{table}[htbp]
 \centering
