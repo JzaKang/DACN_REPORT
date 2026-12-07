@@ -40,6 +40,12 @@
 \input{src/07-evaluation}
 \input{src/08-conclusion}
 
+% 4. Tài liệu tham khảo và phụ lục: không đánh số trang (cả ở chân trang lẫn trong mục lục)
+\clearpage
+\hypersetup{pageanchor=false}      % Tránh trùng tên neo trang khi không có số trang
+\pagenumbering{gobble}
+\addtocontents{toc}{\protect\tocnodots}   % Bỏ dãy chấm dẫn tới số trang trống
+\addtocontents{lot}{\protect\tocnodots}
 \printbibliography[title={References}]
 
 % Phụ lục

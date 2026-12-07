@@ -547,9 +547,10 @@ Deployment is automated with GitHub Actions. Each push to the \code{main} branch
 tests. If they pass, the workflow connects to the virtual machine, rebuilds the containers and
 checks that \code{/health} responds.
 
-\code{POST /chat} and \code{POST /assistant} do not require login, and each call uses the Gemini
-quota. The backend therefore limits each of these endpoints, by default, to 6 requests per minute
-per IP address and 20 requests per minute in total. Requests over the limit receive \code{429} with
+Because login (Module 7) is not yet implemented in the current release and every call to
+\code{POST /chat} or \code{POST /assistant} is a paid Gemini request, the backend limits each of
+these endpoints, by default, to 6 requests per minute per IP address and 20 requests per minute in
+total. Requests over the limit receive \code{429} with
 a \code{Retry-After} header. The counters are kept in the memory of the API process, so the API
 currently runs as a single process.
 

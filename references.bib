@@ -354,6 +354,126 @@
   year    = {2025}
 }
 
+% ---------- Backend Architecture ----------
+@online{fastapi_features,
+  author  = {Sebastián Ramírez and FastAPI Contributors},
+  title   = {Features -- FastAPI},
+  url     = {https://fastapi.tiangolo.com/features/},
+  urldate = {2026-12-06}
+}
+
+@online{vercel_fastapi,
+  author  = {{Vercel}},
+  title   = {Deploy a FastAPI App on Vercel},
+  url     = {https://vercel.com/docs/frameworks/backend/fastapi},
+  urldate = {2026-12-06}
+}
+
+@online{fastapi_websockets,
+  author  = {Sebastián Ramírez and FastAPI Contributors},
+  title   = {WebSockets -- FastAPI},
+  url     = {https://fastapi.tiangolo.com/advanced/websockets/},
+  urldate = {2026-12-07}
+}
+
+@online{fastapi_depends,
+  author  = {Sebastián Ramírez and FastAPI Contributors},
+  title   = {Dependencies -- FastAPI},
+  url     = {https://fastapi.tiangolo.com/tutorial/dependencies/},
+  urldate = {2026-12-06}
+}
+
+@online{fastapi_security,
+  author  = {Sebastián Ramírez and FastAPI Contributors},
+  title   = {Security -- FastAPI},
+  url     = {https://fastapi.tiangolo.com/tutorial/security/},
+  urldate = {2026-12-07}
+}
+
+@online{express,
+  author  = {{OpenJS Foundation}},
+  title   = {Express -- Fast, Unopinionated, Minimalist Web Framework for Node.js},
+  url     = {https://expressjs.com/},
+  urldate = {2026-12-06}
+}
+
+@online{nodejs_eventloop,
+  author  = {{OpenJS Foundation}},
+  title   = {Don't Block the Event Loop (or the Worker Pool) -- Node.js},
+  url     = {https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop},
+  urldate = {2026-12-06}
+}
+
+@online{drf,
+  author  = {{Encode OSS}},
+  title   = {Django REST Framework},
+  url     = {https://www.django-rest-framework.org/},
+  urldate = {2026-12-06}
+}
+
+@online{rails_ar,
+  author  = {{Rails Core Team}},
+  title   = {Active Record Basics -- Ruby on Rails Guides},
+  url     = {https://guides.rubyonrails.org/active_record_basics.html},
+  urldate = {2026-12-06}
+}
+
+@online{celery_intro,
+  author  = {{Celery Project}},
+  title   = {Introduction to Celery},
+  url     = {https://docs.celeryq.dev/en/stable/getting-started/introduction.html},
+  urldate = {2026-12-07}
+}
+
+@online{spring_batch,
+  author  = {{Broadcom}},
+  title   = {Spring Batch},
+  url     = {https://spring.io/projects/spring-batch},
+  urldate = {2026-12-06}
+}
+
+@online{flask_async,
+  author  = {{Pallets}},
+  title   = {Using async and await -- Flask Documentation},
+  url     = {https://flask.palletsprojects.com/en/stable/async-await/},
+  urldate = {2026-12-06}
+}
+
+@online{spring_security,
+  author  = {{Broadcom}},
+  title   = {Spring Security},
+  url     = {https://spring.io/projects/spring-security},
+  urldate = {2026-12-06}
+}
+
+@online{django_auth,
+  author  = {{Django Software Foundation}},
+  title   = {Password Management in Django},
+  url     = {https://docs.djangoproject.com/en/stable/topics/auth/passwords/},
+  urldate = {2026-12-07}
+}
+
+@online{devise,
+  author  = {{Heartcombo}},
+  title   = {Devise: Flexible Authentication Solution for Rails},
+  url     = {https://github.com/heartcombo/devise},
+  urldate = {2026-12-07}
+}
+
+@online{django_admin,
+  author  = {{Django Software Foundation}},
+  title   = {The Django Admin Site},
+  url     = {https://docs.djangoproject.com/en/stable/ref/contrib/admin/},
+  urldate = {2026-12-06}
+}
+
+@online{spring_actuator,
+  author  = {{Broadcom}},
+  title   = {Production-ready Features (Actuator) -- Spring Boot Reference},
+  url     = {https://docs.spring.io/spring-boot/reference/actuator/index.html},
+  urldate = {2026-12-06}
+}
+
 % ---------- Storage Service ----------
 @online{aws_overview,
   author  = {{Amazon Web Services}},
@@ -399,7 +519,8 @@
   volume  = {36},
   number  = {12},
   pages   = {3281--3290},
-  year    = {2009}
+  year    = {2009},
+  doi     = {10.1016/j.cor.2009.03.008}
 }
 @inproceedings{luxen2011osrm,
   author    = {Luxen, Dennis and Vetter, Christian},
@@ -408,11 +529,14 @@
   pages     = {513--516},
   year      = {2011}
 }
-@misc{rfc9457,
-  author       = {Nottingham, Mark and Wilde, Erik and Dalal, Sanjay},
-  title        = {Problem Details for {HTTP} {APIs}},
-  howpublished = {RFC 9457, Internet Engineering Task Force},
-  year         = {2023}
+@techreport{rfc9457,
+  author      = {Mark Nottingham and Erik Wilde and Sanjay Dalal},
+  title       = {Problem Details for {HTTP} {APIs}},
+  type        = {RFC},
+  number      = {9457},
+  institution = {IETF},
+  year        = {2023},
+  url         = {https://www.rfc-editor.org/rfc/rfc9457}
 }
 @inproceedings{lee1997evidence,
   author    = {Lee, Joon Ho},
@@ -422,3 +546,25 @@
   pages     = {267--276},
   year      = {1997}
 }
+
+% ---------- Related works, frontend, data crawling ----------
+@online{react-router, author = {{Remix Software}}, title = {React Router Documentation}, url = {https://reactrouter.com/}, urldate = {2026-12-07}}
+@online{leaflet-docs, author = {{Volodymyr Agafonkin and Leaflet Contributors}}, title = {Leaflet API Reference}, url = {https://leafletjs.com/reference.html}, urldate = {2026-12-07}}
+@online{osm-tile-policy, author = {{OpenStreetMap Foundation}}, title = {Tile Usage Policy}, url = {https://operations.osmfoundation.org/policies/tiles/}, urldate = {2026-12-07}}
+@online{gmaps-pricing, author = {{Google}}, title = {Google Maps Platform Pricing}, url = {https://mapsplatform.google.com/pricing/}, urldate = {2026-12-07}}
+@online{tailwind-docs, author = {{Tailwind Labs}}, title = {Theme Variables -- Tailwind CSS}, url = {https://tailwindcss.com/docs/theme}, urldate = {2026-12-07}}
+@online{commons-licensing, author = {{Wikimedia Commons}}, title = {Commons: Licensing}, url = {https://commons.wikimedia.org/wiki/Commons:Licensing}, urldate = {2026-12-07}}
+@online{rfc9309, author = {Martijn Koster and Gary Illyes and Henner Zeller and Lizzi Sassman}, title = {Robots Exclusion Protocol}, type = {RFC}, number = {9309}, organization = {IETF}, date = {2022-09}, url = {https://www.rfc-editor.org/rfc/rfc9309.html}, urldate = {2026-12-07}}
+@online{osm-copyright, author = {{OpenStreetMap Foundation}}, title = {Copyright and License}, url = {https://www.openstreetmap.org/copyright}, urldate = {2026-12-07}}
+@online{overpass-api, author = {{OpenStreetMap Wiki}}, title = {Overpass API}, url = {https://wiki.openstreetmap.org/wiki/Overpass_API}, urldate = {2026-12-07}}
+@online{overture-docs, author = {{Overture Maps Foundation}}, title = {Overture Maps Documentation: Getting Data}, url = {https://docs.overturemaps.org/getting-data/}, urldate = {2026-12-07}}
+@online{vietmap-autocomplete, author = {{VIETMAP}}, title = {Autocomplete v4 -- VIETMAP Maps API}, url = {https://maps.vietmap.vn/docs/map-api/autocomplete-version/autocomplete-v4/}, urldate = {2026-12-07}}
+@online{here-discover, author = {{HERE Technologies}}, title = {Discover -- HERE Geocoding and Search API v7}, url = {https://docs.here.com/geocoding-and-search/docs/discover}, urldate = {2026-12-07}}
+@online{gmaps-terms, author = {{Google}}, title = {Google Maps Platform Terms of Service}, url = {https://cloud.google.com/maps-platform/terms}, urldate = {2026-12-07}}
+@online{apify-wcc, author = {{Apify}}, title = {Website Content Crawler}, url = {https://apify.com/apify/website-content-crawler}, urldate = {2026-12-07}}
+@online{gemini-embeddings, author = {{Google Cloud}}, title = {Get Text Embeddings -- Gemini Enterprise Agent Platform}, url = {https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings}, urldate = {2026-12-07}}
+@article{gunawan2016op, author = {Gunawan, Aldy and Lau, Hoong Chuin and Vansteenwegen, Pieter}, title = {Orienteering Problem: A Survey of Recent Variants, Solution Approaches and Applications}, journaltitle = {European Journal of Operational Research}, volume = {255}, number = {2}, pages = {315--332}, date = {2016}, doi = {10.1016/j.ejor.2016.04.059}}
+@article{lim2019tour, author = {Lim, Kwan Hui and Chan, Jeffrey and Karunasekera, Shanika and Leckie, Christopher}, title = {Tour Recommendation and Trip Planning Using Location-Based Social Media: A Survey}, journaltitle = {Knowledge and Information Systems}, volume = {60}, number = {3}, pages = {1247--1275}, date = {2019}, doi = {10.1007/s10115-018-1297-4}}
+@inproceedings{xie2024travelplanner, author = {Xie, Jian and Zhang, Kai and Chen, Jiangjie and Zhu, Tinghui and Lou, Renze and Tian, Yuandong and Xiao, Yanghua and Su, Yu}, title = {{TravelPlanner}: A Benchmark for Real-World Planning with Language Agents}, booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)}, date = {2024}, eprint = {2402.01622}, eprinttype = {arxiv}}
+@online{tang2024itinera, author = {Tang, Yihong and Wang, Zhaokai and Qu, Ao and Yan, Yihao and Wu, Zhaofeng and Zhuang, Dingyi and Kai, Jushi and Hou, Kebing and Guo, Xiaotong and Zheng, Han and Luo, Tiange and Zhao, Jinhua and Zhao, Zhan and Ma, Wei}, title = {{ITINERA}: Integrating Spatial Optimization with Large Language Models for Open-domain Urban Itinerary Planning}, date = {2024}, eprint = {2402.07204}, eprinttype = {arxiv}, eprintclass = {cs.AI}}
+@article{jarvelin2002ndcg, author = {J{\"a}rvelin, Kalervo and Kek{\"a}l{\"a}inen, Jaana}, title = {Cumulated Gain-Based Evaluation of {IR} Techniques}, journaltitle = {ACM Transactions on Information Systems}, volume = {20}, number = {4}, pages = {422--446}, date = {2002}, doi = {10.1145/582415.582418}}

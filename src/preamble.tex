@@ -80,6 +80,16 @@
 \emergencystretch=2em
 \AtBeginBibliography{\small}
 
+% Heading cấp 4 có đánh số (vd. 5.3.2.1), nằm trên dòng riêng.
+% Dùng chung bộ đếm với \paragraph; \paragraph thường vẫn không đánh số.
+\makeatletter
+\newcommand{\subsubsubsection}{\@startsection{paragraph}{3}{\z@}%
+  {-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+% Bỏ dãy chấm trong mục lục cho phần không đánh số trang (dùng trong main.tex)
+\newcommand{\tocnodots}{\def\@dotsep{10000}}
+\makeatother
+
 % =========================================================
 % 8. Lệnh dùng trong phần Backend Implementation
 % =========================================================
@@ -88,6 +98,10 @@
 % Khung giữ chỗ cho hình chưa có; thay bằng \includegraphics khi có ảnh
 \newcommand{\placeholderfig}[1]{%
   \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering\textit{Image placeholder}}}%
+}
+% Ảnh giao diện: hiện Images/<tên file> nếu có, chưa có thì hiện khung giữ chỗ
+\newcommand{\uiscreenshot}[1]{%
+  \IfFileExists{Images/#1}{\includegraphics[width=\textwidth]{Images/#1}}{\placeholderfig{6cm}}%
 }
 \lstdefinestyle{journieshell}{
   basicstyle=\ttfamily\footnotesize,

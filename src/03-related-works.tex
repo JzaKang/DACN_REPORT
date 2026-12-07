@@ -1,7 +1,71 @@
 % !TeX root = ../main.tex
 \section{Related Research}
 \subsection{Related Scientific Works}
-% TODO: to be written
+\label{sec:related-works}
+
+Research related to Journie follows three lines: building an itinerary as an orienteering problem, recommending tours from
+data about past visitors, and, most recently, planning trips with large language models (LLMs). A fourth topic, how to
+evaluate a ranked list of places, underlies the evaluation of Journie's retrieval.
+
+\paragraph{Itinerary construction as an orienteering problem}
+In the orienteering problem (OP), each location has a score and a visit takes time; the task is to choose the subset of
+locations and the route through them that maximise the total score within a time budget~\cite{vansteenwegen2011orienteering}.
+Gavalas et al.~\cite{gavalas2014ttdp} survey the \emph{tourist trip design problem} (TTDP) and show how its practical
+requirements map onto OP variants: a multi-day trip becomes a team orienteering problem with one route per day, and opening
+hours become time windows, which gives the team orienteering problem with time windows (TOPTW). Gunawan, Lau and
+Vansteenwegen~\cite{gunawan2016op} review the newer variants, solution approaches and applications that followed, including
+tourist trip design. Because exact methods do not scale to the response times of a tourist application, heuristics are the
+common choice; Vansteenwegen et al.~\cite{vansteenwegen2009ils} proposed an iterated local search (ILS) for the TOPTW that
+alternates insertion of places with a perturbation step and was designed for interactive tourist guides. Journie follows this
+line directly: each trip is modelled as a TOPTW, with the days as routes, opening hours as time windows and the fit of a place
+to the request as its score, and it is solved with an ILS extended with the project's own rules (meal times and per-day limits
+by category).
+
+\paragraph{Data-driven tour recommendation}
+A second line learns what travellers like from their traces. Lim et al.~\cite{lim2019tour} survey tour recommendation and trip
+planning based on location-based social media, such as geotagged photos and check-ins, which are used to estimate the
+popularity of places, typical visit durations and individual interests before an itinerary is built. These methods need large
+histories of past visits. A new system for Vietnamese cities has no such history (the cold-start problem), so Journie relies
+instead on curated and verified place data and matches places to the request through content and meaning
+(Section~\ref{sec:design-ai-retrieval}).
+
+\paragraph{Large language models for travel planning}
+LLMs can read a free-text request, but planning a feasible trip is a different task. TravelPlanner~\cite{xie2024travelplanner},
+a benchmark of 1,225 curated planning intents with tools over nearly four million data records, found that current language
+agents cannot yet handle such tasks: even GPT-4 reached a success rate of only 0.6\%, as agents struggled to stay on task, to
+use the right tools and to keep track of several constraints at once. ITINERA~\cite{tang2024itinera} addresses open-domain
+urban itinerary planning from natural-language requests by combining an LLM with spatial optimisation: the request is
+decomposed, candidate places are selected, and the places are ordered by a cluster-aware spatial optimisation before the
+itinerary is written. Both works support the division of labour used in Journie: the LLM interprets the request and turns it
+into structured constraints, while retrieval and a deterministic optimiser choose, order and time the places.
+
+\paragraph{Evaluating ranked results}
+Retrieval returns a ranked list of places, so its quality depends on how high the relevant places appear. Normalised
+discounted cumulative gain (nDCG)~\cite{jarvelin2002ndcg} credits highly relevant results more and discounts results that
+appear lower in the list; together with precision at $k$, it is used to evaluate Journie's retrieval (Section~\ref{sec:retrieval-eval}).
+
+\paragraph{Summary}
+Table~\ref{tab:related-works} summarises these works and their relation to Journie.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Related scientific works and their relation to Journie}
+  \label{tab:related-works}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Work} & \textbf{Contribution} & \textbf{Use in Journie} \\
+    \midrule
+    Vansteenwegen et al.~\cite{vansteenwegen2011orienteering}; Gunawan et al.~\cite{gunawan2016op} & Orienteering problem and its variants & Formal model of a trip: places with scores, a time budget per day \\
+    Gavalas et al.~\cite{gavalas2014ttdp} & Tourist trip design as OP variants (multi-day, time windows) & A trip is a TOPTW: one route per day, opening hours as time windows \\
+    Vansteenwegen et al.~\cite{vansteenwegen2009ils} & Iterated local search for the TOPTW & Basis of the routing solver, extended with project rules \\
+    Lim et al.~\cite{lim2019tour} & Tour recommendation from location-based social media & Not applicable yet (no visit history); content and meaning matching instead \\
+    Xie et al.~\cite{xie2024travelplanner} & LLM agents fail on constrained travel planning & The LLM only extracts constraints; it does not build the plan \\
+    Tang et al.~\cite{tang2024itinera} & LLM combined with spatial optimisation & Same split: language understanding by the LLM, ordering by an optimiser \\
+    J{\"a}rvelin and Kek{\"a}l{\"a}inen~\cite{jarvelin2002ndcg} & nDCG for graded relevance & Metric for the retrieval evaluation \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsection{Existed Software Applications}
 \subsubsection{Wanderlog}

@@ -238,103 +238,355 @@ Journie's business model is built upon three core pillars: Value Creation, Value
 \subsection{Technology Solutions and Technical Stack Selection}
 
 \subsubsection{Frontend Architecture}
+\label{sec:frontend-architecture}
 
-\paragraph{Rendering Architecture: SPA vs. SSR/Hybrid vs. MPA}
+\paragraph{Rendering Architecture: SPA vs.\ SSR/Hybrid vs.\ MPA}
+Journie's core interface behaves as an interactive application: users edit a multi-day timeline, move and lock places,
+inspect a map, change preferences and repeatedly ask the planner to suggest or schedule again. React supports stateful,
+event-driven interaction directly in the client~\cite{react_interactivity}, so a client-side Single Page Application (SPA)
+is the natural baseline.
 
-Journie's core interface behaves as an interactive application: users edit a multi-day timeline, manipulate POIs, inspect maps, change preferences, and repeatedly request re-optimization. React supports stateful, event-driven interaction directly in the client interface \cite{react_interactivity}. This usage pattern makes a client-side Single Page Application (SPA) a natural baseline.
+Server-rendered or hybrid frameworks can also host interactive regions. Next.js, for example, combines Client Components
+for state, event handlers and browser APIs with Server Components where server rendering helps~\cite{nextjs_server_client}.
+The decision is therefore not based on the assumption that SSR frameworks cannot support interactivity; it reflects that
+Journie's planning workspace gains little from server rendering and search-engine prerendering, while the SPA can be served
+as static files. Table~\ref{tab:fe-rendering} summarises the comparison.
 
-Server-rendered or hybrid frameworks remain technically capable of supporting interactive client components. For example, Next.js explicitly supports Client Components for state, event handlers, and browser APIs while combining them with Server Components when server rendering is useful \cite{nextjs_server_client}. The decision is therefore not based on an assumption that SSR frameworks cannot support interactivity; instead, it reflects that Journie's core authenticated planning workspace currently gains limited value from server rendering and SEO-oriented prerendering.
-
-\begin{table}[H]
-
-\caption{Comparison of frontend rendering architectures}
-\label{tab:rendering_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{SPA} & \textbf{SSR / Hybrid} & \textbf{Traditional MPA} \\
-\midrule
-Interactive itinerary editing & High; state remains in the client application & High when interactive regions use client-side components & Lower for workflows requiring frequent page transitions \\
-Initial HTML / SEO & Moderate for CSR-only pages & Strong & Strong \\
-Runtime infrastructure & Static frontend hosting is sufficient & Often requires a server/runtime for dynamic SSR features & Usually requires server-rendered page handling \\
-Fit for map/timeline workspace & Strong & Strong, but adds capabilities not currently required by the core workspace & Weak to moderate \\
-Architectural complexity for MVP & Low & Moderate & Moderate \\
-\textbf{Journie fit} & \textbf{Selected for core application} & Suitable if public SEO pages become important & Not selected \\
-\bottomrule
-\end{tabularx}
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of frontend rendering architectures}
+  \label{tab:fe-rendering}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} *{3}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Criterion} & \textbf{SPA} & \textbf{SSR / Hybrid} & \textbf{Traditional MPA} \\
+    \midrule
+    Interactive itinerary editing & High; state stays in the client application & High where interactive regions use client components & Lower for workflows that need frequent page transitions \\
+    Initial HTML and SEO & Moderate; content is rendered by JavaScript & Strong & Strong \\
+    Runtime infrastructure & Static file hosting is enough & Often needs a server runtime for dynamic rendering & Needs server-side page rendering \\
+    Fit for a map and timeline workspace & Strong & Strong, but adds capabilities the workspace does not need & Weak to moderate \\
+    Architectural complexity for the project & Low & Moderate & Moderate \\
+    \textbf{Journie fit} & \textbf{Selected for the application} & Suitable if public SEO pages become important & Not selected \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-\subparagraph{Decision.}
-Journie adopts an \textbf{SPA architecture for the core planning application}. If the product later introduces public destination pages, travel guides, or marketing content where search indexing is a major requirement, those pages can be implemented using SSR/SSG without changing the optimization backend.
+\paragraph{Decision.} Journie is built as an \textbf{SPA}. The public landing page is part of the same application and is
+rendered in the browser; if the product later needs indexed destination pages or travel guides, those pages can be generated
+with SSR or static site generation without changing the backend.
 
 \paragraph{Frontend Framework: React}
+React, Vue and Angular can all implement an interactive travel planner. Vue offers first-class TypeScript
+support~\cite{vue_typescript}, and current Angular builds on esbuild and Vite rather than the older Webpack
+pipeline~\cite{angular_build}. Table~\ref{tab:fe-frameworks} therefore compares project fit rather than capability.
 
-React, Vue, and Angular can all implement a modern interactive travel planner. Vue provides first-class TypeScript support \cite{vue_typescript}, and modern Angular uses a build system based on technologies including esbuild and Vite rather than the older assumption that Angular development necessarily implies slow Webpack-based builds \cite{angular_build}. The comparison in Table~\ref{tab:frontend_framework_comparison} therefore focuses on project fit rather than portraying alternatives as technically incapable.
-
-\begin{table}[H]
-
-\caption{Comparison of frontend frameworks for Journie}
-\label{tab:frontend_framework_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.0cm}YYY@{}}
-\toprule
-\textbf{Criterion} & \textbf{React} & \textbf{Vue} & \textbf{Angular} \\
-\midrule
-Interactive state model & Strong; component state and hooks support event-driven UI & Strong; reactive Composition API & Strong; comprehensive framework model \\
-TypeScript integration & Strong \cite{react_typescript} & Strong / first-class \cite{vue_typescript} & Strong / TypeScript-centered \\
-Ecosystem flexibility & Large ecosystem with many independent libraries & Large ecosystem with integrated official tooling & Broad but more opinionated framework ecosystem \\
-Architectural overhead & Low to moderate; libraries can be selected incrementally & Low to moderate & Higher; more conventions and framework-level structure \\
-Fit with selected SPA + separate FastAPI API & \textbf{Strong} & Strong & Strong, but heavier than required for the project scope \\
-\textbf{Decision} & \textbf{Selected} & Viable alternative & Viable alternative \\
-\bottomrule
-\end{tabularx}
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of frontend frameworks for Journie}
+  \label{tab:fe-frameworks}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} *{3}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Criterion} & \textbf{React} & \textbf{Vue} & \textbf{Angular} \\
+    \midrule
+    Interactive state model & Strong; component state and hooks & Strong; reactive Composition API & Strong; complete framework model \\
+    TypeScript integration & Strong~\cite{react_typescript} & Strong, first-class~\cite{vue_typescript} & Strong; TypeScript-centred \\
+    Ecosystem flexibility & Large ecosystem of independent libraries (map, state, animation) & Large ecosystem with integrated official tooling & Broad but more opinionated \\
+    Architectural overhead & Low to moderate; libraries are added only when needed & Low to moderate & Higher; more framework conventions \\
+    Fit with an SPA and a separate FastAPI API & \textbf{Strong} & Strong & Strong, but heavier than the project needs \\
+    \textbf{Decision} & \textbf{Selected} & Viable alternative & Viable alternative \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-\subparagraph{React + TypeScript + Vite.}
-The selected frontend stack is \textbf{React + TypeScript + Vite}. React provides the component and state model, TypeScript adds static type checking to complex itinerary and API models \cite{react_typescript}, and Vite provides a development server with fast HMR and a production build pipeline for static assets \cite{vite_guide}. The choice of Vite is primarily a development and deployment decision; it does not imply that bundle size is automatically minimal, since production size still depends on the application's code and dependencies.
+\paragraph{Language and Build Tool: TypeScript and Vite}
+The frontend is written in TypeScript on React~19 and built with Vite~8. TypeScript checks the shapes of trips, days,
+stops and places and of every request and response exchanged with the backend at compile time~\cite{react_typescript}.
+Vite serves the code during development with hot module replacement and bundles it into static assets for
+production~\cite{vite_guide}; in development it also forwards \texttt{/api} calls to the local FastAPI server, so the browser
+talks to one origin. Vite is a development and build choice: the size of the shipped bundle still depends on the
+application code and its dependencies.
+
+\paragraph{Client-Side Routing}
+Navigation uses React Router~\cite{react-router}. Public routes (landing page, sign-in and sign-up, account recovery and
+shared-trip links) sit beside an application area under \texttt{/app}, rendered inside one application shell with the
+navigation of each role and the notification inbox. Two route guards protect it: \texttt{GuestOnly} sends a signed-in
+user from the sign-in pages to their home page, and \texttt{RequireAuth} admits only the listed roles, so travellers, business
+owners and administrators each reach their own pages (planner and trips; business dashboard and employees; user, business,
+module and data administration).
+
+\paragraph{Layered Structure}
+The source code is split into layers that depend only on the layers below them:
+\begin{enumerate}
+  \item \textbf{Pages and sections} (\texttt{src/pages}, \texttt{src/sections}): one component per screen, composed from
+        shared components.
+  \item \textbf{Components and hooks} (\texttt{src/components}, \texttt{src/hooks}): the map, the trip timeline, the place
+        sheet, the assistant panel, dashboards, and hooks for language, motion preferences, live position and notifications.
+  \item \textbf{API layer} (\texttt{src/api}): one module per feature (planner, catalog, routing, assistant, trips,
+        accounts, sets, notifications, administration), the TanStack Query hooks used by the pages, and an HTTP client that
+        adds time-outs and turns RFC~9457 \texttt{problem+json} errors into typed errors with a user-facing message.
+  \item \textbf{Domain layer} (\texttt{src/domain}): plain TypeScript with no React, holding the on-device draft planner
+        (\texttt{planTrip()}), the opening-hours parser, scoring, edit operations, replanning and rule checks. Because it has
+        no user-interface or network code, it can be tested in isolation.
+\end{enumerate}
 
 \paragraph{Client State and Server Synchronization}
-
-Journie distinguishes \textbf{server state} from \textbf{temporary client state}:
-
+Journie separates data that comes from an API from state that only describes the screen:
 \begin{itemize}
-    \item \textbf{TanStack Query} manages asynchronous data retrieved from FastAPI, including trips, POIs, saved itineraries, and optimization results. Its query cache is designed to store query data and associated state \cite{tanstack_query_cache}.
-    \item \textbf{Zustand} manages transient interaction state such as the selected day, open panels, temporary filters, map viewport, and unsaved editing state. Zustand exposes a lightweight hook-based store suitable for client-side state \cite{zustand_intro}.
+  \item \textbf{TanStack Query} wraps every asynchronous call of the API layer: the backend calls (\texttt{/chat},
+        \texttt{/retrieval}, \texttt{/routing/days}, \texttt{/routing}, \texttt{/assistant}) and the account, trip, set and
+        notification functions. Its cache keeps the results with their loading and error state and refreshes them after a
+        change~\cite{tanstack_query_cache}.
+  \item \textbf{Zustand} holds small client stores~\cite{zustand_intro}: the session, the selected city, the live state of a
+        trip in progress (mode, clock, pending change suggestions), the active day and highlighted stop, the open place sheet,
+        notifications, toasts and the weather cache. The stores that must survive a reload use Zustand's \texttt{persist}
+        middleware.
 \end{itemize}
+Data obtained through an API is kept only in the query cache and is never copied into a Zustand store.
 
-This separation prevents server-derived data from being duplicated unnecessarily inside a general-purpose client store. Route-matrix caching that should be shared across users or application instances belongs on the backend rather than in TanStack Query alone.
+\paragraph{Persistence Before the Backend Has User Routes}
+The backend currently serves planning only (see the API design in Section~\ref{sec:design-api}); it has no endpoints for accounts, trips, sets,
+shares or notifications. The API layer hides this behind one helper, \texttt{remoteOr()}: every feature first calls the
+backend, and while the backend reports the route as missing (HTTP 404 or 405), or no backend has answered in the session,
+the feature uses the browser's \texttt{localStorage} for the rest of the session. Once the backend has
+answered, an outage is shown as an error instead of silently keeping the user's data on the device, and pages that work on the
+device show a note saying so. As a result, accounts and trips are stored per browser today; moving them to the server only
+requires backend endpoints with the same request and response shapes.
+
+\paragraph{Map Component: Leaflet with OpenStreetMap}
+The map shows the places of each day, the selected stop and the road between stops. Table~\ref{tab:fe-maps} compares the
+options.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of map libraries for the trip view}
+  \label{tab:fe-maps}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} *{3}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Criterion} & \textbf{Leaflet + OSM tiles} & \textbf{Google Maps JavaScript API} & \textbf{Mapbox GL JS / MapLibre GL JS} \\
+    \midrule
+    Cost and API key & Free library; no key for the standard OSM tiles & Billed per map load above the free monthly usage; key required~\cite{gmaps-pricing} & Mapbox billed per load; MapLibre free but needs a vector-tile source \\
+    Licence & Open source (BSD-2-Clause) & Proprietary terms & Mapbox proprietary; MapLibre open source \\
+    Rendering & Raster tiles, markers and polylines & Vector, rich place data & Vector tiles, 3D and custom styles \\
+    Weight and complexity & Small and simple~\cite{leaflet-docs} & Moderate & Higher (WebGL) \\
+    Needs of the trip view & Markers, popups and a route line: fully covered & Covered & Covered, with unused features \\
+    \textbf{Decision} & \textbf{Selected} & Not selected (cost, key) & Option for future styled maps \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Journie uses Leaflet~1.9 with the standard OpenStreetMap tiles, and the French OpenStreetMap tile mirror as a fallback. The
+road line between stops is drawn from the public OSRM route service; it is for display only, since the planner's travel
+times come from the backend (Section~\ref{sec:design-flow}). The OpenStreetMap tile servers are run by volunteers and
+do not allow heavy use~\cite{osm-tile-policy}, so a public release would switch to a commercial or self-hosted tile source
+without changing the map component.
+
+\paragraph{Styling and Visual Identity: Tailwind CSS}
+Styling uses Tailwind CSS~4~\cite{tailwind-docs}. Colours and fonts are declared once as design tokens in the
+\texttt{@theme} block of the main stylesheet and used through utility classes, so every page shares the same palette
+(Section~\ref{sec:ui-design}). A component library such as MUI or Ant Design would give ready-made widgets but impose its own
+look, and CSS-in-JS adds styling work at run time; Tailwind keeps a custom identity with no runtime styling cost. The
+interface font is Be Vietnam Pro, designed for Vietnamese diacritics, headings use a serif display
+face, and icons come from Lucide.
+
+\paragraph{Motion, Language and Accessibility}
+Page transitions and small interface animations use the \texttt{motion} library, and the landing page uses
+Lenis for smooth scrolling. Animations follow the user's \texttt{prefers-reduced-motion}
+setting: when it is set, movement is reduced or removed. The interface is bilingual: Vietnamese and English
+strings sit side by side in one dictionary and are chosen by a small \texttt{tr(vi, en)} helper, which is enough for two
+languages without an internationalisation framework.
+
+\paragraph{Services Called from the Browser}
+Besides the backend, the browser calls four public services directly: Open-Meteo for the daily weather of a trip, which needs
+no key; Mapillary for street-level photos of a place; Wikimedia Commons for openly
+licensed place and city photos, shown with their author and licence~\cite{commons-licensing}; and Cloudflare Turnstile for the
+human check on sign-in and sign-up, when a site key is configured.
+
+\paragraph{Summary}
+Table~\ref{tab:fe-summary} lists the frontend decisions.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Frontend technology decisions}
+  \label{tab:fe-summary}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Concern} & \textbf{Choice} & \textbf{Main reason} \\
+    \midrule
+    Rendering & SPA & Interactive workspace; static hosting \\
+    Framework and language & React~19, TypeScript & Component model, typed trip and API models \\
+    Build & Vite~8 & Fast development server, static production build \\
+    Routing & React Router & Nested routes, role-based guards \\
+    Server data & TanStack Query & Cache, loading and error state for every API call \\
+    Client state & Zustand & Small stores for session, city, live trip and UI state \\
+    Persistence today & \texttt{remoteOr()} + \texttt{localStorage} & Works before the backend has user endpoints \\
+    Map & Leaflet + OpenStreetMap & Free, no key, enough for markers and route lines \\
+    Styling & Tailwind CSS~4 & Shared design tokens, custom identity \\
+    Motion & motion, Lenis & Transitions that respect reduced-motion settings \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsubsection{Backend Architecture}
 
-\paragraph{Backend Framework: FastAPI}
+\paragraph{Introduction.}
+FastAPI is an open-source Python framework for building APIs from standard Python type
+hints~\cite{fastapi_features}. Request and response models are declared with Pydantic, which
+validates incoming data and generates the OpenAPI schema and interactive
+documentation~\cite{fastapi_body}. Path operations can be asynchronous, so one process keeps
+serving other requests while it waits for I/O~\cite{fastapi_async}. In Journie, FastAPI is the
+backbone of the server side. The current release implements the planning pipeline through the
+chat, assistant, retrieval and routing endpoints: it turns a free-text request into a
+structured trip request with Gemini, selects and ranks candidate places from PostgreSQL, and
+orders the chosen places into a day-by-day itinerary. The other modules of the specification,
+namely authentication, user management, itinerary management, trip monitoring, data analytics
+and system administration, are planned as further routers of the same application.
 
-FastAPI is selected as the primary API framework. It supports asynchronous path operations for I/O-bound workloads \cite{fastapi_async} and uses Pydantic models to validate request bodies and generate OpenAPI-compatible schemas and documentation \cite{fastapi_body}.
+\paragraph{Advantages.}
+\begin{itemize}
+  \item \textbf{Typed request validation:} every endpoint declares Pydantic models, so a
+  malformed trip request is rejected before it reaches the business logic, and the generated
+  OpenAPI document is the contract shared with the frontend~\cite{fastapi_body}. Application
+  errors use the RFC~9457 \texttt{problem+json} format with stable problem
+  types~\cite{rfc9457}.
+  \item \textbf{Efficient handling of external services:} a request mostly waits on Gemini,
+  PostgreSQL and OSRM. These calls use asynchronous clients (\texttt{httpx},
+  \texttt{psycopg}~3) with shared connection pools, so waiting does not hold a
+  worker~\cite{fastapi_async}. The CPU-bound ILS planner is the exception: it runs in a worker
+  thread (\texttt{asyncio.to\_thread}) with a 6-second limit, so it never blocks the event
+  loop. FastAPI also supports WebSocket endpoints~\cite{fastapi_websockets}, which suit the
+  live trip tracking and incident alerts of the monitoring module.
+  \item \textbf{One language for API, data and optimization code:} the ILS planner, the
+  scoring functions, the dataset import script, the evaluation scripts and the OR-Tools
+  benchmark are all Python and reuse the same modules. The planned data analytics and the
+  training of private AI models for business accounts can stay in the same language. OR-Tools
+  and \texttt{pyarrow} sit in separate dependency groups, so the deployed image stays
+  small.
+  \item \textbf{Dependency injection:} the database connection, the Gemini client, the
+  settings and the rate limiters of the paid LLM endpoints are injected with
+  \texttt{Depends}~\cite{fastapi_depends}. Tests replace them with stubs, so the unit test
+  suite runs without a database or an API key. The same mechanism will resolve the signed-in
+  user and check roles for the Traveler, Business and Admin accounts, using FastAPI's OAuth2
+  bearer-token and scope utilities~\cite{fastapi_security}.
+  \item \textbf{Lightweight deployment:} the backend is one ASGI application with seven
+  runtime packages, locked with \texttt{uv}. It is deployed as a single Docker container on an
+  Oracle Cloud virtual machine, next to the self-hosted OSRM server.
+\end{itemize}
 
-The main reason for choosing Python is architectural cohesion: Journie's optimization, recommendation experiments, data-processing scripts, and potential ML components can use the same language and deployment environment. This is a convenience and maintainability advantage, not a claim that other backend ecosystems cannot run optimization software. In particular, OR-Tools provides an official Java API and Maven packages \cite{ortools_java}.
+\paragraph{Comparison of FastAPI with other technologies.}
+Table~\ref{tab:backend_comparison} compares FastAPI with common backend technologies, applying
+each criterion to Journie's workload.
 
-\begin{table}[H]
-
-\caption{Comparison of backend frameworks for Journie}
-\label{tab:backend_comparison}
-\small
-\begin{tabularx}{\textwidth}{@{}p{3.0cm}YYYY@{}}
+\begin{landscape}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}YYYYYY@{}}
+\caption{Comparison of FastAPI with common backend technologies for Journie}
+\label{tab:backend_comparison}\\
 \toprule
-\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot} & \textbf{Node.js / NestJS} & \textbf{Django} \\
+\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot} & \textbf{Node.js (Express)}
+  & \textbf{Django (Python)} & \textbf{Ruby on Rails} & \textbf{Flask (Python)} \\
 \midrule
-Optimization integration & \textbf{Excellent}: direct Python use of OR-Tools and scientific/ML libraries & Good: OR-Tools has supported Java bindings \cite{ortools_java} & Possible, but optimization often requires a separate native/service integration strategy & Excellent: same Python ecosystem \\
-API validation and schema & \textbf{Strong}: Pydantic + OpenAPI generation \cite{fastapi_body} & Strong & Strong with appropriate libraries/framework features & Strong, especially with Django REST Framework \\
-I/O concurrency & Strong async support \cite{fastapi_async} & Strong concurrency options & Strong event-driven I/O & Supported, but the framework includes more built-in application features than Journie needs \\
-Project overhead & \textbf{Low} & Moderate to high for this project scope & Low to moderate & Moderate; full-stack conventions are not required for an API-first architecture \\
-Fit with Python optimization/ML code & \textbf{Highest} & Good, but cross-language experimentation may increase friction & Moderate & High \\
-\textbf{Decision} & \textbf{Selected} & Viable alternative & Viable alternative & Viable Python alternative \\
+\endfirsthead
+\toprule
+\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot} & \textbf{Node.js (Express)}
+  & \textbf{Django (Python)} & \textbf{Ruby on Rails} & \textbf{Flask (Python)} \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endlastfoot
+Business logic processing
+  & \textbf{High}: Pydantic models validate each request~\cite{fastapi_body}; extraction,
+    scoring and the ILS planner are Python modules that generation, editing and replanning
+    all reuse.
+  & \textbf{High}: Spring MVC structures REST APIs well and OR-Tools has Java
+    bindings~\cite{ortools_java}, but the Python planner and scoring would have to be ported.
+  & \textbf{Medium}: light and fast for APIs~\cite{express}, but validation needs extra
+    libraries and a CPU-bound planner blocks the event loop~\cite{nodejs_eventloop}.
+  & \textbf{High}: Django REST Framework is mature~\cite{drf} and the planner stays in Python;
+    its ORM suits the account and itinerary tables, though the planning endpoints gain little.
+  & \textbf{Medium}: convention over configuration speeds up CRUD APIs~\cite{rails_ar}, but
+    Journie's logic is algorithmic and the planner would be rewritten in Ruby.
+  & \textbf{Medium}: light and Python-based, but request validation and API documentation must
+    be added through extensions. \\
+\midrule
+Data integration
+  & \textbf{High}: imports, embeddings and evaluation share the API's modules; crawling,
+    analytics and model training stay in Python.
+  & \textbf{High}: Spring Batch handles ETL well~\cite{spring_batch}, but Journie's Python data
+    and evaluation tooling would live in a separate codebase.
+  & \textbf{Medium}: npm has HTTP and PostgreSQL clients, but Parquet and scientific tooling are
+    thinner, so the pipeline is assembled from separate packages.
+  & \textbf{High}: same Python data tools; imports fit management commands, and Celery is
+    commonly paired with Django for background jobs.
+  & \textbf{Medium}: Active Record handles relational data well~\cite{rails_ar}, but Parquet
+    and embedding tooling would need gems or a separate Python pipeline.
+  & \textbf{Medium}: same Python data tools, but as a WSGI app each call to an external service
+    occupies a worker~\cite{flask_async}. \\
+\midrule
+Security
+  & \textbf{Medium}: OAuth2 bearer tokens and scopes are built in~\cite{fastapi_security}, but
+    registration, password hashing, reset e-mails and role checks must be implemented.
+  & \textbf{High}: Spring Security covers login, password hashing, OAuth2/JWT and role-based
+    access~\cite{spring_security}.
+  & \textbf{Medium}: CORS, rate limiting and authentication are assembled from separate
+    middleware packages and configured by hand.
+  & \textbf{High}: built-in users, groups, permissions and Argon2/bcrypt password
+    hashing~\cite{django_auth}, matching the account and role model.
+  & \textbf{High}: Devise provides registration, password recovery and ``remember me''
+    out of the box~\cite{devise}.
+  & \textbf{Medium}: relies on extensions such as Flask-Login and Flask-CORS, with no unified
+    security module. \\
+\midrule
+User and content management
+  & \textbf{Low}: no admin module; account, employee, module and notification management must
+    be built as endpoints with admin pages in the frontend.
+  & \textbf{High}: Spring MVC and Spring Security support admin APIs, role checks and audit
+    trails, though the admin interface is still built separately.
+  & \textbf{Low}: no admin module; any management interface is built from scratch.
+  & \textbf{High}: Django Admin gives a ready interface for accounts, places and
+    reports~\cite{django_admin}, close to the administration module.
+  & \textbf{High}: gems such as Rails Admin generate admin interfaces quickly.
+  & \textbf{Low}: admin interfaces only through extensions such as Flask-Admin. \\
+\midrule
+Monitoring and maintenance
+  & \textbf{Medium}: no built-in metrics; Journie has a \texttt{/health} endpoint, RFC~9457
+    errors, container logs, over 300 unit tests and a locked environment.
+  & \textbf{High}: Actuator provides health checks, metrics and log endpoints out of the
+    box~\cite{spring_actuator}.
+  & \textbf{Medium}: needs external tools such as PM2 and Winston for process management and
+    logging.
+  & \textbf{Medium}: detailed monitoring needs third-party services such as Sentry.
+  & \textbf{Medium}: performance metrics need external gems or services such as New Relic.
+  & \textbf{Low}: logging and monitoring are set up entirely by the developer. \\
+\midrule
+Ecosystem and community
+  & \textbf{High}: direct access to Python's AI, data and optimization libraries, needed for
+    benchmarks, data processing and training the business AI models.
+  & \textbf{High}: very large and stable Java ecosystem, but fewer AI and data tools than
+    Python.
+  & \textbf{High}: rich npm ecosystem, but library quality is uneven and optimization libraries
+    are scarce.
+  & \textbf{High}: large Python community with the same AI and data libraries.
+  & \textbf{Medium}: mature community, now smaller, with few AI or optimization libraries.
+  & \textbf{High}: same Python libraries, but less structure as the API grows. \\
+\end{xltabular}
+\end{landscape}
 
-\subparagraph{CPU-bound optimization boundary.}
-FastAPI's asynchronous model mainly benefits I/O-bound operations such as database access, routing requests, and LLM API calls. CP-SAT solving is CPU-bound and should not be treated as an asynchronous network operation. For small MVP instances, the solver may execute within the application service. If optimization workloads become long-running or concurrent, they should be isolated in worker processes or a job system so that solver execution does not block API responsiveness.
+FastAPI is selected because it rates high on the criteria that carry Journie's core value:
+business logic, data integration and ecosystem. Extraction, retrieval, optimization and the
+planned model training all stay in Python. Its weaker points are security and administration
+tooling: unlike Django or Spring Boot, it offers building blocks rather than ready account and
+admin modules, so authentication, user management and system administration take more
+implementation work. This trade-off is accepted because these modules are conventional account
+and CRUD features, while the planning pipeline is the part that benefits most from the
+framework choice.
 
 \subsubsection{Database Technology}
+\label{sec:database-technology}
 
 \paragraph{PostgreSQL Database}
 
@@ -448,8 +700,132 @@ However, using AWS also has several drawbacks:
 \end{itemize}
 
 These drawbacks are acceptable at Journie's current scale. The stored files are small images, and an S3 outage would affect only the display and upload of images, not itinerary generation. Amazon S3 is therefore selected as the storage service.
+
 \subsubsection{Data Crawling Technology}
-% TODO: to be written
+\label{sec:data-crawling}
+
+Journie can only plan with places it knows. Each place needs a verified location, a category, opening hours, a price level, a
+short description and, where possible, a photo, for four cities: Ho Chi Minh City, Hanoi, Da Nang and Hue. No single source
+provides all of these for Vietnam at an acceptable quality and under terms that allow reuse, so the catalogue is assembled
+from several sources. Data collection runs \textbf{offline}, as Python scripts outside the request path; its output is a
+versioned Parquet file that is loaded into PostgreSQL (Section~\ref{sec:database-technology}), and a user request never waits for a crawler.
+
+\paragraph{Requirements}
+The choice of acquisition technology follows six requirements:
+\begin{itemize}
+  \item \textbf{Lawful reuse}: respect each site's \texttt{robots.txt}~\cite{rfc9309}, terms of use and licences (for example
+        the ODbL of OpenStreetMap~\cite{osm-copyright} and the attribution required by Wikimedia Commons~\cite{commons-licensing});
+        never bypass bot protection or log-in walls.
+  \item \textbf{Accuracy}: a pin close enough to route on (within 25--40~m), and opening hours from an authoritative source.
+  \item \textbf{Coverage of Vietnam}: Vietnamese names, addresses and small local businesses.
+  \item \textbf{Bounded cost}: free quotas first; paid calls only where they add a confirmation that no free source gives.
+  \item \textbf{Reproducibility}: the dataset can be rebuilt from saved responses without calling any service again.
+  \item \textbf{Traceability}: every value keeps its source, its URL where there is one, and the date it was read.
+\end{itemize}
+
+\paragraph{Acquisition Approaches}
+Table~\ref{tab:crawl-approaches} compares the three ways to obtain place data.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of data acquisition approaches}
+  \label{tab:crawl-approaches}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} *{3}{>{\raggedright\arraybackslash}X}}
+    \toprule
+    \textbf{Criterion} & \textbf{Web scraping (HTML or headless browser)} & \textbf{Official web APIs} & \textbf{Open-data APIs and dumps} \\
+    \midrule
+    Typical tools & Requests with Beautiful Soup, Scrapy; Playwright or Selenium for pages built by JavaScript & Vietmap~\cite{vietmap-autocomplete}, HERE Discover~\cite{here-discover}, Google Places through a paid API, Mapillary & OSM Overpass API~\cite{overpass-api}, Overture Maps~\cite{overture-docs}, Wikidata, Wikipedia \\
+    Data structure & Unstructured; every site needs its own parser & Structured JSON with stable fields & Structured; consistent schemas \\
+    Terms and legal risk & High unless \texttt{robots.txt} and terms allow it; many map sites forbid it~\cite{gmaps-terms} & Low within the plan's terms & Low with attribution (ODbL, CC0, CC BY-SA) \\
+    Coverage of Vietnam & Whatever the site covers & Good (Vietmap is a Vietnamese provider) & Uneven for small businesses; noisy pins \\
+    Cost & Free, but costly to maintain & Free daily quota, then paid & Free \\
+    Maintenance & Breaks when a page layout changes & Low & Low \\
+    \textbf{Use in Journie} & Only for official sites that allow it & Verification, hours, prices, photos & Candidates, coordinates, notability \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Decision.} Journie uses an \textbf{API-first, open-data-first} approach. Scraping is limited to public pages whose
+\texttt{robots.txt} allows it, read slowly: the official tourism portal VisitHCMC, whose articles give opening hours, was read
+once per page with one request per second (230 articles). A managed crawler, Apify's Website Content
+Crawler~\cite{apify-wcc}, which follows \texttt{robots.txt} and reads only the first page level, is prepared for reading opening
+hours from places' own websites but has not been run yet. Google data is never scraped: Google Places results are obtained only
+through a paid third-party API (ZioMap), and Google content is not copied into descriptions or opening hours.
+
+\paragraph{Sources and Their Roles}
+Table~\ref{tab:crawl-sources} lists the sources and what each contributes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Data sources used to build the place catalogue}
+  \label{tab:crawl-sources}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Source} & \textbf{Access} & \textbf{Used for} \\
+    \midrule
+    Editorial lists: Vietnam National Authority of Tourism, VisitHCMC, national press, Michelin Guide Vietnam, Wikivoyage & Read by hand; names and addresses only & Nominating places worth visiting; each place gets a tier from the number of independent source families \\
+    Vietmap Maps API (Autocomplete v4, Place v4) & REST API, daily quota & Confirming that a place exists, its pin and ward \\
+    OpenStreetMap & Overpass API, ODbL & Candidate places, coordinates, opening hours \\
+    Overture Maps Places & GeoParquet files on public cloud storage, read with PyArrow & Confirming OSM places; places missing from OSM \\
+    Wikidata and Wikipedia & Wikidata API and SPARQL; CC0 and CC BY-SA & Notable places, heritage status, coordinates, introductions \\
+    HERE Discover & REST API, free quota & Second confirmation; opening hours as a last resort, refreshed after 30 days \\
+    ZioMap (Google Places results) & Paid REST API, per-call credits & Confirming nominated places, Google place ID, price level, photos \\
+    VisitHCMC articles & Polite crawl allowed by \texttt{robots.txt} & Opening hours printed in articles \\
+    Wikimedia Commons, Mapillary & Public APIs & Photos with author and licence; street-level photos \\
+    Gemini embedding API & REST API & Vectors of place names and descriptions, at import time \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Pipeline}
+The scripts run in six stages:
+\begin{enumerate}
+  \item \textbf{Nomination.} Editorial sources decide which places enter the catalogue; open data does not add places at random.
+        A place nominated by the Michelin Guide or by three independent source families is tier~A, by two families tier~B, by one
+        tier~C. Only names and addresses are taken from these sources, never their descriptions or reviews.
+  \item \textbf{Matching and verification.} Each candidate is searched in Vietmap and, depending on the city, in OSM, Overture,
+        HERE or Google. A result counts as the same place only when (i) the names match with a similarity of at least 0.8 after
+        generic words such as ``quán'', ``cà phê'' or ``chợ'' are removed (fuzzy matching with RapidFuzz),
+        (ii) its role is compatible (a gate, car park or shop inside a mall is not the place itself), and (iii) it lies within
+        150~m (300~m for parks, markets and malls). Otherwise the candidate is marked \emph{uncertain} or \emph{not found}.
+  \item \textbf{Coordinate consensus.} Pins from all sources are compared. Two or more independent pins within 25~m (40~m for
+        large sites) give a \emph{high}-confidence location; a place without one is replaced or checked by hand. Vietmap's pin is
+        preferred when it agrees with another source, because the centre of an OSM polygon often falls on the wrong building of
+        a large site.
+  \item \textbf{Enrichment.} Opening hours are taken by priority: entered by hand from the place's own website or signboard,
+        then the official website, OSM, VisitHCMC, Wikivoyage and finally HERE. Conflicts between sources are kept for review
+        instead of being averaged. Descriptions are written in Vietnamese through two-pass desk research: a first pass drafts each
+        description from the place's own website, major newspapers, the Michelin Guide, Wikipedia and travel guides, keeping a
+        quoted source for every claim; a second, independent pass reopens each link and removes any sentence that has no source
+        or follows the source too closely. Places with no reliable source receive only a short neutral description built from
+        their category. Visit durations, price levels and photos are added in the same stage.
+  \item \textbf{Classification and export.} Every place receives a category of the project taxonomy
+        (\texttt{journie-taxonomy/v1}) and is exported to Parquet and CSV with one fixed schema of 69 columns.
+  \item \textbf{Import.} The backend script \texttt{scripts/import\_parquet.py} checks every category against the taxonomy,
+        inserts or updates rows by identifier in the \texttt{pois} table, and computes a 768-dimensional embedding with the
+        Gemini embedding API~\cite{gemini-embeddings} for each row whose name or description changed. Before any script writes to the shared
+        database, the values it replaces are saved to a dated backup folder.
+\end{enumerate}
+
+\paragraph{Tools and Engineering Practices}
+The pipeline is written in Python and uses the standard library for HTTP, RapidFuzz for name matching and PyArrow for Parquet
+files; no crawling framework is needed because almost every source is an API. Every API response is cached on disk, so running
+a step again spends no quota on places already asked. Quota guards stop Vietmap calls at 1,350 of the 1,500 daily calls and
+below 170 calls per minute, and an HTTP 429 answer pauses the script for 30 seconds before it retries. From the cache, the whole
+dataset is rebuilt in about three minutes without any network call, and the output is identical byte for byte except for the
+two columns that record the snapshot date. Dependencies are pinned with hashes, API keys are read from an environment file and
+never printed, and manual corrections (for example removing a closed place or changing a category) are kept in CSV override
+files rather than in code.
+
+\paragraph{Limitations}
+Vietmap's category codes are not publicly documented, so the mapping from codes to place roles was inferred from real results.
+HERE's opening hours are reliable for restaurants but often wrong for attractions, which is why HERE is the last source in the
+priority list. Overture pins are sometimes far from the real place and are never used alone. The Michelin Guide site renders its
+lists with JavaScript, so its Ho Chi Minh City selections were read from press reports instead. Finally, the Google Maps Platform
+terms restrict how its content may be cached and stored~\cite{gmaps-terms}; the stored Google photos and price levels must be
+reviewed against these terms, or fetched on demand, before a public release.
 
 \subsubsection{Summary of Selected Technology Stack}
 
@@ -580,11 +956,12 @@ Based on this comparison, Journie adopts a \textbf{Modular Monolith Architecture
     retrieval module's data access (\code{fetch_by_ids}), opening-hours model and distance
     function. Splitting them into services would duplicate this logic or add network calls on
     the critical path.
-  \item \textbf{Statelessness simplifies deployment.} The API keeps no session and stores
-    no user data. Every request carries all of its inputs, for example the
-    \code{extraction} returned by \code{/chat} or the place cards returned by
-    \code{/retrieval}. The application container can therefore be rebuilt, restarted or moved to
-    another server without migrating any data.
+  \item \textbf{Statelessness enables serverless deployment.} No request depends on state kept in
+    server memory: the planning endpoints receive all of their inputs in the request, for example
+    the \code{extraction} returned by \code{/chat} or the place cards returned by
+    \code{/retrieval}, and the account modules are designed to keep sessions as hashed tokens in
+    PostgreSQL. Any instance can therefore serve any request, and the application can run as
+    short-lived serverless functions.
   \item \textbf{A path to future extraction.} If one pipeline later needs its own scaling, for
     example the CPU-bound routing solver, its module can be moved behind its own endpoint
     because it already communicates only through Pydantic contracts.
@@ -678,7 +1055,10 @@ The main components of the system architecture are:
 % ---------------------------------------------------------------------
 \subsubsection{Database Design}
 
-\paragraph{Conceptual Data Model}
+\subsubsubsection{Conceptual Design (EERD)}
+
+Figure~\ref{fig:system_eerd} presents the Enhanced Entity--Relationship Diagram (EERD) of Journie, which is centred on three entity types: USER, POI and ITINERARY. USER is specialised into ADMIN, TRAVELER, BUSINESS\_ADMIN and BUSINESS\_EMPLOYEE, and each user belongs to exactly one of these types. Users create POI sets and itineraries. Each itinerary includes POIs with their timeslots and is divided into route segments. INCIDENT and MOD\_REQUEST support trip monitoring by recording external events and the changes they trigger. The remaining entity types cover notifications, POI reports, authentication, activity logs, system modules and business AI models.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{Images/EERD.drawio.png}
@@ -689,7 +1069,7 @@ The main components of the system architecture are:
 % Allow line breaks after underscores in long identifiers (restored at the end of the section)
 \let\OrigUnderscore\_
 \renewcommand{\_}{\OrigUnderscore\allowbreak}
-\paragraph{Logical Data Model}
+\subsubsubsection{Logical Design (Relational Mapping)}
 
 The logical data model is obtained by mapping the EERD into a relational schema. Each entity type, weak entity type, multivalued attribute and many-to-many relationship type becomes a relation, while one-to-one and one-to-many relationship types are represented by foreign keys. Figure~\ref{fig:relational_mapping} shows the resulting schema, which consists of twenty-two relations. In the figure, primary key attributes are underlined and every arrow points from a foreign key to the primary key it references.
 
@@ -720,7 +1100,7 @@ The mapping applies the standard EER-to-relational rules as follows.
 
 As a result, every relation in the schema has a single, well-defined primary key, every non-key attribute depends only on that key, and no attribute holds a set of values. The schema is therefore in third normal form, which avoids update anomalies when users, itineraries and their related data change.
 
-\paragraph{Physical Data Model}
+\subsubsubsection{Physical Design}
 
 The physical data model implements the logical schema on PostgreSQL 13 or later (deployed on Azure Database for PostgreSQL Flexible Server). The schema is created by the script \texttt{01\_create\_tables.sql}, and its indexes by \texttt{02\_create\_indexes.sql}. Both scripts use \texttt{IF NOT EXISTS} so that they can be run repeatedly without errors. The following design decisions were made when translating the relations into tables.
 
@@ -1217,7 +1597,7 @@ Build the day-by-day itinerary (\code{/routing}) & Combinatorial optimisation (I
 The models are selected by four criteria. (1) Native structured output: the model must accept
 a JSON Schema so that every response can be parsed. (2) Quality on Vietnamese and English
 travel requests, measured on the project's labelled extraction dataset. (3) Latency and cost
-per request, because \code{/chat} is called once per planning session and has no login.
+per request, because \code{/chat} is called for every new planning request.
 (4) Embeddings in the same ecosystem, so that one API key and one client serve both tasks.
 Table~\ref{tab:ai-models} lists the selected configuration, as defined by \code{Settings}.
 
@@ -1874,10 +2254,288 @@ planner still returns a feasible plan based on estimated distances, and \code{me
 is \code{estimated}.
 % ---------------------------------------------------------------------
 \subsubsection{Sitemap Design}
-% TODO: to be written
+\label{sec:design-sitemap}
+
+The sitemap in Figure~\ref{fig:sitemap} describes the structure of the Journie web application
+and the main functions of each page. Public pages sit at the root, and the signed-in workspace
+lives under \texttt{/app}. After signing in, each role lands on its own home page: Travelers on
+Home, Business accounts on the business dashboard and the Admin on the admin dashboard. A page
+is open only to the roles shown by its colour, and a route guard sends any other user back to
+their own home page. Business pages serve both the business owner and its employees, whose
+access depends on the role the business assigns them. The tables below summarise the main pages
+and their purpose.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{Images/journie_sitemap.png}
+\caption{Pages of the Journie system}
+\label{fig:sitemap}
+\end{figure}
+\end{landscape}
+
+\begin{table}[H]
+\centering
+\caption{Pages for all users}
+\label{tab:pages_public}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Purpose} \\
+\midrule
+Landing page & Entry point of the system; introduces Journie and leads to sign-in and sign-up. \\
+Sign in & Log in with e-mail and password, with anti-bot verification and ``Remember me''
+  (FR7.2, FR7.3). \\
+Sign up & Register a new Traveler account (FR7.1). \\
+Forgot password & Request a recovery e-mail for a forgotten password or username (FR7.4). \\
+Reset password & Set a new password from the link in the recovery e-mail (FR5.4). \\
+Confirm email & Confirm a new e-mail address from the link sent to it (FR5.5). \\
+Shared itinerary & View an itinerary shared through a link, without signing in (FR2.2). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pages for all signed-in users}
+\label{tab:pages_signed_in}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Purpose} \\
+\midrule
+Discover & Browse the place catalogue, search by name and filter by category (FR1.3). \\
+POI detail & View the details of a place and report its current status (FR1.4). \\
+Account settings & Manage account information, password, avatar and display mode
+  (FR5.2--FR5.5). \\
+Sign out & Sign out of the system. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pages for Travelers and Business accounts}
+\label{tab:pages_traveler}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Purpose} \\
+\midrule
+Home (Traveler) & Overview with a quick request box, ongoing and upcoming trips and suggested
+  places. \\
+New itinerary & Describe a trip in natural language, review the extracted requirements and
+  generate an optimized itinerary (FR1.1, FR2.3, FR2.4). \\
+Recommendations & Get places matching a natural-language request and save them as a POI set
+  (FR1.1, FR1.2). \\
+My POI sets & View, create and delete personal POI sets (FR1.5). \\
+POI set detail & Add or remove places in a set and generate an itinerary from it (FR1.6,
+  FR2.4). \\
+My trips & List itineraries; open, clone, share or delete them (FR2.1--FR2.3). \\
+Trip detail & View and edit an itinerary by hand or with the AI, then replan and save it
+  (FR2.6--FR2.9). \\
+Multi-city journey & View a trip across several cities as one journey; each leg opens as its own
+  itinerary. \\
+Live trip & Track an ongoing trip on the map, receive incident alerts, accept or reject changes
+  and cancel the trip (FR3.1--FR3.6). \\
+Notifications & Read system notifications (FR6.6). \\
+Activity history & View one's own activity history (FR6.5). \\
+Profile \& preferences (Traveler) & Update the profile and travel preferences used to personalise
+  itineraries (FR5.1). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pages for Business accounts}
+\label{tab:pages_business}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Purpose} \\
+\midrule
+Business dashboard & View statistics on the business's itineraries and customers, filter them,
+  draw charts and export reports (FR4.3, FR4.4). \\
+Employees & View, create, block and delete employee accounts and assign their roles
+  (FR5.6--FR5.8). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Pages for the Admin}
+\label{tab:pages_admin}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Purpose} \\
+\midrule
+Dashboard & View system-wide statistics, with filtering, charts and report export (FR4.2,
+  FR4.4). \\
+Data \& model & Collect itinerary data and train the recommendation models (FR4.1). \\
+Users & List all accounts; block, unblock or delete them (FR6.2, FR6.3). \\
+User detail & View a user's profile and activity history (FR6.2). \\
+Businesses & Create Business accounts and assign each a private AI model (FR5.9). \\
+System modules & Enable or disable system modules for maintenance (FR6.1). \\
+Send notifications & Choose a channel and send system notifications to users (FR6.4). \\
+Activity log & Review the activity history across the system (FR6.2). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsubsection{User Interface Design}
-% TODO: to be written
+\label{sec:ui-design}
+
+\paragraph{Design Goals}
+The interface is designed around the planning tasks of Section~\ref{sec:proposed-system} rather than around the data model. Five goals guided it:
+\begin{enumerate}
+  \item \textbf{One workspace per trip.} The timeline, the map and the editing controls of a trip are visible together, so
+        a change in one is seen at once in the others.
+  \item \textbf{Explain the plan.} Every stop shows why it is where it is: its opening hours, its visit length, the travel
+        leg before it and any waiting time; places the planner could not fit are listed with a reason.
+  \item \textbf{Natural language first, forms as a safety net.} A traveller can describe a trip in a sentence, and every
+        value read from that sentence can be checked and changed in an ordinary form.
+  \item \textbf{Bilingual and local.} Every screen is available in Vietnamese and English, prices are shown in VND with an
+        approximate USD amount, and the interface font supports Vietnamese diacritics.
+  \item \textbf{Calm and accessible.} High-contrast text colours, keyboard-reachable controls with accessible labels, and
+        animations that follow the reduced-motion setting of the operating system.
+\end{enumerate}
+
+\paragraph{Visual Language}
+The visual identity is inspired by Vietnamese travel postcards: warm paper backgrounds, a deep forest green for primary
+surfaces and golden buttons for the main action of each screen. Colours and fonts are design tokens shared by every page
+(Section~\ref{sec:frontend-architecture}); Table~\ref{tab:ui-tokens} lists the main ones. For small text on light backgrounds
+the darker ``ink'' variants of the accent colours are used to keep the contrast high. The application has a day and a night
+theme, chosen from the time of day or set by the user, and the night theme keeps the same contrast rules.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Main design tokens of the Journie interface}
+  \label{tab:ui-tokens}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Token} & \textbf{Value} & \textbf{Use} \\
+    \midrule
+    paper / cream & \texttt{\#f7f2e8} / \texttt{\#eee7d8} & Page and card backgrounds \\
+    ink & \texttt{\#18231f} & Body text \\
+    forest & \texttt{\#173f35} & Dark panels, selected tabs, the editing panel \\
+    sun (gold) & \texttt{\#f0b94b} & Primary buttons and the active navigation item \\
+    terracotta & \texttt{\#d96745} & Highlights, the current stop on the map \\
+    jade / dusk & \texttt{\#4fb8a4} / \texttt{\#705cc4} & Positive states, secondary accents \\
+    jade-ink, sun-ink, terracotta-ink & \texttt{\#0a6a5c}, \texttt{\#7a4f00}, \texttt{\#b0452a} & Small coloured text on light backgrounds \\
+    Interface font & Be Vietnam Pro & All interface text \\
+    Display font & Serif display face (Lora as fallback) & Page titles and headings \\
+    Icons & Lucide & Navigation, categories and actions \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Navigation}
+Travellers navigate with a top bar holding five destinations: \emph{Home}, \emph{New itinerary}, \emph{My trips},
+\emph{Discover} and \emph{Recommendations}, followed by the weather and theme switch, the Vietnamese/English switch, the
+notification inbox and the account menu. Business owners and administrators work in a back office with a left sidebar
+grouped by task (for administrators: \emph{Monitor}, \emph{Data}, \emph{Manage}, \emph{Personal}). The complete page map is
+given in the sitemap (Section~\ref{sec:design-sitemap}). A small companion character, the Journie mascot, gives context-aware tips (for
+example suggesting breakfast in the morning) and keeps the user company on loading screens; it can be dismissed.
+
+\paragraph{Landing Page}
+The landing page (Figure~\ref{fig:ui-landing}) introduces the product in one sentence, shows a real destination photo with its
+coordinates and the next morning's weather, and offers two actions: open a sample itinerary or read how Journie works.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-landing.jpg}
+  \caption{Landing page}
+  \label{fig:ui-landing}
+\end{figure}
+
+\paragraph{Home Dashboard}
+After signing in, the traveller lands on a dashboard (Figure~\ref{fig:ui-dashboard}). A greeting with the date is followed by a
+free-text box (``One day in Saigon, museums and pho\ldots''), so a new plan can be started from the first screen. Below it
+are the next trip with a button to open it, totals of trips, stops and kilometres planned, and a row of suggested places.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-dashboard.jpg}
+  \caption{Traveller dashboard}
+  \label{fig:ui-dashboard}
+\end{figure}
+
+\paragraph{Trip Planner}
+The planner (Figure~\ref{fig:ui-planner}) offers three ways to start: generate a trip with AI, start from a blank trip, or
+copy an existing one. The form holds what the planner needs as hard limits: the city, chosen from photo cards of the four
+supported cities, with the option to continue to another city for a multi-city journey; the start and end dates, with the
+number of days and nights computed; the daily start and end time; and the total budget, set with a slider or presets and
+shown per day. A free-text field (``Anything else?'') takes the wishes that a form cannot express, and example sentences on the
+right show what can be written. After the request is sent, the constraints read from the text are shown for review before
+any place is chosen (Section~\ref{sec:design-flow}); a value the traveller changes in the form wins over the same value read
+from the text.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-planner.jpg}
+  \caption{Trip planner: start options, trip form and example wishes}
+  \label{fig:ui-planner}
+\end{figure}
+
+\paragraph{Itinerary Workspace}
+The trip page (Figure~\ref{fig:ui-trip}) is the central screen. Its header holds the trip name, the city and dates, and the
+actions \emph{Undo}, \emph{Delete}, \emph{Copy}, \emph{Share} and \emph{Start trip}. The left column is the timeline of the
+selected day (or of the whole trip), with the day window, the number of stops and the total travel time. Each stop card shows
+its start and end times, its order number, its category and ward, a duration control, the price range in VND with an
+approximate USD value, its opening hours and tags such as \emph{Must visit}; buttons move, lock or remove the stop, and a
+handle allows drag-and-drop. Between two cards, a travel leg shows the mode, minutes, distance and cost, and a notice
+appears when the traveller would have to wait for a place to open. The right column holds the map, with numbered pins in visit
+order and the road between them, and an editing panel that accepts a change in plain language (``Less walking, add a café
+with a view\ldots'') with one-click suggestions, together with the number of stops per day, the dates and the daily hours.
+On screens narrower than 1280 pixels the two columns are stacked.
+
+Until the traveller presses \emph{Create schedule}, the trip shows only the places of each day; scheduling then calls the
+routing service and fills in times and travel legs (the button becomes \emph{Schedule again}). A note states that times are
+estimates, and places that could not be scheduled are listed with their reason.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-trip.jpg}
+  \caption{Itinerary workspace: day timeline, map and editing panel}
+  \label{fig:ui-trip}
+\end{figure}
+
+\paragraph{Discover}
+The discovery page (Figure~\ref{fig:ui-discover}) lets a traveller browse places without planning. A search field with
+suggestions sits above a filter card: the city, the kind of place (culture, food, cafés, nature, markets, nightlife), the
+price level, a rain-proof filter and a sort order (best match, top picks, lowest price, nearest). Results appear as photo
+``postcards'' or on a map; each can be saved, added to a set, and the whole result can be saved as a set in one click.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-discover.jpg}
+  \caption{Discover page with filters}
+  \label{fig:ui-discover}
+\end{figure}
+
+\paragraph{Back Office}
+Administration screens use a denser layout for tables and filters (Figure~\ref{fig:ui-admin}). The user list, for example,
+combines a search field, status and role filters and a table with each account's role, status, number of trips and last
+activity, with actions to block or delete. Where a feature currently keeps its data in the browser because the backend has no
+endpoint for it yet, the page says so in a short note under the table.
+
+\begin{figure}[htbp]
+  \centering
+  \uiscreenshot{ui-admin-users.jpg}
+  \caption{Administrator back office: user management}
+  \label{fig:ui-admin}
+\end{figure}
+
+\paragraph{Feedback and Error States}
+Every action gives visible feedback: buttons show their progress, short messages (toasts) confirm or report the result, and
+long operations such as generating a trip use a full-screen waiting view. Errors returned by the backend as
+\texttt{problem+json} are turned into plain-language messages in both languages that say what happened and what to do next
+(for example, try again later when the AI service is busy), instead of showing technical codes. Empty lists show an
+explanation and the action that fills them.
 
 % ---------------------------------------------------------------------
 \subsubsection{API Design}
@@ -1887,10 +2545,11 @@ is \code{estimated}.
 \label{sec:design-principles}
 The backend exposes a RESTful JSON API over HTTPS, designed around the following principles:
 \begin{itemize}
-  \item \textbf{Stateless and session-free.} No endpoint stores anything about the user. Each
-    request carries all of its inputs: \code{/retrieval} receives the \code{extraction}
-    returned by \code{/chat}, and \code{/routing} receives the cards returned by
-    \code{/retrieval}. Any server instance can therefore answer any request.
+  \item \textbf{Stateless.} The server keeps no state between requests. Each planning request
+    carries all of its inputs: \code{/retrieval} receives the \code{extraction} returned by
+    \code{/chat}, and \code{/routing} receives the cards returned by \code{/retrieval}. When the
+    account modules are added, the signed-in user is identified by a bearer token checked against
+    PostgreSQL, so any server instance can still answer any request.
   \item \textbf{Contract-first.} Every body is a Pydantic model. Invalid input is rejected with
     \code{422} before any service runs, and the OpenAPI document with interactive documentation
     is generated from the same models at \code{/docs} (Swagger UI) and \code{/redoc}.
@@ -2144,7 +2803,6 @@ all POST & 422 & (FastAPI validation body) & Invalid body or limit exceeded; fix
 % model's output.
 % % TODO: add the authentication design (accounts, saved trips) if it is implemented later.
 
-\subsubsection{Test Case Design}
-% TODO: to be written
+
 
 \endgroup
