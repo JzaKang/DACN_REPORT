@@ -1,0 +1,129 @@
+% !TeX root = ../main.tex
+\section{Related Research}
+\subsection{Related Scientific Works}
+\label{sec:related-works}
+
+Research related to Journie follows three lines: building an itinerary as an orienteering problem, recommending tours from
+data about past visitors, and, most recently, planning trips with large language models (LLMs). A fourth topic, how to
+evaluate a ranked list of places, underlies the evaluation of Journie's retrieval.
+
+\paragraph{Itinerary construction as an orienteering problem}
+In the orienteering problem (OP), each location has a score and a visit takes time; the task is to choose the subset of
+locations and the route through them that maximise the total score within a time budget~\cite{vansteenwegen2011orienteering}.
+Gavalas et al.~\cite{gavalas2014ttdp} survey the \emph{tourist trip design problem} (TTDP) and show how its practical
+requirements map onto OP variants: a multi-day trip becomes a team orienteering problem with one route per day, and opening
+hours become time windows, which gives the team orienteering problem with time windows (TOPTW). Gunawan, Lau and
+Vansteenwegen~\cite{gunawan2016op} review the newer variants, solution approaches and applications that followed, including
+tourist trip design. Because exact methods do not scale to the response times of a tourist application, heuristics are the
+common choice; Vansteenwegen et al.~\cite{vansteenwegen2009ils} proposed an iterated local search (ILS) for the TOPTW that
+alternates insertion of places with a perturbation step and was designed for interactive tourist guides. Journie follows this
+line directly: each trip is modelled as a TOPTW, with the days as routes, opening hours as time windows and the fit of a place
+to the request as its score, and it is solved with an ILS extended with the project's own rules (meal times and per-day limits
+by category).
+
+\paragraph{Data-driven tour recommendation}
+A second line learns what travellers like from their traces. Lim et al.~\cite{lim2019tour} survey tour recommendation and trip
+planning based on location-based social media, such as geotagged photos and check-ins, which are used to estimate the
+popularity of places, typical visit durations and individual interests before an itinerary is built. These methods need large
+histories of past visits. A new system for Vietnamese cities has no such history (the cold-start problem), so Journie relies
+instead on curated and verified place data and matches places to the request through content and meaning
+(Section~\ref{sec:design-ai-retrieval}).
+
+\paragraph{Large language models for travel planning}
+LLMs can read a free-text request, but planning a feasible trip is a different task. TravelPlanner~\cite{xie2024travelplanner},
+a benchmark of 1,225 curated planning intents with tools over nearly four million data records, found that current language
+agents cannot yet handle such tasks: even GPT-4 reached a success rate of only 0.6\%, as agents struggled to stay on task, to
+use the right tools and to keep track of several constraints at once. ITINERA~\cite{tang2024itinera} addresses open-domain
+urban itinerary planning from natural-language requests by combining an LLM with spatial optimisation: the request is
+decomposed, candidate places are selected, and the places are ordered by a cluster-aware spatial optimisation before the
+itinerary is written. Both works support the division of labour used in Journie: the LLM interprets the request and turns it
+into structured constraints, while retrieval and a deterministic optimiser choose, order and time the places.
+
+\paragraph{Evaluating ranked results}
+Retrieval returns a ranked list of places, so its quality depends on how high the relevant places appear. Normalised
+discounted cumulative gain (nDCG)~\cite{jarvelin2002ndcg} credits highly relevant results more and discounts results that
+appear lower in the list; together with precision at $k$, it is used to evaluate Journie's retrieval (Section~\ref{sec:retrieval-eval}).
+
+\paragraph{Summary}
+Table~\ref{tab:related-works} summarises these works and their relation to Journie.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Related scientific works and their relation to Journie}
+  \label{tab:related-works}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Work} & \textbf{Contribution} & \textbf{Use in Journie} \\
+    \midrule
+    Vansteenwegen et al.~\cite{vansteenwegen2011orienteering}; Gunawan et al.~\cite{gunawan2016op} & Orienteering problem and its variants & Formal model of a trip: places with scores, a time budget per day \\
+    Gavalas et al.~\cite{gavalas2014ttdp} & Tourist trip design as OP variants (multi-day, time windows) & A trip is a TOPTW: one route per day, opening hours as time windows \\
+    Vansteenwegen et al.~\cite{vansteenwegen2009ils} & Iterated local search for the TOPTW & Basis of the routing solver, extended with project rules \\
+    Lim et al.~\cite{lim2019tour} & Tour recommendation from location-based social media & Not applicable yet (no visit history); content and meaning matching instead \\
+    Xie et al.~\cite{xie2024travelplanner} & LLM agents fail on constrained travel planning & The LLM only extracts constraints; it does not build the plan \\
+    Tang et al.~\cite{tang2024itinera} & LLM combined with spatial optimisation & Same split: language understanding by the LLM, ordering by an optimiser \\
+    J{\"a}rvelin and Kek{\"a}l{\"a}inen~\cite{jarvelin2002ndcg} & nDCG for graded relevance & Metric for the retrieval evaluation \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Existed Software Applications}
+\subsubsection{Wanderlog}
+Wanderlog is a personal travel itinerary planning application, highlighted by its ability to integrate maps and expenses directly into the itinerary building process. Users can manually add or search for destinations, after which the system automatically displays them on a map and enables route optimization. Wanderlog supports sharing itineraries with friends while providing multi-device synchronization. The application offers a free version and a Pro version with advanced features such as PDF export, offline sync, and group travel support. The official website at \url{wanderlog.com} provides detailed information on features, user guides, and app downloads.
+
+\subsubsection{Stippl}
+Stippl is a comprehensive itinerary planning application equipped with budget management features, preparation checklists, and travel experience sharing. Users can plan on a day-by-day basis, calculate costs, manage preparation to-do lists, and share their journeys with the Stippl community. Stippl's core strength lies in combining financial management (budgeting) with social features, helping users not only travel but also share and connect over their passions. Detailed information is available at \url{stippl.io}.
+
+\subsubsection{GuideGeek}
+GuideGeek is an AI travel assistant developed by Matador Network. Its distinctive feature is operating as a chatbot that integrates across popular platforms such as Instagram, Messenger, and WhatsApp. GuideGeek utilizes AI to provide destination recommendations, travel tips, dining information, and activities tailored to users. This represents a distinct approach, focusing on convenience and personalization rather than detailed itinerary planning. The official website \url{guidegeek.com} offers a chatbot demo and real-world application case studies.
+
+\subsubsection{TripHunter AI Chatbot}
+TripHunter AI Chatbot is a pioneering product applying AI in the Vietnamese tourism industry. This chatbot is directly integrated into the TripHunter system, assisting customers with consultations, personalized service recommendations, and automated responses. With Natural Language Processing (NLP) capabilities, the chatbot enhances customer experience, increases engagement, and reduces the workload on support staff. This represents a crucial step forward in applying AI technology to Vietnamese tourism services, particularly amid the growing demand for online consultation and booking services.
+\subsubsection{Visit Vietnam}
+
+Visit Vietnam is a landmark national tourism super-app developed by Sun Group in collaboration with government authorities and Visa, scheduled for official operation in the second quarter of 2026. Built as a unified digital ecosystem, the platform is specifically optimized for Vietnam to seamlessly connect managers, local businesses, and \cite{visitvietnam}. 
+
+Key features of the platform include:
+\begin{itemize}
+  \item Personally optimization for seamless travel navigation across Vietnam.
+  \item An intelligent AI virtual assistant supporting long multi-day itinerary planning.
+  \item A reliable rating and review system for evaluating destinations and services.
+  \item An advanced search engine for finding attractions and cultural landmarks.
+\end{itemize}
+
+\subsection{Comparison Between Existing Systems and Journie}
+\begin{table}[H]
+    \centering
+    \label{tab:feature_comparison}
+    \begin{adjustbox}{width=\textwidth}
+        \begin{tabular}{|p{4.5cm}|p{5.5cm}|p{6cm}|}
+            \hline
+            \textbf{Criteria} & \textbf{Visit Vietnam} & \textbf{Journie (Proposed System)} \\ \hline
+            
+            \textbf{Personalization} 
+                & Deep personalization, categorize the type of travelling user want when creating account.
+                & Deep personalization via NLP extracting soft constraints (preferences, dietary rules, travel pace). \\ \hline
+            
+            \textbf{AI Virtual Assistant Support} 
+                & LLM-powered conversational assistant is provided in helping planing process. System can qualify users' additional demand, interest with high speed and accuracy of planning.
+                & Integrated LLM-powered conversational assistant with real-time query handling. \\ \hline
+            
+            \textbf{Real-Time Itinerary Tracking} 
+                & Static schedule display without spatiotemporal tracking. 
+                & Active spatiotemporal tracking for time budget management and schedule status. \\ \hline
+            
+            \textbf{Real-Time Contextual Adaptation} 
+                & None; requires manual re-planning on disruptions. 
+                & Dynamic replaner adapting to traffic, weather, and sudden venue closures. \\ \hline
+            
+            \textbf{Itinerary Level of Detail} 
+                & High-level spot listings without route optimization. 
+                & Granular daily timeline with optimized transit times, venue order, and coordinates. \\ \hline
+            
+            \textbf{Social Community \& Venue Reviews} 
+                & Strong emphasis on user reviews, rating feeds, and shared posts. 
+                & Targeted venue retrieval and review data integrated via RAG and map APIs. \\ \hline
+        \end{tabular}
+    \end{adjustbox}
+    \caption{Comparison Between Existing Travel Applications and Journie}
+\end{table}

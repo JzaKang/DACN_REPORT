@@ -1,0 +1,1510 @@
+% !TeX root = ../main.tex
+% =========================================================
+% Use case specification tables (Appendix)
+% Usage: \usecase{ID}{Name}{Actors}{Description}{Preconditions}
+%                {Postconditions}{Trigger}{Main flow}{Exceptions}
+%   - Main flow:  \ucsteps{\item ... \item ...}
+%   - Exceptions: \ucexc{E1: Title}{Message} ... (or \ucnone)
+% =========================================================
+\newlength{\ucfirstcol}
+\setlength{\ucfirstcol}{3.4cm}
+\newcommand{\ucsteps}[1]{%
+  \begin{minipage}[t]{\linewidth}
+    \strut\vspace*{-\baselineskip}
+    \begin{enumerate}[nosep, leftmargin=*, label=\arabic*.]
+      #1
+    \end{enumerate}
+    \vspace{3pt}
+  \end{minipage}}
+\newcommand{\ucexc}[2]{\textbf{#1}\par\nobreak #2\par\smallskip}
+\newcommand{\ucnone}{None.}
+\newcommand{\usecase}[9]{%
+  \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{\ucfirstcol}
+                    |>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\ucfirstcol-4\tabcolsep-3\arrayrulewidth\relax}|}
+    \caption{Use case specification: #2}\label{uc:#1} \\
+    \hline
+    Use case ID     & UC #1 \\ \hline
+    Use case name   & #2 \\ \hline
+    Actors          & #3 \\ \hline
+    Description     & #4 \\ \hline
+    Preconditions   & #5 \\ \hline
+    Postconditions  & #6 \\ \hline
+    Trigger         & #7 \\ \hline
+    Main flow       & #8 \\ \hline
+    Exceptions      & #9 \\ \hline
+  \end{longtable}}
+
+% =========================================================
+\subsection{Module 1: Itinerary Recommendation}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:itinerary_recommendation}.
+
+\usecase{1.1}{Service recommendation}
+{Traveler, Business}
+{Allows users to describe their travel needs in natural language and receive a list of recommended services and Points of Interest (POIs) that match those needs.}
+{The user is logged in.}
+{A ranked list of recommended POIs is displayed to the user.}
+{The user submits a request in the recommendation box.}
+{\ucsteps{
+  \item The user opens the Recommendation page.
+  \item The user enters a free-text request in Vietnamese or English (e.g., destination, dates, budget, interests) and submits it.
+  \item The system extracts the user's requirements (UC 1.2).
+  \item The system retrieves and ranks the matching POIs (UC 1.3).
+  \item The system displays the recommended POIs together with the reason each one was suggested.
+}}
+{\ucexc{E1: Invalid request}{The request is empty or too long. The system displays ``Please enter a valid request''.}
+ \ucexc{E2: No matching POI}{The system displays ``No suitable places were found. Please adjust your request''.}
+ \ucexc{E3: System error}{The language model or database is unavailable. The system displays ``The service is temporarily unavailable. Please try again later''.}}
+
+\usecase{1.2}{Extract requirements}
+{System (LLM service)}
+{Converts the user's free-text request into a structured, schema-valid set of constraints (destination, dates, budget, interests, dietary restrictions, places to include or avoid).}
+{The user has submitted a natural-language request (UC 1.1).}
+{A structured requirement object is produced and passed to POI retrieval.}
+{Included in UC 1.1.}
+{\ucsteps{
+  \item The system sends the request, together with a prompt and a JSON Schema, to the LLM service.
+  \item The LLM returns the extracted requirements in JSON format.
+  \item The system validates the result against the schema.
+  \item The system merges the result with the travel preferences stored in the user's profile.
+  \item The system passes the structured requirements to POI retrieval (UC 1.3).
+}}
+{\ucexc{E1: Ambiguous request}{Required information (e.g., the destination) is missing. The system asks the user to clarify the request.}
+ \ucexc{E2: System error}{The LLM response is invalid or times out. The system retries once, then displays ``Unable to process your request. Please try again later''.}}
+
+\usecase{1.3}{POIs list retrieval}
+{System}
+{Retrieves the POIs that satisfy the extracted requirements and ranks them by relevance.}
+{Structured requirements are available (UC 1.2) or a POI is being viewed (UC 1.4).}
+{A ranked list of candidate POIs is returned.}
+{The requirement extraction is completed.}
+{\ucsteps{
+  \item The system filters POIs in the database by destination city, category and operating status.
+  \item The system scores each candidate with the weighted content-based scoring model, using the user's interests and preferences.
+  \item The system diversifies the ranked list so that it is not dominated by a single category.
+  \item The system returns the ranked list for display.
+}}
+{\ucexc{E1: No result}{No POI satisfies the requirements. The system returns an empty list and the message ``No suitable places were found''.}
+ \ucexc{E2: System error}{The database cannot be queried. The system displays ``System error''.}}
+
+\usecase{1.4}{POI details view}
+{Traveler, Business}
+{Allows users to view the detailed information of a POI.}
+{A list of POIs (recommendations, general list or search results) is displayed.}
+{The detailed information of the selected POI is displayed.}
+{The user clicks on a POI.}
+{\ucsteps{
+  \item The user selects a POI from the displayed list.
+  \item The system loads the POI's details: name, category, address, opening hours, rating, description, images and location on the map.
+  \item The system displays the POI details page.
+}}
+{\ucexc{E1: POI unavailable}{The POI has been removed. The system displays ``This place is no longer available''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.5}{POI status report}
+{Traveler, Business}
+{Allows users to report the current status of a POI, such as closed, relocated or incorrect information.}
+{The user is viewing the POI details (UC 1.4).}
+{The report is stored with the status ``open'' and waits for review.}
+{The user clicks ``Report'' on the POI details page.}
+{\ucsteps{
+  \item The user clicks ``Report''.
+  \item The system displays the report form with the report types (closed, relocated, incorrect information, other).
+  \item The user selects a report type and optionally adds a description.
+  \item The user submits the report.
+  \item The system validates and stores the report, then displays ``Thank you for your report''.
+}}
+{\ucexc{E1: Invalid input}{No report type is selected. The system displays ``Please select a report type''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.6}{Save POI list}
+{Traveler, Business}
+{Allows users to save a recommended or retrieved list of POIs as a POI set for later use.}
+{A list of recommended POIs is displayed (UC 1.3).}
+{A new POI set containing the listed POIs is saved to the user's account.}
+{The user clicks ``Save as POI set''.}
+{\ucsteps{
+  \item The user clicks ``Save as POI set''.
+  \item The system asks for a name for the set.
+  \item The user enters the name and confirms.
+  \item The system validates the name and creates the POI set with the listed POIs.
+  \item The system displays ``POI set saved successfully''.
+}}
+{\ucexc{E1: Invalid name}{The name is empty or already used by another set of the user. The system asks the user to enter a different name.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.7}{View general POI list}
+{Traveler, Business}
+{Allows users to browse the general catalogue of POIs of a destination.}
+{The user is logged in.}
+{The general POI list is displayed.}
+{The user opens the ``Explore'' page.}
+{\ucsteps{
+  \item The user opens the ``Explore'' page and chooses a destination city.
+  \item The system loads the POIs of the city, page by page.
+  \item The system displays the POIs as cards with name, category, rating and image.
+  \item The user scrolls or moves to the next page to load more POIs.
+}}
+{\ucexc{E1: Empty list}{The city has no POI. The system displays ``No places are available for this destination''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.8}{POI search engine}
+{Traveler, Business}
+{Allows users to search the POI catalogue by name or filter it by category.}
+{The general POI list is displayed (UC 1.7).}
+{The POIs matching the search criteria are displayed.}
+{The user uses the search bar or the filter panel.}
+{\ucsteps{
+  \item The user enters a keyword (UC 1.10) and/or selects categories (UC 1.9).
+  \item The system runs the query on the POI catalogue.
+  \item The system displays the matching POIs.
+}}
+{\ucexc{E1: No result}{The system displays ``No places match your search''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.9}{POIs category filter}
+{Traveler, Business}
+{Allows users to filter POIs by one or more categories (e.g., food and drink, attractions, accommodation, entertainment, shopping).}
+{The user is using the POI search engine (UC 1.8).}
+{Only POIs belonging to the selected categories are displayed.}
+{The user opens the filter panel.}
+{\ucsteps{
+  \item The user opens the filter panel.
+  \item The user selects one or more categories and clicks ``Apply''.
+  \item The system filters the list and displays the result.
+  \item The user can click ``Clear filter'' to show all POIs again.
+}}
+{\ucexc{E1: No result}{No POI belongs to the selected categories. The system displays ``No places in the selected categories''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.10}{POI search by name}
+{Traveler, Business}
+{Allows users to find POIs by their name, tolerating missing accents and small spelling mistakes.}
+{The user is using the POI search engine (UC 1.8).}
+{The POIs whose names match the keyword are displayed.}
+{The user types a keyword into the search bar.}
+{\ucsteps{
+  \item The user types a keyword into the search bar.
+  \item The system performs approximate (trigram) matching on POI names.
+  \item The system displays the results ranked by similarity.
+}}
+{\ucexc{E1: No result}{The system displays ``No places found for this keyword''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.11}{View POI set list}
+{Traveler, Business}
+{Allows users to view the list of POI sets they have created.}
+{The user is logged in.}
+{The user's POI sets are displayed.}
+{The user opens the ``My POI sets'' page.}
+{\ucsteps{
+  \item The user opens the ``My POI sets'' page.
+  \item The system loads the POI sets of the user.
+  \item The system displays each set with its name, number of POIs and creation time.
+}}
+{\ucexc{E1: Empty list}{The user has no POI set. The system displays an empty state with a ``Create new set'' button.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.12}{Delete existing set}
+{Traveler, Business}
+{Allows users to delete a POI set they no longer need.}
+{The POI set list is displayed (UC 1.11).}
+{The POI set is removed from the user's list.}
+{The user clicks ``Delete'' on a POI set.}
+{\ucsteps{
+  \item The user clicks ``Delete'' on a POI set.
+  \item The system displays a confirmation dialog.
+  \item The user confirms the deletion.
+  \item The system deletes the set and refreshes the list.
+}}
+{\ucexc{E1: Deletion cancelled}{The user clicks ``Cancel''. The set is kept.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.13}{Create new set}
+{Traveler, Business}
+{Allows users to create a new POI set, either automatically from recommendations or by hand.}
+{The user is logged in.}
+{A new POI set is created and saved to the user's account.}
+{The user clicks ``Create new set''.}
+{\ucsteps{
+  \item The user clicks ``Create new set''.
+  \item The user enters the set name and an optional description.
+  \item The user chooses to fill the set from recommendations (UC 1.1) or by hand (UC 1.14).
+  \item The system validates the information and saves the set.
+  \item The system displays the new set.
+}}
+{\ucexc{E1: Invalid name}{The name is empty, too long or already used. The system asks the user to enter a different name.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.14}{Create POI set by hand}
+{Traveler, Business}
+{Allows users to build a POI set by picking POIs themselves.}
+{The user is creating a new POI set (UC 1.13).}
+{The POI set with the chosen POIs is saved.}
+{The user chooses ``Create by hand''.}
+{\ucsteps{
+  \item The system opens the new set in editing mode.
+  \item The user adds POIs to the set (UC 1.15).
+  \item The user removes any POI they do not want.
+  \item The user clicks ``Save''.
+  \item The system saves the set and displays it.
+}}
+{\ucexc{E1: Empty set}{The set has no POI. The system displays ``A POI set must contain at least one place''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.15}{Add new POI into set}
+{Traveler, Business}
+{Allows users to add POIs from the general POI list into a POI set.}
+{A POI set is being edited (UC 1.14).}
+{The selected POIs are added to the set.}
+{The user clicks ``Add POI'' in the set.}
+{\ucsteps{
+  \item The user clicks ``Add POI''.
+  \item The system displays the general POI list (UC 1.7).
+  \item The user chooses the POIs to add (UC 1.16).
+  \item The system adds the POIs to the set and updates the number of POIs.
+}}
+{\ucexc{E1: Duplicate POI}{The POI is already in the set. The system displays ``This place is already in the set''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{1.16}{Choose POI to add to set}
+{Traveler, Business}
+{Allows users to choose POIs from the search results or from the POI details page and add them to a POI set.}
+{Search results (UC 1.8) or POI details (UC 1.4) are displayed.}
+{The chosen POIs are passed to the set.}
+{The user clicks ``Add to set'' on a POI.}
+{\ucsteps{
+  \item The user clicks ``Add to set'' on one or more POIs.
+  \item The system displays the user's POI sets.
+  \item The user selects the target set.
+  \item The system adds the POIs to the set (UC 1.15) and displays ``Added to set''.
+}}
+{\ucexc{E1: No set selected}{The system displays ``Please choose a POI set''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 2: Itinerary Management}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:itinerary_management}.
+
+\usecase{2.1}{View itinerary list}
+{Traveler, Business}
+{Allows users to view all of their itineraries.}
+{The user is logged in.}
+{The user's itineraries are displayed.}
+{The user opens the ``My trips'' page.}
+{\ucsteps{
+  \item The user opens the ``My trips'' page.
+  \item The system loads the itineraries of the user.
+  \item The system displays each itinerary with its title, destination, dates and status (draft, active, completed, cancelled).
+  \item The user can filter the list by status.
+}}
+{\ucexc{E1: Empty list}{The user has no itinerary. The system displays an empty state with a ``Create itinerary'' button.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.2}{View itinerary}
+{Traveler, Business}
+{Allows users to view the details of an itinerary.}
+{The itinerary list is displayed (UC 2.1), or the user opens a shared link.}
+{The details of the itinerary are displayed.}
+{The user clicks on an itinerary.}
+{\ucsteps{
+  \item The user clicks on an itinerary.
+  \item The system loads the schedule of each day, the stops with their time slots, the travel time between stops and the route.
+  \item The system displays the itinerary on a timeline and on the map.
+}}
+{\ucexc{E1: Itinerary not found}{The itinerary was deleted or the user has no access. The system displays ``Itinerary not found''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.3}{Delete itinerary}
+{Traveler, Business}
+{Allows users to delete an itinerary.}
+{The user is viewing the itinerary (UC 2.2).}
+{The itinerary is removed from the user's list.}
+{The user clicks ``Delete''.}
+{\ucsteps{
+  \item The user clicks ``Delete''.
+  \item The system displays a confirmation dialog.
+  \item The user confirms.
+  \item The system deletes the itinerary and returns to the itinerary list.
+}}
+{\ucexc{E1: Trip in progress}{The itinerary is ongoing. The system displays ``Please cancel the ongoing trip before deleting it''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.4}{Share itinerary}
+{Traveler, Business}
+{Allows users to share an itinerary with other people through a read-only link.}
+{The user is viewing a saved itinerary (UC 2.2).}
+{A share link is generated and can be copied.}
+{The user clicks ``Share''.}
+{\ucsteps{
+  \item The user clicks ``Share''.
+  \item The system generates a unique share link for the itinerary.
+  \item The system displays the link with a ``Copy'' button.
+  \item The user copies the link and sends it to others.
+}}
+{\ucexc{E1: Itinerary not saved}{The system displays ``Please save the itinerary before sharing it''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.5}{Create itinerary}
+{Traveler, Business}
+{Allows users to create a new itinerary, either blank (UC 2.6) or cloned from an existing one (UC 2.7).}
+{The user is logged in.}
+{A new itinerary is created in the ``draft'' status.}
+{The user clicks ``New itinerary''.}
+{\ucsteps{
+  \item The user clicks ``New itinerary''.
+  \item The user chooses ``Blank'' or ``Clone''.
+  \item The user enters the title, destination, start date and end date.
+  \item The system validates the information and creates the itinerary.
+  \item The system opens the itinerary in the editor.
+}}
+{\ucexc{E1: Invalid information}{The destination is missing or the end date is before the start date. The system highlights the invalid fields.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.6}{Blank create}
+{Traveler, Business}
+{Creates a new itinerary that has no stop.}
+{The user is creating an itinerary (UC 2.5).}
+{An empty itinerary with one empty day per trip date is created.}
+{The user chooses ``Blank''.}
+{\ucsteps{
+  \item The user chooses ``Blank''.
+  \item The user enters the basic information of the trip.
+  \item The system creates an empty itinerary with one day for each date of the trip.
+}}
+{\ucexc{E1: Invalid information}{The system highlights the invalid fields.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.7}{Clone create}
+{Traveler, Business}
+{Creates a new itinerary by copying an existing one.}
+{The user is creating an itinerary (UC 2.5) and can access the source itinerary.}
+{A copy of the source itinerary is created and linked to its source.}
+{The user chooses ``Clone''.}
+{\ucsteps{
+  \item The user chooses ``Clone''.
+  \item The user selects the source itinerary (one of their own or one shared with them).
+  \item The user enters the new start date.
+  \item The system copies the stops, shifts them to the new dates and records the source itinerary.
+  \item The system opens the new itinerary in the editor.
+}}
+{\ucexc{E1: Source unavailable}{The source itinerary was deleted or is no longer shared. The system displays ``The selected itinerary is not available''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.8}{Generate itinerary with optimized schedule}
+{Traveler, Business}
+{Generates a feasible, optimized schedule and route from a set of POIs, respecting opening hours, time windows and the user's requirements.}
+{A draft itinerary exists (UC 2.5).}
+{An itinerary with a schedule for each day and a route between the stops is displayed.}
+{The user clicks ``Generate''.}
+{\ucsteps{
+  \item The user clicks ``Generate''.
+  \item The system retrieves the POIs to visit (UC 2.9).
+  \item The user sets the trip parameters: daily start and end time, pace, budget and transport mode.
+  \item The system retrieves knowledge about the POIs (UC 2.10).
+  \item The system computes the travel times between the POIs (UC 2.18).
+  \item The constraint solver selects, orders and schedules the POIs.
+  \item The system displays the itinerary with time slots and the route on the map.
+}}
+{\ucexc{E1: Infeasible constraints}{No schedule satisfies all constraints. The system shows which constraints cannot be met and suggests relaxing them (e.g., removing POIs or extending the daily time window).}
+ \ucexc{E2: System error}{The solver times out or the routing service is unavailable. The system displays ``Unable to generate the itinerary. Please try again later''.}}
+
+\usecase{2.9}{POI retrieval}
+{Traveler, Business}
+{Obtains the POIs used to generate the itinerary, either from a new POI set (UC 1.13) or from a saved POI set (UC 2.19).}
+{The user is generating an itinerary (UC 2.8).}
+{The POIs to schedule are loaded.}
+{Included in UC 2.8.}
+{\ucsteps{
+  \item The system asks the user to choose the POI source.
+  \item The user creates a new POI set (UC 1.13) or chooses a saved one (UC 2.19).
+  \item The system loads the POIs of the set.
+  \item The system checks that the POIs are in the destination and still operating.
+}}
+{\ucexc{E1: Invalid POI set}{The set is empty or contains POIs outside the destination. The system warns the user and lets them update the set.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.10}{Retrieve knowledge}
+{System}
+{Collects the information needed to schedule the POIs: opening hours, typical visit duration, ticket price, rating and description.}
+{The POIs to schedule are known.}
+{The knowledge about each POI is available for scheduling.}
+{Included in UC 2.8 and UC 2.17.}
+{\ucsteps{
+  \item The system reads the stored information of each POI from the database.
+  \item The system retrieves related descriptions to support the language model.
+  \item The system adapts the knowledge to current conditions when available (UC 2.11).
+  \item The system passes the knowledge to the scheduling step.
+}}
+{\ucexc{E1: Missing information}{Some POIs lack opening hours or visit duration. The system uses default values and marks them as estimated.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.11}{Adapt condition retrieval}
+{System (Weather, Traffic and Map APIs)}
+{Adjusts the retrieved knowledge to current conditions such as weather, traffic and temporary closures.}
+{Knowledge about the POIs has been retrieved (UC 2.10).}
+{The knowledge reflects the current conditions.}
+{Extends UC 2.10 when the trip dates are close enough for conditions to be known.}
+{\ucsteps{
+  \item The system requests the weather forecast for the trip dates and destination.
+  \item The system requests traffic information and known incidents.
+  \item The system marks POIs that are closed or affected by incidents.
+  \item The system lowers the priority of outdoor POIs during bad weather.
+}}
+{\ucexc{E1: Forecast unavailable}{The trip dates are too far ahead. The system skips the weather adjustment.}
+ \ucexc{E2: External API error}{An external API does not respond. The system continues without that data and informs the user.}}
+
+\usecase{2.12}{Save itinerary}
+{Traveler, Business}
+{Saves a generated or edited itinerary to the user's account.}
+{A generated (UC 2.8) or replanned (UC 2.17) itinerary is displayed.}
+{The itinerary, its stops and its route are saved, and its version is increased.}
+{The user clicks ``Save''.}
+{\ucsteps{
+  \item The user clicks ``Save''.
+  \item The system validates the itinerary.
+  \item The system saves the itinerary, its stops and its route segments.
+  \item The system displays ``Itinerary saved successfully''.
+}}
+{\ucexc{E1: Edit conflict}{The itinerary was changed on another device. The system displays ``This itinerary was updated elsewhere. Please reload it''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.13}{Edit itinerary}
+{Traveler, Business}
+{Allows users to edit an itinerary, manually (UC 2.14) or automatically with AI (UC 2.15).}
+{The user is viewing an itinerary that is not completed or cancelled.}
+{The itinerary is updated and replanned.}
+{The user clicks ``Edit''.}
+{\ucsteps{
+  \item The user clicks ``Edit''.
+  \item The user chooses manual editing (UC 2.14) or AI editing (UC 2.15).
+  \item The user makes the changes.
+  \item The system replans the schedule and route (UC 2.17).
+  \item The system displays the updated itinerary.
+}}
+{\ucexc{E1: Itinerary locked}{The itinerary is completed or cancelled. The system displays ``This itinerary can no longer be edited''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.14}{Manual modify}
+{Traveler, Business}
+{Allows users to change the itinerary themselves by adding, removing or moving stops and changing their time slots.}
+{The user is editing an itinerary (UC 2.13).}
+{The valid changes are applied to the itinerary.}
+{The user chooses manual editing.}
+{\ucsteps{
+  \item The user adds a POI, removes a stop, drags a stop to another position or day, or changes its time slot.
+  \item The system validates each change (UC 2.16).
+  \item The system applies the valid change and replans the schedule and route (UC 2.17).
+}}
+{\ucexc{E1: Invalid change}{The change breaks a constraint. The system rejects it and shows the reason.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.15}{Auto modify}
+{Traveler, Business}
+{Allows users to describe a change in natural language and let the AI modify the itinerary.}
+{The user is editing an itinerary (UC 2.13).}
+{A proposed version of the itinerary is displayed for the user to accept or reject.}
+{The user chooses AI editing.}
+{\ucsteps{
+  \item The user enters a request, e.g., ``replace the museum on day 2 with a coffee shop''.
+  \item The system extracts the user's requirements (UC 2.20).
+  \item The system replans the schedule and route (UC 2.17).
+  \item The system displays the proposed itinerary with the differences highlighted.
+  \item The user accepts (UC 2.21) or rejects (UC 2.22) the proposal.
+}}
+{\ucexc{E1: Request not satisfiable}{The request is unclear or cannot be satisfied. The system explains why and asks the user to rephrase it.}
+ \ucexc{E2: System error}{The language model is unavailable. The system displays ``The AI assistant is temporarily unavailable''.}}
+
+\usecase{2.16}{Validate edit}
+{System}
+{Checks that a manual change keeps the itinerary consistent and feasible.}
+{The user has made a manual change (UC 2.14).}
+{The change is marked as valid or rejected with the list of violations.}
+{Included in UC 2.14.}
+{\ucsteps{
+  \item The system receives the change.
+  \item The system checks that the stop is within the POI's opening hours and the daily time window.
+  \item The system checks that time slots do not overlap and that there is enough travel time between consecutive stops.
+  \item The system checks that the date is within the trip period.
+  \item The system returns the result of the validation.
+}}
+{\ucexc{E1: Constraint violated}{The system returns the violation, e.g., ``This place is closed at 20:00''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.17}{Replan schedule \& route}
+{System}
+{Recomputes the schedule and route of an itinerary after it has been changed.}
+{An itinerary has been changed (UC 2.13).}
+{The time slots and route of the itinerary are updated.}
+{Included in UC 2.13.}
+{\ucsteps{
+  \item The system collects the current stops and the stops locked by the user.
+  \item The system extracts the user's new requirements when given in natural language (UC 2.20).
+  \item The system retrieves knowledge about the POIs (UC 2.10).
+  \item The system recomputes the travel times (UC 2.18).
+  \item The constraint solver reschedules the stops while keeping the locked stops.
+  \item The system updates the time slots and route and displays them.
+}}
+{\ucexc{E1: Infeasible itinerary}{No feasible schedule is found. The system keeps the previous version and informs the user.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.18}{Optimized routing}
+{System (OSRM routing service)}
+{Computes the travel time and distance between POIs and the route geometry for the chosen transport mode.}
+{The coordinates of the POIs are known.}
+{A travel-time matrix and the route geometry are available.}
+{Included in UC 2.8 and UC 2.17.}
+{\ucsteps{
+  \item The system sends the coordinates of the POIs and the transport mode to the routing service.
+  \item The routing service returns the travel-time and distance matrix.
+  \item The system passes the matrix to the constraint solver.
+  \item After scheduling, the system requests the route geometry and draws it on the map.
+}}
+{\ucexc{E1: Unreachable POI}{A POI cannot be reached by road. The system excludes it and informs the user.}
+ \ucexc{E2: System error}{The routing service is unavailable. The system displays ``Routing service is unavailable''.}}
+
+\usecase{2.19}{Choose from saved POI set list}
+{Traveler, Business}
+{Allows users to use one of their saved POI sets to generate an itinerary.}
+{The user is retrieving POIs for generation (UC 2.9).}
+{The chosen POI set is loaded.}
+{The user chooses ``Use a saved POI set''.}
+{\ucsteps{
+  \item The system displays the user's POI sets (UC 1.11).
+  \item The user selects a set.
+  \item The system loads the POIs of the set.
+}}
+{\ucexc{E1: No saved set}{The system suggests creating a new set (UC 1.13).}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.20}{Extract user's requirements}
+{System (LLM service)}
+{Converts a natural-language modification request, together with the current itinerary, into structured edit constraints (add, remove, replace stops or change times).}
+{The user has entered a modification request (UC 2.15).}
+{Structured edit constraints are produced.}
+{Extends UC 2.17 when the user gives a request in natural language.}
+{\ucsteps{
+  \item The system sends the request and a summary of the current itinerary to the LLM service.
+  \item The LLM returns the edit constraints in JSON format.
+  \item The system validates the result against the schema.
+  \item The system passes the constraints to replanning.
+}}
+{\ucexc{E1: Ambiguous request}{The system asks the user to clarify the request.}
+ \ucexc{E2: System error}{The LLM response is invalid or times out. The system displays ``Unable to process your request''.}}
+
+\usecase{2.21}{Accept edit}
+{Traveler, Business}
+{Allows users to accept the itinerary proposed by the AI.}
+{A proposed itinerary is displayed (UC 2.15).}
+{The proposed itinerary replaces the current version.}
+{The user clicks ``Accept''.}
+{\ucsteps{
+  \item The user clicks ``Accept''.
+  \item The system applies the proposal and saves the new version (UC 2.12).
+  \item The system displays the updated itinerary.
+}}
+{\ucexc{E1: Edit conflict}{The itinerary was changed elsewhere. The system asks the user to reload it.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{2.22}{Reject edit}
+{Traveler, Business}
+{Allows users to reject the itinerary proposed by the AI.}
+{A proposed itinerary is displayed (UC 2.15).}
+{The proposal is discarded and the current itinerary is kept.}
+{The user clicks ``Reject''.}
+{\ucsteps{
+  \item The user clicks ``Reject''.
+  \item The system discards the proposal and displays the current itinerary.
+  \item The user can enter a new request if they wish.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 3: Itinerary Monitoring}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:itinerary_monitoring}.
+
+\usecase{3.1}{Track trip progress on interactive map}
+{Traveler, Business}
+{Allows users to follow the progress of an ongoing trip on an interactive map.}
+{The itinerary is saved and its trip period has started.}
+{The trip is in progress and its progress is shown on the map.}
+{The user clicks ``Start trip''.}
+{\ucsteps{
+  \item The user clicks ``Start trip''.
+  \item The system requests access to the user's location (UC 3.2).
+  \item The system displays the map with the route, the user's position, the next stop and the estimated arrival time.
+  \item The system updates the position regularly and marks a stop as visited when the user arrives.
+}}
+{\ucexc{E1: Location unavailable}{The user denies access or the GPS signal is lost. The system shows the last known position and lets the user mark stops as visited by hand.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{3.2}{Grant real-time location access}
+{Traveler, Business}
+{Requests the user's permission to access their location in real time.}
+{The user has started a trip (UC 3.1).}
+{The system receives the user's location.}
+{Included in UC 3.1.}
+{\ucsteps{
+  \item The system explains why location access is needed.
+  \item The browser asks the user for permission.
+  \item The user allows access.
+  \item The system starts receiving the user's location.
+}}
+{\ucexc{E1: Permission denied}{The system informs the user that automatic tracking is limited.}
+ \ucexc{E2: Device not supported}{The device does not support location services. The system displays ``Location is not supported on this device''.}}
+
+\usecase{3.3}{Detect external incidents}
+{System (Weather, Traffic and Map APIs)}
+{Detects external incidents (bad weather, traffic jams, closed locations) that affect an ongoing trip.}
+{A trip is in progress (UC 3.1).}
+{Incidents affecting the itinerary are detected and classified as minor or significant.}
+{The periodic check of conditions runs.}
+{\ucsteps{
+  \item The system periodically requests weather, traffic and POI status data.
+  \item The system compares the data with the upcoming stops and route.
+  \item When an incident affects the itinerary, the system classifies it as minor or significant.
+  \item For a minor incident, the system adapts the itinerary automatically (UC 3.4).
+  \item For a significant incident, the system sends an edit request to the user (UC 3.6).
+}}
+{\ucexc{E1: No incident}{The system continues monitoring.}
+ \ucexc{E2: External API error}{An external API does not respond. The system skips this check, logs the error and retries later.}}
+
+\usecase{3.4}{Auto-adapt to minor events}
+{System}
+{Automatically adapts the itinerary to minor events, such as rerouting around a traffic jam or delaying the schedule when the user is late.}
+{A minor incident has been detected (UC 3.3).}
+{The itinerary is adapted and the user is notified.}
+{The incident is classified as minor.}
+{\ucsteps{
+  \item The system recomputes the route or shifts the time slots of the next stops.
+  \item The system checks that the adapted itinerary is still feasible.
+  \item The system saves the adapted itinerary.
+  \item The system notifies the user of the change (UC 3.5).
+}}
+{\ucexc{E1: Adaptation not possible}{The incident cannot be handled automatically. The system sends an edit request to the user instead (UC 3.6).}
+ \ucexc{E2: System error}{The system keeps the current itinerary and logs the error.}}
+
+\usecase{3.5}{Notify user}
+{System}
+{Informs the user about an automatic change to the itinerary.}
+{The itinerary has been adapted automatically (UC 3.4).}
+{The user receives a notification describing the change.}
+{Included in UC 3.4.}
+{\ucsteps{
+  \item The system creates a notification describing the incident and the change.
+  \item The system sends the notification to the user's application.
+  \item The system highlights the change on the map and timeline.
+}}
+{\ucexc{E1: User offline}{The notification is kept and delivered when the user reconnects.}
+ \ucexc{E2: System error}{The system logs the error and retries sending.}}
+
+\usecase{3.6}{Trigger edit request for user}
+{System, Traveler, Business}
+{Sends the user an edit request with alternative suggestions when an incident is too significant to be handled automatically.}
+{A significant incident has been detected (UC 3.3).}
+{An edit request is sent and waits for the user's decision.}
+{The incident is classified as significant.}
+{\ucsteps{
+  \item The system creates an edit request containing the incident and an alternative itinerary.
+  \item The system notifies the user.
+  \item The user reviews the request.
+  \item The user accepts (UC 3.8) or rejects (UC 3.7) the request.
+}}
+{\ucexc{E1: No response}{The user does not respond before the affected stop. The request expires and the current itinerary is kept with a warning.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{3.7}{User reject request}
+{Traveler, Business}
+{Allows users to reject an edit request and keep the current itinerary.}
+{An edit request is pending (UC 3.6).}
+{The request is marked as rejected and the current itinerary is kept.}
+{The user clicks ``Reject''.}
+{\ucsteps{
+  \item The user clicks ``Reject''.
+  \item The system marks the request as rejected.
+  \item The system keeps the current itinerary and continues monitoring.
+}}
+{\ucexc{E1: Request expired}{The system displays ``This request has expired''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{3.8}{User accept request}
+{Traveler, Business}
+{Allows users to accept an edit request and apply the suggested alternative.}
+{An edit request is pending (UC 3.6).}
+{The alternative itinerary is applied and saved.}
+{The user clicks ``Accept''.}
+{\ucsteps{
+  \item The user clicks ``Accept''.
+  \item The system marks the request as accepted.
+  \item The system applies the alternative itinerary and saves it.
+  \item The system updates the map and timeline.
+}}
+{\ucexc{E1: Request expired}{The system displays ``This request has expired''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{3.9}{Cancel ongoing itinerary}
+{Traveler, Business}
+{Allows users to cancel a trip while it is in progress.}
+{A trip is in progress (UC 3.1).}
+{The itinerary status is ``cancelled'' and tracking stops.}
+{The user clicks ``Cancel trip''.}
+{\ucsteps{
+  \item The user clicks ``Cancel trip''.
+  \item The system displays a confirmation dialog.
+  \item The user confirms.
+  \item The system stops tracking and location access, and sets the itinerary status to ``cancelled''.
+}}
+{\ucexc{E1: Cancellation aborted}{The user clicks ``Back''. The trip continues.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 4: Data Analytics}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:data_analytics}.
+
+\usecase{4.1}{Collect itinerary data}
+{Admin}
+{Allows the Admin to collect itinerary data from the system to analyse travel trends and to train the recommendation models.}
+{The Admin is logged in.}
+{A dataset of itinerary data is created.}
+{The Admin opens the ``Data collection'' page.}
+{\ucsteps{
+  \item The Admin opens the ``Data collection'' page.
+  \item The Admin chooses the time range and filters.
+  \item The system collects anonymized data on generated itineraries, edits, accepted and rejected suggestions, visits and POI reports.
+  \item The system displays a summary and stores the dataset.
+}}
+{\ucexc{E1: No data}{No data exists in the chosen range. The system displays ``No data found for the selected range''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{4.2}{Train model}
+{Admin}
+{Allows the Admin to train or retrain a recommendation model with collected data.}
+{A dataset has been collected (UC 4.1).}
+{A new model version is trained and its metrics are displayed.}
+{The Admin clicks ``Train model''.}
+{\ucsteps{
+  \item The Admin chooses the dataset and the model to train (the system model or a business's private model).
+  \item The Admin starts the training.
+  \item The system adds the training job to the queue and shows its status.
+  \item When the job finishes, the system displays the evaluation metrics.
+  \item The Admin activates the new model version.
+}}
+{\ucexc{E1: Dataset too small}{The system warns that the dataset is too small to train a reliable model.}
+ \ucexc{E2: Training failed}{The job fails. The system marks it as failed and keeps the current model.}}
+
+\usecase{4.3}{View general dashboard}
+{Admin}
+{Allows the Admin to view system-wide statistics.}
+{The Admin is logged in.}
+{The general dashboard is displayed.}
+{The Admin opens the ``Dashboard'' page.}
+{\ucsteps{
+  \item The Admin opens the ``Dashboard'' page.
+  \item The system loads statistics such as the number of users by type, generated itineraries, active trips, popular destinations and POIs, and reported incidents.
+  \item The system displays the statistics as indicators and charts.
+}}
+{\ucexc{E1: No data}{The system displays empty charts with ``No data yet''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{4.4}{View business operation dashboard}
+{Business}
+{Allows a Business account to view statistics on its own operation.}
+{The Business user is logged in.}
+{The business operation dashboard is displayed.}
+{The Business user opens the ``Dashboard'' page.}
+{\ucsteps{
+  \item The Business user opens the ``Dashboard'' page.
+  \item The system loads statistics on the business's itineraries, customers, employees' activity and popular tours.
+  \item The system displays the statistics as indicators and charts.
+}}
+{\ucexc{E1: No data}{The system displays empty charts with ``No data yet''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{4.5}{Dashboard functions}
+{Admin, Business}
+{Groups the common functions of both dashboards: filtering and sorting (UC 4.6), exporting reports (UC 4.7) and visualizing data (UC 4.8).}
+{A dashboard is displayed (UC 4.3 or UC 4.4).}
+{The chosen function is performed on the dashboard data.}
+{The user chooses a function on the dashboard.}
+{\ucsteps{
+  \item The user chooses a dashboard function.
+  \item The system performs the function on the current dashboard data.
+  \item The system updates the dashboard or returns the result.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{4.6}{Filter/sort data}
+{Admin, Business}
+{Allows users to filter and sort the dashboard data.}
+{A dashboard is displayed.}
+{The dashboard shows the filtered and sorted data.}
+{The user opens the filter panel or clicks a column header.}
+{\ucsteps{
+  \item The user chooses filters such as time range, destination or user type.
+  \item The user chooses the sorting column and order.
+  \item The system reloads the data and updates the dashboard.
+}}
+{\ucexc{E1: Invalid filter}{The start date is after the end date. The system displays ``Invalid time range''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{4.7}{Export report}
+{Admin, Business}
+{Allows users to export the dashboard data as a report file.}
+{A dashboard is displayed.}
+{A report file is downloaded.}
+{The user clicks ``Export''.}
+{\ucsteps{
+  \item The user clicks ``Export''.
+  \item The user chooses the file format (PDF, CSV or Excel) and the content to include.
+  \item The system generates the report with the current filters.
+  \item The browser downloads the file.
+}}
+{\ucexc{E1: No data}{The system displays ``There is no data to export''.}
+ \ucexc{E2: System error}{The report cannot be generated. The system displays ``Export failed''.}}
+
+\usecase{4.8}{Visualize data}
+{Admin, Business}
+{Allows users to display dashboard data as charts.}
+{A dashboard is displayed.}
+{The chosen chart is displayed.}
+{The user chooses a metric and a chart type.}
+{\ucsteps{
+  \item The user chooses a metric.
+  \item The user chooses a chart type (line, bar, pie or map).
+  \item The system draws the chart.
+  \item The user hovers over the chart to see the exact values.
+}}
+{\ucexc{E1: Unsuitable chart}{The chart type does not suit the metric. The system suggests a suitable chart type.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 5: User Management}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:user_management}.
+
+\usecase{5.1}{Update profile and travel preferences}
+{Traveler}
+{Allows travelers to update their personal information and travel preferences.}
+{The user is logged in.}
+{The profile and preferences are updated.}
+{The user opens the ``Profile'' page.}
+{\ucsteps{
+  \item The user opens the ``Profile'' page.
+  \item The system displays the current profile and preferences.
+  \item The user edits their name and travel preferences (interests, pace, budget level, dietary restrictions).
+  \item The user clicks ``Save''.
+  \item The system validates and saves the changes, then displays ``Profile updated''.
+}}
+{\ucexc{E1: Invalid input}{A field is empty or invalid. The system highlights the field.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.2}{Toggle light/dark mode}
+{Traveler, Business, Admin}
+{Allows users to switch the interface between light, dark and automatic mode.}
+{The user is logged in.}
+{The chosen theme is applied and saved.}
+{The user clicks the theme switch.}
+{\ucsteps{
+  \item The user clicks the theme switch.
+  \item The user chooses Light, Dark or Auto.
+  \item The system applies the theme immediately and saves the choice.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The choice cannot be saved. The theme is applied for the current session only.}}
+
+\usecase{5.3}{Avatar image upload}
+{Traveler, Business, Admin}
+{Allows users to upload an avatar image.}
+{The user is logged in.}
+{The new avatar is displayed on the user's profile.}
+{The user clicks ``Change avatar''.}
+{\ucsteps{
+  \item The user clicks ``Change avatar''.
+  \item The user chooses an image file.
+  \item The system checks the file type and size and shows a preview.
+  \item The user confirms.
+  \item The system uploads the image and updates the avatar.
+}}
+{\ucexc{E1: Invalid file}{The file is not an image or exceeds the size limit. The system displays ``Please choose a JPG or PNG image within the size limit''.}
+ \ucexc{E2: System error}{The upload fails. The system displays ``Upload failed''.}}
+
+\usecase{5.4}{Reset password}
+{Traveler, Business, Admin}
+{Allows users to reset their password through a link sent by email.}
+{The user has an account with a registered email address.}
+{The password is changed and other sessions are logged out.}
+{The user clicks ``Reset password''.}
+{\ucsteps{
+  \item The user clicks ``Reset password''.
+  \item The system sends a password reset link to the user's email (UC 5.5).
+  \item The user opens the link.
+  \item The user enters and confirms the new password.
+  \item The system validates the link and the password, then saves the new password.
+  \item The system logs out the other sessions and displays ``Password changed successfully''.
+}}
+{\ucexc{E1: Invalid input}{The password is too weak or the two passwords do not match. The system displays the requirement that is not met.}
+ \ucexc{E2: Invalid link}{The link has expired or has already been used. The system displays ``This link is no longer valid''.}
+ \ucexc{E3: System error}{The system displays ``System error''.}}
+
+\usecase{5.5}{Mail user reset password URL}
+{System}
+{Sends the user an email containing a one-time password reset link.}
+{The user has requested a password reset (UC 5.4).}
+{A reset link is sent to the user's email.}
+{Included in UC 5.4.}
+{\ucsteps{
+  \item The system generates a random token and stores its hash with an expiry time.
+  \item The system builds the reset link containing the token.
+  \item The system sends the email to the user's address.
+}}
+{\ucexc{E1: Undeliverable email}{The email cannot be delivered. The system asks the user to check their email address.}
+ \ucexc{E2: System error}{The mail service fails. The system displays ``Could not send the email. Please try again later''.}}
+
+\usecase{5.6}{Change email address}
+{Traveler, Business, Admin}
+{Allows users to change the email address of their account.}
+{The user is on the account information page (UC 5.7).}
+{The new email address is confirmed and saved.}
+{The user clicks ``Change email''.}
+{\ucsteps{
+  \item The user clicks ``Change email''.
+  \item The user enters the new email address and the current password.
+  \item The system checks the password and the email address.
+  \item The system sends a confirmation link to the new email address.
+  \item The user opens the link and the system saves the new address.
+}}
+{\ucexc{E1: Invalid input}{The password is wrong or the email is invalid or already used. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.7}{Change account information}
+{Traveler, Business, Admin}
+{Allows users to view and change their account information.}
+{The user is logged in.}
+{The account information is displayed and can be changed.}
+{The user opens the ``Account'' page.}
+{\ucsteps{
+  \item The user opens the ``Account'' page.
+  \item The system displays the email address and phone number.
+  \item The user chooses to change the email address (UC 5.6) or the phone number (UC 5.8).
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.8}{Change phone number}
+{Traveler, Business, Admin}
+{Allows users to change the phone number of their account.}
+{The user is on the account information page (UC 5.7).}
+{The new phone number is saved.}
+{The user clicks ``Change phone number''.}
+{\ucsteps{
+  \item The user clicks ``Change phone number''.
+  \item The user enters the new phone number.
+  \item The system validates the format and saves the number.
+  \item The system displays ``Phone number updated''.
+}}
+{\ucexc{E1: Invalid input}{The phone number has an invalid format. The system displays ``Invalid phone number''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.9}{View employee list}
+{Business}
+{Allows a Business account to view the list of its employees.}
+{The Business user is logged in.}
+{The employee list is displayed.}
+{The Business user opens the ``Employees'' page.}
+{\ucsteps{
+  \item The Business user opens the ``Employees'' page.
+  \item The system loads the employees of the business.
+  \item The system displays each employee with name, email, role and status.
+  \item The user can search and filter the list.
+}}
+{\ucexc{E1: Empty list}{The system displays an empty state with an ``Add employee'' button.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.10}{View employee details}
+{Business}
+{Allows a Business account to view the details of an employee.}
+{The employee list is displayed (UC 5.9).}
+{The employee's details are displayed.}
+{The Business user clicks on an employee.}
+{\ucsteps{
+  \item The Business user clicks on an employee.
+  \item The system displays the employee's profile, roles on business resources, status and recent activity.
+}}
+{\ucexc{E1: Employee not found}{The account was deleted. The system displays ``Employee not found''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.11}{Block employee account}
+{Business}
+{Allows a Business account to block an employee account, e.g., when the employee is on leave.}
+{The employee list is displayed (UC 5.9).}
+{The employee account is blocked and cannot log in.}
+{The Business user clicks ``Block''.}
+{\ucsteps{
+  \item The Business user clicks ``Block'' on an employee.
+  \item The system displays a confirmation dialog.
+  \item The user confirms.
+  \item The system sets the account status to ``blocked'' and ends its sessions.
+}}
+{\ucexc{E1: Already blocked}{The system displays ``This account is already blocked''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.12}{Delete employee account}
+{Business}
+{Allows a Business account to delete an employee account, e.g., when the employee leaves the company.}
+{The employee list is displayed (UC 5.9).}
+{The employee account and its role assignments are removed.}
+{The Business user clicks ``Delete''.}
+{\ucsteps{
+  \item The Business user clicks ``Delete'' on an employee.
+  \item The system displays a confirmation dialog.
+  \item The user confirms.
+  \item The system deletes the account and its role assignments, then refreshes the list.
+}}
+{\ucexc{E1: Deletion cancelled}{The user clicks ``Cancel''. The account is kept.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.13}{Reassign employee role}
+{Business}
+{Allows a Business account to change the roles of an employee on business resources.}
+{The employee list is displayed (UC 5.9).}
+{The employee's new roles take effect.}
+{The Business user clicks ``Edit roles''.}
+{\ucsteps{
+  \item The Business user clicks ``Edit roles'' on an employee.
+  \item The system displays the business resources and the current roles.
+  \item The user changes the roles and clicks ``Save''.
+  \item The system saves the roles, which take effect immediately.
+}}
+{\ucexc{E1: No role selected}{The system displays ``Please assign at least one role''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.14}{Create employee account}
+{Business}
+{Allows a Business account to create an account for a new employee.}
+{The Business user is logged in.}
+{The employee account is created in the ``invited'' status and an invitation email is sent.}
+{The Business user clicks ``Add employee''.}
+{\ucsteps{
+  \item The Business user clicks ``Add employee''.
+  \item The user inserts the employee's account information (UC 5.15).
+  \item The user assigns roles on business resources (UC 5.16).
+  \item The user clicks ``Create''.
+  \item The system creates the account and sends an invitation email so that the employee can set a password.
+}}
+{\ucexc{E1: Invalid information}{The email is already used or a required field is missing. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.15}{Insert account information}
+{Business}
+{Allows a Business account to enter the information of a new employee.}
+{The Business user is creating an employee account (UC 5.14).}
+{The employee's information is validated.}
+{Included in UC 5.14.}
+{\ucsteps{
+  \item The system displays the account information form.
+  \item The user enters the employee's name, corporate email address and phone number.
+  \item The system validates the information.
+}}
+{\ucexc{E1: Invalid input}{A field is empty or invalid. The system highlights the field.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.16}{Role assignment on business resources}
+{Business}
+{Allows a Business account to give an employee permissions on business resources.}
+{The Business user is creating an employee account (UC 5.14).}
+{The roles of the employee are recorded.}
+{Included in UC 5.14.}
+{\ucsteps{
+  \item The system displays the business resources (e.g., itineraries, POI sets, dashboard).
+  \item The user chooses a role for each resource (e.g., view or edit).
+  \item The system records the roles.
+}}
+{\ucexc{E1: No role selected}{The system displays ``Please assign at least one role''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.17}{Create business account}
+{Admin}
+{Allows the Admin to create an account for a travel business.}
+{The Admin is logged in.}
+{The Business account is created with a private AI model, and an invitation email is sent.}
+{The Admin clicks ``Create business account''.}
+{\ucsteps{
+  \item The Admin clicks ``Create business account''.
+  \item The Admin enters the business information (company name, contact information, address) and the email of the business administrator.
+  \item The Admin assigns a private AI model (UC 5.18).
+  \item The Admin clicks ``Create''.
+  \item The system creates the account and sends an invitation email to the business administrator.
+}}
+{\ucexc{E1: Invalid information}{The email is already used or a required field is missing. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{5.18}{Private model assignment}
+{Admin}
+{Assigns a business a private AI model that follows the policies of that business.}
+{The Admin is creating a Business account (UC 5.17).}
+{The private model is linked to the Business account.}
+{Included in UC 5.17.}
+{\ucsteps{
+  \item The system displays the available model configurations.
+  \item The Admin selects a model for the business.
+  \item The system links the model to the Business account.
+}}
+{\ucexc{E1: No model available}{The system asks the Admin to train a model first (UC 4.2).}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 6: System Administration}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:system_administration}.
+
+\usecase{6.1}{View list of system modules}
+{Admin}
+{Allows the Admin to view the system modules and their status.}
+{The Admin is logged in.}
+{The list of system modules is displayed.}
+{The Admin opens the ``System modules'' page.}
+{\ucsteps{
+  \item The Admin opens the ``System modules'' page.
+  \item The system displays each module with its name, description and status (enabled or disabled).
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.2}{View users list}
+{Admin}
+{Allows the Admin to view all user accounts.}
+{The Admin is logged in.}
+{The list of users is displayed.}
+{The Admin opens the ``Users'' page.}
+{\ucsteps{
+  \item The Admin opens the ``Users'' page.
+  \item The system displays the users with name, email, account type and status.
+  \item The Admin can search by name or email and filter by type and status.
+}}
+{\ucexc{E1: No result}{The system displays ``No users found''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.3}{Disable system modules}
+{Admin}
+{Allows the Admin to disable a module for maintenance or refactoring.}
+{The module list is displayed (UC 6.1) and the module is enabled.}
+{The module is disabled and users see a maintenance message when accessing it.}
+{The Admin clicks ``Disable''.}
+{\ucsteps{
+  \item The Admin clicks ``Disable'' on a module.
+  \item The system displays a confirmation dialog.
+  \item The Admin confirms.
+  \item The system disables the module and records the change.
+}}
+{\ucexc{E1: Core module}{The module is required for the system to run (e.g., authentication). The system displays ``This module cannot be disabled''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.4}{Enable system modules}
+{Admin}
+{Allows the Admin to enable a disabled module.}
+{The module list is displayed (UC 6.1) and the module is disabled.}
+{The module is enabled and available to users.}
+{The Admin clicks ``Enable''.}
+{\ucsteps{
+  \item The Admin clicks ``Enable'' on a module.
+  \item The system displays a confirmation dialog.
+  \item The Admin confirms.
+  \item The system enables the module and records the change.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.5}{View users' accounts}
+{Admin}
+{Allows the Admin to view the account of a user, including the profile and activity history.}
+{The user list is displayed (UC 6.2).}
+{The user's profile and activity history are displayed.}
+{The Admin clicks on a user.}
+{\ucsteps{
+  \item The Admin clicks on a user.
+  \item The system displays the account profile (UC 6.11).
+  \item The system displays the activity history (UC 6.10).
+}}
+{\ucexc{E1: User not found}{The account was deleted. The system displays ``User not found''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.6}{Delete users' accounts}
+{Admin}
+{Allows the Admin to delete a user account (individual, business or employee).}
+{The user list is displayed (UC 6.2).}
+{The account is deleted and the user is informed by email.}
+{The Admin clicks ``Delete''.}
+{\ucsteps{
+  \item The Admin clicks ``Delete'' on a user.
+  \item The system displays a confirmation dialog.
+  \item The Admin enters the reason and confirms.
+  \item The system deletes the account and its data.
+  \item The system sends a notice to the user.
+}}
+{\ucexc{E1: Not allowed}{The Admin tries to delete their own account. The system displays ``You cannot delete your own account''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.7}{Block users' accounts}
+{Admin}
+{Allows the Admin to block a user account.}
+{The user list is displayed (UC 6.2) and the account is active.}
+{The account is blocked and cannot log in.}
+{The Admin clicks ``Block''.}
+{\ucsteps{
+  \item The Admin clicks ``Block'' on a user.
+  \item The Admin enters the reason and confirms.
+  \item The system sets the account status to ``blocked'' and ends its sessions.
+  \item The system sends a notice to the user.
+}}
+{\ucexc{E1: Not allowed}{The account is already blocked or is the Admin's own account. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.8}{Unblock users' accounts}
+{Admin}
+{Allows the Admin to unblock a blocked user account.}
+{The user list is displayed (UC 6.2) and the account is blocked.}
+{The account is active again.}
+{The Admin clicks ``Unblock''.}
+{\ucsteps{
+  \item The Admin clicks ``Unblock'' on a blocked user.
+  \item The Admin confirms.
+  \item The system sets the account status to ``active''.
+  \item The system sends a notice to the user.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.9}{Choose channel}
+{Admin}
+{Allows the Admin to choose the channel and the receivers of a notification.}
+{The channel list is displayed (UC 6.12).}
+{The channel and the receivers are selected.}
+{The Admin clicks on a channel.}
+{\ucsteps{
+  \item The Admin clicks on a channel.
+  \item The Admin chooses to send to all users (broadcast) or to a specific user (P2P).
+  \item For P2P, the Admin searches for and selects the user.
+}}
+{\ucexc{E1: No receiver}{P2P is chosen but no user is selected. The system displays ``Please select a receiver''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.10}{View all users' activity history}
+{Admin}
+{Allows the Admin to view the activity history of a user.}
+{The Admin is viewing a user's account (UC 6.5).}
+{The user's activity history is displayed.}
+{Included in UC 6.5.}
+{\ucsteps{
+  \item The system loads the user's activity logs (logins, itinerary changes, reports, etc.).
+  \item The system displays the logs in time order.
+  \item The Admin can filter the logs by time and activity type.
+}}
+{\ucexc{E1: No activity}{The system displays ``No activity yet''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.11}{View account profile}
+{Admin}
+{Allows the Admin to view the profile of a user account.}
+{The Admin is viewing a user's account (UC 6.5).}
+{The account profile is displayed.}
+{Included in UC 6.5.}
+{\ucsteps{
+  \item The system loads the account profile.
+  \item The system displays the name, email, phone number, account type, status, creation time and, for business accounts, the business information.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.12}{View channel list}
+{Admin}
+{Allows the Admin to view the communication channels used to send notifications.}
+{The Admin is logged in.}
+{The channel list is displayed.}
+{The Admin opens the ``Notifications'' page.}
+{\ucsteps{
+  \item The Admin opens the ``Notifications'' page.
+  \item The system displays the available channels with their description.
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.13}{Send notification}
+{Admin}
+{Allows the Admin to send a notification, e.g., a maintenance announcement or an account notice.}
+{A channel and receivers are selected (UC 6.9).}
+{The notification is delivered to the receivers.}
+{The Admin clicks ``Compose''.}
+{\ucsteps{
+  \item The Admin enters the title and content of the notification.
+  \item The system shows a preview.
+  \item The Admin clicks ``Send''.
+  \item The system saves the notification and delivers it to the receivers through the channel.
+  \item The system displays ``Notification sent''.
+}}
+{\ucexc{E1: Invalid input}{The title or content is empty. The system displays ``Please enter the title and content''.}
+ \ucexc{E2: Delivery error}{The notification cannot be delivered to some receivers. The system shows how many deliveries failed.}}
+
+\usecase{6.14}{View own activity history}
+{Traveler, Business}
+{Allows users to view their own activity history.}
+{The user is logged in.}
+{The user's activity history is displayed.}
+{The user opens the ``Activity history'' page.}
+{\ucsteps{
+  \item The user opens the ``Activity history'' page.
+  \item The system displays the user's activities in time order.
+  \item The user can filter by time and activity type.
+}}
+{\ucexc{E1: No activity}{The system displays ``No activity yet''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{6.15}{Receive system notification}
+{Traveler, Business}
+{Allows users to receive and read system notifications in the application.}
+{The user is logged in.}
+{The notification is marked as read.}
+{A new notification arrives.}
+{\ucsteps{
+  \item The system shows a badge on the notification icon.
+  \item The user opens the notification list.
+  \item The user clicks on a notification to read it.
+  \item The system marks the notification as read.
+  \item The user can delete the notification from their list.
+}}
+{\ucexc{E1: No notification}{The system displays ``You have no notifications''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+% =========================================================
+\subsection{Module 7: System Authentication}
+% =========================================================
+This module covers the use cases in Figure~\ref{fig:system_authentication}.
+
+\usecase{7.1}{Register account}
+{Guest}
+{Allows a guest to register a new traveler account.}
+{The guest does not have an account.}
+{A new traveler account is created.}
+{The guest clicks ``Register''.}
+{\ucsteps{
+  \item The guest clicks ``Register''.
+  \item The system displays the registration form.
+  \item The guest enters name, username, email, password and password confirmation.
+  \item The guest completes the anti-bot verification (UC 7.3).
+  \item The guest submits the form.
+  \item The system validates the information, creates the account and redirects to the login page.
+}}
+{\ucexc{E1: Invalid information}{The username or email is already used, the password is too weak or the passwords do not match. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{7.2}{Log in account}
+{Guest}
+{Allows users to log in to the system with their username and password.}
+{The user has an account in the system.}
+{The user is logged in and redirected to the home page of their role.}
+{The user clicks ``Log in''.}
+{\ucsteps{
+  \item The user opens the login page.
+  \item The user enters the username and password.
+  \item The user completes the anti-bot verification (UC 7.3).
+  \item The user clicks ``Log in''.
+  \item The system verifies the account and creates a session.
+  \item The system redirects the user to the home page of their role (Traveler, Business or Admin).
+}}
+{\ucexc{E1: Wrong credentials}{The system displays ``Incorrect username or password''.}
+ \ucexc{E2: Account blocked}{The system displays ``Your account has been blocked''.}
+ \ucexc{E3: System error}{The system displays ``System error''.}}
+
+\usecase{7.3}{Verify anti-bot}
+{System}
+{Verifies that the user is a human before registering or logging in.}
+{The user is registering (UC 7.1) or logging in (UC 7.2).}
+{The user is verified as a human.}
+{Included in UC 7.1 and UC 7.2.}
+{\ucsteps{
+  \item The system displays the anti-bot challenge.
+  \item The user completes the challenge.
+  \item The system verifies the result with the verification service.
+  \item The system allows the form to be submitted.
+}}
+{\ucexc{E1: Verification failed}{The system displays ``Verification failed. Please try again''.}
+ \ucexc{E2: System error}{The verification service is unavailable. The system displays ``System error''.}}
+
+\usecase{7.4}{Remember me}
+{Guest}
+{Allows users to stay logged in on their device.}
+{The user is logging in (UC 7.2).}
+{The user stays logged in on the device until logging out or the session expires.}
+{The user ticks ``Remember me''.}
+{\ucsteps{
+  \item The user ticks ``Remember me'' on the login form.
+  \item The user logs in successfully.
+  \item The system creates a long-lived session on the device.
+  \item On later visits, the system logs the user in automatically.
+}}
+{\ucexc{E1: Session expired}{The system asks the user to log in again.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{7.5}{Forget password}
+{Guest}
+{Allows users who forgot their password to set a new one.}
+{The user has an account with a registered email address.}
+{The user's password is changed.}
+{The user clicks ``Forgot password?''.}
+{\ucsteps{
+  \item The user clicks ``Forgot password?''.
+  \item The user inserts their email address (UC 7.7).
+  \item The system sends a confirmation email with a reset link (UC 7.8).
+  \item The user opens the link and enters a new password.
+  \item The system saves the new password and redirects to the login page.
+}}
+{\ucexc{E1: Invalid input}{The link has expired or the new password is too weak. The system displays the corresponding message.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{7.6}{Forget username}
+{Guest}
+{Allows users who forgot their username to receive it by email.}
+{The user has an account with a registered email address.}
+{The username is sent to the user's email.}
+{The user clicks ``Forgot username?''.}
+{\ucsteps{
+  \item The user clicks ``Forgot username?''.
+  \item The user inserts their email address (UC 7.7).
+  \item The system sends a confirmation email containing the username (UC 7.8).
+}}
+{\ucexc{E1: None}{\ucnone}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{7.7}{Insert email address}
+{Guest}
+{Allows users to enter the email address of their account for recovery.}
+{The user is recovering their password (UC 7.5) or username (UC 7.6).}
+{The email address is accepted for recovery.}
+{Included in UC 7.5 and UC 7.6.}
+{\ucsteps{
+  \item The system displays the email form.
+  \item The user enters the email address and submits it.
+  \item The system validates the format.
+  \item The system displays ``If this email is registered, you will receive a message shortly'', without revealing whether the account exists.
+}}
+{\ucexc{E1: Invalid email}{The system displays ``Please enter a valid email address''.}
+ \ucexc{E2: System error}{The system displays ``System error''.}}
+
+\usecase{7.8}{Send confirmation mail}
+{System}
+{Sends the recovery email to the user.}
+{A valid email address has been inserted (UC 7.7).}
+{The recovery email is sent if the email belongs to an account.}
+{Included in UC 7.7.}
+{\ucsteps{
+  \item The system looks up the account of the email address.
+  \item For password recovery, the system generates a one-time reset link with an expiry time.
+  \item For username recovery, the system includes the username.
+  \item The system sends the email.
+}}
+{\ucexc{E1: Unknown email}{No account uses the email. The system sends nothing and shows the same message as UC 7.7.}
+ \ucexc{E2: System error}{The mail service fails. The system logs the error and asks the user to try again later.}}

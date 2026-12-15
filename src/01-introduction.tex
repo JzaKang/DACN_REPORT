@@ -26,8 +26,8 @@ By bridging the gap between these persistent challenges and leveraging the three
 \subsection{Objectives}
 The primary objective of Journie is to build an intelligent itinerary planning support system powered by AI. The system focuses on developing a Recommendation System by leveraging Large Language Models (LLMs) integrated with a Retrieval-Augmented Generation (RAG) architecture to gather real-time information and support daily travel itinerary planning in optimal time, while ensuring alignment with travelers' personal preferences. Additionally, a Vietnamese NLP system is implemented to process natural language inputs provided by users for their trip, enabling the system to adapt to diverse objective factors such as allergies or specific personal requirements. Another highlight of Journie is its real-time information collection and itinerary generation capability; thus, for any shift in the original schedule, the system can adapt dynamically to ensure a complete and seamless travel experience for tourists.
 
-\subsection{Domain}
-\subsubsection{Functional Domain}
+\subsection{Scope of work}
+\subsubsection{Functional Scope}
 The Journie system is designed to serve main user groups including travelers, service providers, and Business Administrators (BA). The primary functional modules of the project are detailed below:
 \begin{itemize}
     \item Personalized Account Management
@@ -55,14 +55,15 @@ The Journie system is designed to serve main user groups including travelers, se
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Technology Domain}
+\subsubsection{Technology Scope}
 \begin{itemize}
-    \item System Architecture:
-    \item Tech Stack:
+    \item \textbf{System Architecture:} Journie follows the client--server model. The backend is built as a \textbf{modular monolith}: it is deployed as a single application, but its source code is split into feature modules (Chat/Extraction, Retrieval, Routing, and Core \& Health). Each module keeps its own logic, SQL queries and configuration, and follows a simple Router $\rightarrow$ Service $\rightarrow$ Repository/Solver structure. Shared infrastructure, such as the Gemini adapter, the database connection pool and the OSRM client, is used by all modules. The API keeps no session state, so it is easy to deploy and to scale, and a module can later be split into its own service if needed. The full design is presented in Section~\ref{sec:design-architecture}.
+    \item \textbf{Tech Stack:}
     \begin{itemize}
-        \item FRONTEND : Next.js (React) framework for user interface design, with web components coded using CSS and TypeScript.
-        \item BACKEND :Python, leveraging a rich ecosystem of specialized AI libraries and open-source packages.
-        \item DATABASE : DuckDB as the relational database management system, providing SQL-based processing with high efficiency for large-scale data.
+        \item \textbf{Frontend:} A single-page application built with React, TypeScript and Vite, using TanStack Query for server data and Zustand for local UI state, hosted on Vercel.
+        \item \textbf{Backend:} Python with FastAPI and Pydantic, running in a Docker container behind a Caddy reverse proxy.
+        \item \textbf{Database:} PostgreSQL with the \texttt{pg\_trgm} extension for text matching and \texttt{pgvector} for semantic search over place descriptions.
+        \item \textbf{AI and Routing:} The Google Gemini API extracts trip constraints from natural language and creates text embeddings. A self-hosted OSRM server provides road-distance matrices for scheduling the itinerary.
     \end{itemize}
 \end{itemize}
 
@@ -95,4 +96,19 @@ The Journie system is designed to serve main user groups including travelers, se
     \end{itemize}
 
     \item Efficient Integration of RAG and Dedicated Routing Engines: Establishes a seamless workflow integrating Retrieval-Augmented Generation (RAG), Vector Databases, and the Open Source Routing Machine (OSRM). This approach resolves real-world routing problems with low latency and significantly reduces token costs compared to processing directly within an LLM.
+\end{itemize}
+
+
+\subsection{Report Structure}
+% TODO: to be written
+To present the project in a clear and organized way, the report is organiezed in 8 chapters as follows:
+\begin{itemize}
+    \item{ \textbf{Chapter 1}: Introduction} - Provides an overview of the project, including motivation, objectives, domain, significance, and report structure.
+    \item{ \textbf{Chapter 2}: Theoretical Basis} - Introduces the theoretical foundations and relevant concepts that underpin the project, including AI, LLMs, RAG, and itinerary planning algorithms.
+    \item{ \textbf{Chapter 3}: Related Works} - Reviews existing solutions and research in the field of travel itinerary planning, highlighting their strengths and limitations.
+    \item{ \textbf{Chapter 4}: Proposed System} - Describes the proposed system architecture, functional modules, and the integration of AI technologies to achieve the project objectives.
+    \item { \textbf{Chapter 5}: Analysis and Design} - Details the system analysis, design decisions, and implementation strategies for the proposed solution.
+    \item { \textbf{Chapter 6}: Implementation} - Provides a comprehensive overview of the implementation process, including coding practices, libraries used, and system deployment.
+    \item { \textbf{Chapter 7}: Evaluation} - Presents the evaluation methodology, performance metrics, and results of the system, assessing its effectiveness and efficiency in real-world scenarios.
+    \item { \textbf{Chapter 8}: Conclusion} - Summarizes the key findings, contributions, and potential future work, reflecting on the overall impact of the project and its implications for the field of travel itinerary planning.
 \end{itemize}

@@ -1,19 +1,22 @@
 % !TeX root = ../main.tex
 \section{Proposed System}
+\label{sec:proposed-system}
 
 \subsection{System Description}
 \begin{itemize}
-    \item \textbf{MD-01 Itinerary Recommendation:} Provides automated itinerary generation driven by Natural Language Processing (NLP) from user inputs (budget, duration, preferences, travel style). Simultaneously supports service provider recommendations and integrates AI schedule optimization tailored specifically for enterprise operational workflows.
-    
-    \item \textbf{MD-02 Itinerary Management:} Allows users to flexibly customize itineraries (add, remove, or modify destinations and timestamps) via a Graphical User Interface (GUI) or direct AI interaction; supports personal storage, deletion, itinerary sharing via URL links, and ongoing itinerary cancellation.
-    
-    \item \textbf{MD-03 Itinerary Monitoring:} Supports real-time progress tracking of trips on an interactive map; automatically issues alerts when incidents related to weather, traffic, or service suspensions occur; triggers alternative destination recommendations and dynamically adapts routes.
-    
-    \item \textbf{MD-04 Data Analytics:} Collects and analyzes trip data to continuously improve recommendation algorithms; supports training custom AI models aligned with enterprise policies, and visualizes operational data through dashboards to support strategic decision-making.
-    
-    \item \textbf{MD-05 User Management:} Manages secure registration and login workflows (integrated with anti-bot verification); handles granular role-based permissions (Traveler, Business, Admin); grants enterprise permissions to manage employee accounts; supports personalized configurations (language, time zone, currency, and Light/Dark UI modes).
-    
-    \item \textbf{MD-06 System Administration:} Provides tools for System Administrators (Admin) to manage platform operations, including enabling/disabling feature modules for maintenance/upgrades, viewing activity audit logs, managing or blocking accounts, and sending system notifications via Broadcast or P2P channels.
+    \item \textbf{MD-01 Itinerary Recommendation:} Recommends services and Points of Interest (POIs) from the user's natural-language requests by extracting their requirements and retrieving a matching POI list; provides a general POI catalogue with a search engine (search by name, filter by category), detailed POI views with status reporting, and management of personal POI sets (create automatically or by hand, add POIs, view and delete sets).
+
+    \item \textbf{MD-02 Itinerary Management:} Allows users to create itineraries (blank or cloned from an existing one) and generate an itinerary with an optimized schedule from a new or saved POI set, using knowledge retrieval (adapted to current conditions) and optimized routing; supports viewing, saving, deleting and sharing itineraries, and editing them either manually (with validation) or automatically by the AI (accepted or rejected by the user), after which the schedule and route are replanned.
+
+    \item \textbf{MD-03 Itinerary Monitoring:} Tracks trip progress on an interactive map using the user's real-time location (with permission); detects external incidents (weather, traffic, closed locations); automatically adapts the itinerary to minor events and notifies the user, or sends an edit request that the user can accept or reject when an incident is significant; allows the user to cancel an ongoing itinerary.
+
+    \item \textbf{MD-04 Data Analytics:} Collects itinerary data to train and improve the recommendation models; provides a general dashboard for Admin and a business operation dashboard for Business accounts, both supporting data filtering/sorting, data visualization and report export.
+
+    \item \textbf{MD-05 User Management:} Manages personal profiles and travel preferences, avatar upload, account information (email address, phone number), password reset via email and Light/Dark UI modes; lets Business accounts create and manage employee accounts (view, block, delete, reassign roles on business resources); lets Admin create Business accounts and assign them a private AI model.
+
+    \item \textbf{MD-06 System Administration:} Provides tools for the Admin to enable/disable system modules, manage users' accounts (view profile and activity history, delete, block, unblock) and send system notifications through communication channels; users can view their own activity history and receive system notifications.
+
+    \item \textbf{MD-07 System Authentication:} Handles account registration and login with anti-bot verification, a ``Remember me'' option, and recovery of a forgotten password or username via a confirmation email.
 \end{itemize}
 
 \subsection{User Descriptions}
@@ -21,19 +24,19 @@
     \item \textbf{Traveler (End User / Individual Traveler):}
     \begin{itemize}
         \item \textit{Description:} End users who utilize the system to plan and experience personal or group travel itineraries.
-        \item \textit{Permissions \& Interactions:} Register and log in independently; enter requirements in natural language for AI itinerary generation; edit, save, share, and monitor personal itineraries in real time; receive incident alerts; and customize personal settings (theme, language, currency).
+        \item \textit{Permissions \& Interactions:} Register and log in independently; request service/POI recommendations in natural language, search the POI catalogue and build personal POI sets; create, generate, edit, save, delete and share itineraries; track trips in real time, receive incident alerts and accept or reject suggested changes; update profile, travel preferences, avatar and account information; view their own activity history and receive system notifications.
     \end{itemize}
 
     \item \textbf{Business (Enterprise Account / Travel Agency):}
     \begin{itemize}
         \item \textit{Description:} Travel agencies, tour operators, or their employees seeking to leverage AI to optimize tours and manage clients.
-        \item \textit{Permissions \& Interactions:} Accounts provisioned by Admin; permitted to create and manage permissions for internal employee accounts; utilize custom AI systems trained specifically for corporate alignment; monitor analytics dashboards to formulate business strategies.
+        \item \textit{Permissions \& Interactions:} Accounts provisioned by Admin together with a private AI model; use the itinerary recommendation, management and monitoring functions; create employee accounts and assign their roles on business resources; view, block, delete employee accounts and reassign their roles; monitor the business operation dashboard (filter, visualize, export reports) to formulate business strategies.
     \end{itemize}
 
     \item \textbf{Admin (System Administrator):}
     \begin{itemize}
         \item \textit{Description:} Technical operations team responsible for system maintenance, security management, and ensuring overall platform stability.
-        \item \textit{Permissions \& Interactions:} Holds highest administrative privileges; directly provisions Business accounts; creates, suspends, or deletes any account in the system; controls feature module toggling; accesses activity audit logs; and broadcasts system maintenance and security alerts.
+        \item \textit{Permissions \& Interactions:} Holds the highest administrative privileges; creates Business accounts and assigns private models; collects itinerary data and trains models; monitors the general dashboard; enables or disables system modules; views, deletes, blocks and unblocks any account and its activity history; sends system notifications through communication channels.
     \end{itemize}
 \end{itemize}
 
@@ -66,109 +69,155 @@
     % --- TABLE DATA ---
     \multicolumn{6}{@{}l}{\textbf{Module 1: Itinerary Recommendation}} \\[0.5em]
 
-    FR1.1 & Users can create a new itinerary (blank or cloned from an existing one). Users enter requirements (destination, duration, budget, preferences, travel style) in natural language to let AI generate a highly personalized itinerary. 
-        & Traveler & Mandatory & Medium & High \\[0.8em]
+    FR1.1 & Users can request service recommendations by entering their needs in natural language; the system extracts the user's requirements and retrieves a list of matching POIs. (UC 1.1, 1.2, 1.3)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
 
-    FR1.2 & Users can request service provider recommendations for specific stops along the itinerary. 
-        & Traveler & Optional & High & High \\[0.8em]
+    FR1.2 & Users can save a recommended POI list as a POI set for later use. (UC 1.6)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
 
-    FR1.3 & Businesses can be provided with a dedicated AI system optimized for tour scheduling that protects partner vendor interests while ensuring an optimal customer experience.
-        & Traveler & Optional & Medium & High \\[0.8em]
-    
+    FR1.3 & Users can view the general POI list and search for POIs by name or filter them by category. (UC 1.7, 1.8, 1.9, 1.10)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR1.4 & Users can view the details of a POI and report its current status (e.g., closed, relocated, incorrect information). (UC 1.4, 1.5)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR1.5 & Users can view their list of POI sets, create a new set and delete an existing set. (UC 1.11, 1.12, 1.13)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR1.6 & Users can create a POI set by hand by choosing POIs from the general list, search results or POI details and adding them into the set. (UC 1.14, 1.15, 1.16)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 2: Itinerary Management}} \\[0.5em]
-    FR2.1 & Users can edit an existing itinerary, including adding, deleting, or modifying destinations and timestamps via the GUI or by submitting requests to the AI. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR2.2 & Users can save created itineraries to their personal accounts for future access. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR2.3 & Users can delete saved itineraries from their personal accounts. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR2.4 & Users can share created itineraries with others via a link. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    
+
+    FR2.1 & Users can view their itinerary list and the details of each itinerary. (UC 2.1, 2.2)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.2 & Users can delete an itinerary and share an itinerary with others via a link. (UC 2.3, 2.4)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR2.3 & Users can create a new itinerary, either blank or cloned from an existing one. (UC 2.5, 2.6, 2.7)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.4 & Users can generate an itinerary with an optimized schedule from a POI set, either newly created or chosen from their saved POI sets. (UC 2.8, 2.9, 1.13, 2.19)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
+    FR2.5 & When generating or replanning an itinerary, the system retrieves relevant knowledge about the POIs, adapted to current conditions (weather, opening hours, traffic,...), and computes an optimized route via the Map API. (UC 2.10, 2.11, 2.18)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
+    FR2.6 & Users can save a generated or edited itinerary to their account. (UC 2.12)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.7 & Users can edit an itinerary manually (adding, removing or modifying destinations and timestamps); every manual change is validated to keep the itinerary consistent and feasible. (UC 2.13, 2.14, 2.16)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR2.8 & Users can let the AI modify an itinerary automatically and then accept or reject the proposed edit. (UC 2.15, 2.21, 2.22)
+        & Traveler, Business & Optional & Medium & High \\[0.8em]
+
+    FR2.9 & After each edit, the system replans the schedule and route, using the user's new requirements extracted from natural language when provided. (UC 2.17, 2.20)
+        & Traveler, Business & Mandatory & Medium & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 3: Itinerary Monitoring}} \\[0.5em]
-    FR3.1 & Users can monitor the progress of a created itinerary via an interactive map interface similar to Google Maps operating in real time or near real time.
-        & Traveler & Mandatory & High & High \\[0.8em]
 
-    FR3.2 & Users can receive notifications regarding weather events, traffic issues, or service suspensions at destinations along the itinerary. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR3.3 & Trigger itinerary modification and suggest alternative locations when incidents occur or when timelines are delayed and current destinations become unsuitable. 
-        & Traveler & Optional & High & High \\[0.8em]
+    FR3.1 & Users can track the progress of an ongoing trip on an interactive map in real time or near real time. (UC 3.1)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
 
-    FR3.4 & Automatically adapt to minor external events that do not significantly impact the overall experience (e.g., rerouting due to traffic jams, delaying schedule if the user is running late, provided subsequent stops are not heavily impacted). \textbf{*Minor external events} : Traffic jams, Restriction Roads due to construction, local events, Most of the incidents that only affect the route taken with no impact on user experience.
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR3.5 & Users can cancel an ongoing itinerary while it is in progress. 
-        & Traveler & Optional & High & High \\[0.8em]
-    
-    FR3.6 & Notify users of any auto-change to the itinerary, including updates to POI information, schedule adjustments, or route modifications. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR3.7 & Request user to allow app to access location data in real-time.
-        & Traveler & Optional & High & High \\[0.8em]
+    FR3.2 & The system requests the user's permission to access their location in real time before tracking a trip. (UC 3.2)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR3.3 & The system detects external incidents affecting the itinerary, such as weather events, traffic issues or service suspensions at destinations. (UC 3.3)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    FR3.4 & The system automatically adapts the itinerary to minor external events that do not significantly impact the overall experience (e.g., rerouting due to traffic jams, delaying the schedule when the user is running late) and notifies the user of every automatic change. \textbf{*Minor external events}: traffic jams, road restrictions due to construction, local events, and most incidents that only affect the route taken with no impact on user experience. (UC 3.4, 3.5)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR3.5 & When an incident is too significant to be handled automatically, the system sends an edit request (with alternative suggestions) to the user, who can accept or reject it. (UC 3.6, 3.7, 3.8)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR3.6 & Users can cancel an ongoing itinerary while it is in progress. (UC 3.9)
+        & Traveler, Business & Optional & High & High \\[0.8em]
 
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 4: Data Analytics}} \\[0.5em]
 
-    FR4.1 & User itineraries can be collected and analyzed to continuously refine recommendation algorithms. 
+    FR4.1 & Admin can collect itinerary data from the system and use it to train the recommendation models. (UC 4.1, 4.2)
+        & Admin & Mandatory & Medium & High \\[0.8em]
+
+    FR4.2 & Admin can view a general dashboard showing system-wide statistics. (UC 4.3)
         & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR4.2 & Enterprise AI models can be trained separately to align with corporate vision and policies; trip data collected from enterprise accounts will be visualized on dashboards to support managerial decision-making. 
-        & Admin, Business & Mandatory & High & High \\[0.8em]
-    
+
+    FR4.3 & Business accounts can view a business operation dashboard showing statistics on their own itineraries and customers. (UC 4.4)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR4.4 & Dashboards support filtering/sorting data, visualizing data through charts and exporting reports. (UC 4.5, 4.6, 4.7, 4.8)
+        & Admin, Business & Optional & High & High \\[0.8em]
+
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 5: User Management}} \\[0.5em]
 
-    FR5.1 & Users register a new account (username/password) with anti-bot verification. 
-        & Traveler & Mandatory & High & High \\[0.8em]
-    
-    FR5.2 & Enterprise accounts are created directly by the Admin. 
-        & Admin, Business & Mandatory & High & High \\[0.8em]
-    
-    FR5.3 & Login using password with anti-bot verification; enterprise account usernames correspond to employee corporate email addresses. 
-        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
-    
-    FR5.4 & Users can update personal information (profile/POI), preferences, and travel tastes for each trip. 
+    FR5.1 & Travelers can update their profile and travel preferences. (UC 5.1)
         & Traveler & Optional & High & High \\[0.8em]
 
-    FR5.5 & Users can request a password reset upon forgetting their password. 
-        & Traveler, Business & Mandatory & High & High \\[0.8em]
-
-    FR5.6 & Enterprise accounts can register employee accounts and manage role permissions to support customer itinerary management and analyze business strategies.
-        & Business & Mandatory & High & High \\[0.8em]
-
-    FR5.7 & Enterprises have the authority to unilaterally delete employee accounts when staff leave the company.
-        & Business & Mandatory & High & High \\[0.8em]
-    
-    FR5.8 & Admin has the authority to delete any account type from the system. 
-        & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR5.9 & Users can toggle the UI between Light and Dark modes. 
+    FR5.2 & Users can toggle the UI between Light and Dark modes. (UC 5.2)
         & Traveler, Business, Admin & Optional & High & High \\[0.8em]
-    
-    FR5.10 & Configure preferences such as language, time zone, and currency per account. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em] 
+
+    FR5.3 & Users can upload an avatar image. (UC 5.3)
+        & Traveler, Business, Admin & Optional & High & High \\[0.8em]
+
+    FR5.4 & Users can reset their password; the system emails the user a password reset URL. (UC 5.4, 5.5)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR5.5 & Users can change their account information, including email address and phone number. (UC 5.6, 5.7, 5.8)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR5.6 & Business accounts can view their employee list and the details of each employee. (UC 5.9, 5.10)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.7 & Business accounts can block or delete employee accounts (e.g., when staff leave the company) and reassign employee roles. (UC 5.11, 5.12, 5.13)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.8 & Business accounts can create employee accounts by inserting account information and assigning roles on business resources. (UC 5.14, 5.15, 5.16)
+        & Business & Mandatory & High & High \\[0.8em]
+
+    FR5.9 & Admin creates Business accounts and assigns each of them a private AI model aligned with the enterprise's policies. (UC 5.17, 5.18)
+        & Admin, Business & Mandatory & Medium & High \\[0.8em]
 
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Module 6: System Administration}} \\[0.5em]
 
-    FR6.1 & Enable or disable system modules in case maintenance or refactoring is required. 
-        & Admin & Mandatory & High & High \\[0.8em]
-    
-    FR6.2 & Users can view their own activity history, and Admins can view activity history across all users. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
-
-    FR6.3 & Admin manages user accounts (view, delete, block) across individual users, enterprise accounts, and employees. 
+    FR6.1 & Admin can view the list of system modules and enable or disable them when maintenance or refactoring is required. (UC 6.1, 6.3, 6.4)
         & Admin & Mandatory & High & High \\[0.8em]
 
-    FR6.4 & Communication channels between Admin and users support Broadcast and P2P messaging for maintenance announcements or account block/deletion notices. 
-        & Admin, Traveler, Business & Mandatory & High & High \\[0.8em]
+    FR6.2 & Admin can view the list of users and view each user's account profile and activity history. (UC 6.2, 6.5, 6.10, 6.11)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.3 & Admin can delete, block and unblock users' accounts (individual users, enterprise accounts and employees). (UC 6.6, 6.7, 6.8)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.4 & Admin can view the list of communication channels, choose a channel and send notifications (e.g., maintenance announcements, account block/deletion notices). (UC 6.9, 6.12, 6.13)
+        & Admin & Mandatory & High & High \\[0.8em]
+
+    FR6.5 & Users can view their own activity history. (UC 6.14)
+        & Traveler, Business & Optional & High & High \\[0.8em]
+
+    FR6.6 & Users receive system notifications in the application. (UC 6.15)
+        & Traveler, Business & Mandatory & High & High \\[0.8em]
+
+    \midrule
+    \multicolumn{6}{@{}l}{\textbf{Module 7: System Authentication}} \\[0.5em]
+
+    FR7.1 & Users can register a new account with anti-bot verification. (UC 7.1, 7.3)
+        & Traveler & Mandatory & High & High \\[0.8em]
+
+    FR7.2 & Users can log in with username and password with anti-bot verification; enterprise account usernames correspond to employee corporate email addresses. (UC 7.2, 7.3)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
+
+    FR7.3 & Users can choose ``Remember me'' to stay logged in on their device. (UC 7.4)
+        & Traveler, Business, Admin & Optional & High & High \\[0.8em]
+
+    FR7.4 & Users who forget their password or username can insert their email address to receive a confirmation mail for recovery. (UC 7.5, 7.6, 7.7, 7.8)
+        & Traveler, Business, Admin & Mandatory & High & High \\[0.8em]
 
 \end{xltabular}
 
@@ -239,10 +288,81 @@ When a trip has to be changed, the change is stored in the weak entity MOD\_REQU
 Modification requests are raised by real-world events, which are stored in the INCIDENT entity. An incident is identified by IncidentID and describes a disruption such as heavy traffic, bad weather or the closure of a venue. For each incident the database records its Type, its Severity, the Time at which it occurred or was detected, a Description, and the Affected\_Area where it takes place. Through the Affects relationship an incident is linked to the POI it affects. Through the Send relationship an incident sends modification requests to the itineraries it disrupts: one incident can send many requests, while each request is sent by exactly one incident. Together, Affects, Send and Belongs to show how the system reacts to change. An incident affects a place, a modification request is created for each trip that depends on that place, and the itinerary is then revised accordingly.
 
 Communication with users is handled by the NOTIFICATION entity. Each notification is identified by NotiID and has a Title, a Content body, the Channel through which it is delivered, such as in-app, email or push, and the Time\_Sent at which it was dispatched. Notifications are created by administrators through the Send relationship: one admin can send many notifications, and each notification is sent by exactly one admin. They reach users through the many-to-many Receive relationship, in which a user can receive many notifications and a notification can be received by many users. Participation of NOTIFICATION in Receive is total, so every notification stored in the database must have been delivered to at least one user.
-\subsubsection{Conceptual Data Model}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{Images/EERD.drawio.png}
-    \caption{System EERD}
-    \label{fig:system_eerd}
-\end{figure}
+
+\subsubsection{Data Quality Requirements}
+
+Table~\ref{tab:data-quality} lists the data quality requirements of the system.
+
+\begin{xltabular}{\textwidth}{L{3cm} Y}
+    \caption{Data Quality Requirements} \label{tab:data-quality} \\
+    \toprule
+    \textbf{Criterion} & \textbf{Requirement} \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{2}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    \textbf{Integrity} & Data must maintain its logical relationships, and no orphaned data is allowed to exist, except for references to POIs removed from the source data. \\
+    \midrule
+
+    \textbf{Validity} & Data must conform to the predefined formats, types and value ranges. \\
+    \midrule
+
+    \textbf{Accuracy} & Data must correctly reflect its real-world values. \\
+    \midrule
+
+    \textbf{Consistency} & Data must be uniform across the entire system. \\
+    \midrule
+
+    \textbf{Uniqueness} & Data must not contain duplicates where they are not allowed. \\
+\end{xltabular}
+
+\subsection{Business Model}
+
+Journie's business model is built upon three core pillars: Value Creation, Value Delivery, and Value Capture, operating simultaneously across B2C (Traveler) and B2B (Enterprise) markets.
+
+\paragraph{Value Creation}
+\begin{itemize}
+    \item \textbf{Key Resources:} Hybrid AI Infrastructure integrating RAG, LLM, and constraint optimization algorithms; real-time venue status database; OSRM routing infrastructure.
+    \item \textbf{Key Activities:} 
+    \begin{itemize}
+        \item Continuous development and updating of NLP models tailored for itinerary planning.
+        \item Fine-tuning specialized AI models to address specific enterprise business requirements.
+        \item Operating and maintaining the Real-time Dynamic Planner
+    \end{itemize}
+    \item \textbf{Key Providers:} Open map data providers, real-time traffic and weather integration services, and travel agency partners integrating the system.
+\end{itemize}
+
+\paragraph{Value Delivery}
+\begin{itemize}
+    \item \textbf{Customer Segments:}
+    \begin{itemize}
+        \item Traveler Segment (B2C): Individual, ad-hoc tourists, particularly Gen Z seeking highly personalized travel itineraries.
+        \item Enterprise Segment (B2B): Travel agencies, Travel Management Companies (TMC), and corporate teambuilding/event organizers.
+    \end{itemize}
+    \item \textbf{Value Proposition:}
+    \begin{itemize}
+        \item Relevance: Eliminates traveler fatigue from tedious trip planning and the hassle of handling sudden schedule changes. For enterprise clients, it solves a major problem: standard AI tools often fail to integrate with complex internal workflows or private company data.
+
+        \item Quantified Value: Instantly creates natural itineraries completely eliminating manual search time and Track trip progress to help adapt to external schedule disruptions in real-time. For enterprises, it delivers custom AI solutions tailored specifically to their unique internal processes and datasets.
+
+        \item Differentiation: What sets Journie apart from existing apps is its ability to track trips using GPS and suggest new options as soon as something goes wrong. For example, it can change your route if a road is flooded or under repair, or suggest a new spot if a venue closes unexpectedly. Journie is built to handle schedule disruptions completely and give travelers the best possible experience.
+    
+    \end{itemize}
+    \item \textbf{Channels \& Delivery:} Cross-platform mobile applications for end-users, along with dedicated API gateways coupled with direct technical consultancy for enterprise clients.
+\end{itemize}
+
+\paragraph{Value Capture}
+\begin{itemize}
+    \item \textbf{Revenue Streams:}
+    \begin{itemize}
+        \item B2C Revenue Stream (Traveler Tier): Utilizes a Freemium model (basic features free). The majority of income from B2C will be pops up advertisement when using services.
+        \item B2B Revenue Stream (Enterprise Tier): Flexible two-part revenue structure comprising initial AI setup \& tailored optimization fees (Setup \& Tailored AI Optimization Fee) along with ongoing infrastructure/API licensing fees (SaaS \& API Licensing Fee).
+    \end{itemize}
+    \item \textbf{Cost Structure:} Server operation and API maintenance (LLM, Vector Database, Cloud Services), R\&D expenses optimization, and technical workforce costs for enterprise custom development.
+\end{itemize}
