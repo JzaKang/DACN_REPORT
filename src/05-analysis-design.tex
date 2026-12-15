@@ -190,51 +190,6 @@ Controls how users gain access to the system and recover their accounts, with fu
 \end{itemize}
 
 
-\subsubsection{Business Model}
-
-Journie's business model is built upon three core pillars: Value Creation, Value Delivery, and Value Capture, operating simultaneously across B2C (Traveler) and B2B (Enterprise) markets.
-
-\paragraph{Value Creation}
-\begin{itemize}
-    \item \textbf{Key Resources:} Hybrid AI Infrastructure integrating RAG, LLM, and constraint optimization algorithms; real-time venue status database; OSRM routing infrastructure.
-    \item \textbf{Key Activities:} 
-    \begin{itemize}
-        \item Continuous development and updating of NLP models tailored for itinerary planning.
-        \item Fine-tuning specialized AI models to address specific enterprise business requirements.
-        \item Operating and maintaining the Real-time Dynamic Planner
-    \end{itemize}
-    \item \textbf{Key Providers:} Open map data providers, real-time traffic and weather integration services, and travel agency partners integrating the system.
-\end{itemize}
-
-\paragraph{Value Delivery}
-\begin{itemize}
-    \item \textbf{Customer Segments:}
-    \begin{itemize}
-        \item Traveler Segment (B2C): Individual, ad-hoc tourists, particularly Gen Z seeking highly personalized travel itineraries.
-        \item Enterprise Segment (B2B): Travel agencies, Travel Management Companies (TMC), and corporate teambuilding/event organizers.
-    \end{itemize}
-    \item \textbf{Value Proposition:}
-    \begin{itemize}
-        \item Relevance: Eliminates traveler fatigue from tedious trip planning and the hassle of handling sudden schedule changes. For enterprise clients, it solves a major problem: standard AI tools often fail to integrate with complex internal workflows or private company data.
-
-        \item Quantified Value: Instantly creates natural itineraries completely eliminating manual search time and Track trip progress to help adapt to external schedule disruptions in real-time. For enterprises, it delivers custom AI solutions tailored specifically to their unique internal processes and datasets.
-
-        \item Differentiation: What sets Journie apart from existing apps is its ability to track trips using GPS and suggest new options as soon as something goes wrong. For example, it can change your route if a road is flooded or under repair, or suggest a new spot if a venue closes unexpectedly. Journie is built to handle schedule disruptions completely and give travelers the best possible experience.
-    
-    \end{itemize}
-    \item \textbf{Channels \& Delivery:} Cross-platform mobile applications for end-users, along with dedicated API gateways coupled with direct technical consultancy for enterprise clients.
-\end{itemize}
-
-\paragraph{Value Capture}
-\begin{itemize}
-    \item \textbf{Revenue Streams:}
-    \begin{itemize}
-        \item B2C Revenue Stream (Traveler Tier): Utilizes a Freemium model (basic features free). The majority of income from B2C will be pops up advertisement when using services.
-        \item B2B Revenue Stream (Enterprise Tier): Flexible two-part revenue structure comprising initial AI setup \& tailored optimization fees (Setup \& Tailored AI Optimization Fee) along with ongoing infrastructure/API licensing fees (SaaS \& API Licensing Fee).
-    \end{itemize}
-    \item \textbf{Cost Structure:} Server operation and API maintenance (LLM, Vector Database, Cloud Services), R\&D expenses optimization, and technical workforce costs for enterprise custom development.
-\end{itemize}
-
 \subsection{Technology Solutions and Technical Stack Selection}
 
 \subsubsection{Frontend Architecture}
@@ -483,16 +438,16 @@ each criterion to Journie's workload.
 \footnotesize
 \renewcommand{\arraystretch}{1.2}
 \setlength{\LTcapwidth}{\linewidth}
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}YYYYYY@{}}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}YYYYY@{}}
 \caption{Comparison of FastAPI with common backend technologies for Journie}
 \label{tab:backend_comparison}\\
 \toprule
-\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot} & \textbf{Node.js (Express)}
+\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot}
   & \textbf{Django (Python)} & \textbf{Ruby on Rails} & \textbf{Flask (Python)} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot} & \textbf{Node.js (Express)}
+\textbf{Criterion} & \textbf{FastAPI} & \textbf{Spring Boot}
   & \textbf{Django (Python)} & \textbf{Ruby on Rails} & \textbf{Flask (Python)} \\
 \midrule
 \endhead
@@ -504,8 +459,6 @@ Business logic processing
     all reuse.
   & \textbf{High}: Spring MVC structures REST APIs well and OR-Tools has Java
     bindings~\cite{ortools_java}, but the Python planner and scoring would have to be ported.
-  & \textbf{Medium}: light and fast for APIs~\cite{express}, but validation needs extra
-    libraries and a CPU-bound planner blocks the event loop~\cite{nodejs_eventloop}.
   & \textbf{High}: Django REST Framework is mature~\cite{drf} and the planner stays in Python;
     its ORM suits the account and itinerary tables, though the planning endpoints gain little.
   & \textbf{Medium}: convention over configuration speeds up CRUD APIs~\cite{rails_ar}, but
@@ -518,8 +471,6 @@ Data integration
     analytics and model training stay in Python.
   & \textbf{High}: Spring Batch handles ETL well~\cite{spring_batch}, but Journie's Python data
     and evaluation tooling would live in a separate codebase.
-  & \textbf{Medium}: npm has HTTP and PostgreSQL clients, but Parquet and scientific tooling are
-    thinner, so the pipeline is assembled from separate packages.
   & \textbf{High}: same Python data tools; imports fit management commands, and Celery is
     commonly paired with Django for background jobs.
   & \textbf{Medium}: Active Record handles relational data well~\cite{rails_ar}, but Parquet
@@ -532,8 +483,6 @@ Security
     registration, password hashing, reset e-mails and role checks must be implemented.
   & \textbf{High}: Spring Security covers login, password hashing, OAuth2/JWT and role-based
     access~\cite{spring_security}.
-  & \textbf{Medium}: CORS, rate limiting and authentication are assembled from separate
-    middleware packages and configured by hand.
   & \textbf{High}: built-in users, groups, permissions and Argon2/bcrypt password
     hashing~\cite{django_auth}, matching the account and role model.
   & \textbf{High}: Devise provides registration, password recovery and ``remember me''
@@ -546,7 +495,6 @@ User and content management
     be built as endpoints with admin pages in the frontend.
   & \textbf{High}: Spring MVC and Spring Security support admin APIs, role checks and audit
     trails, though the admin interface is still built separately.
-  & \textbf{Low}: no admin module; any management interface is built from scratch.
   & \textbf{High}: Django Admin gives a ready interface for accounts, places and
     reports~\cite{django_admin}, close to the administration module.
   & \textbf{High}: gems such as Rails Admin generate admin interfaces quickly.
@@ -557,8 +505,6 @@ Monitoring and maintenance
     errors, container logs, over 300 unit tests and a locked environment.
   & \textbf{High}: Actuator provides health checks, metrics and log endpoints out of the
     box~\cite{spring_actuator}.
-  & \textbf{Medium}: needs external tools such as PM2 and Winston for process management and
-    logging.
   & \textbf{Medium}: detailed monitoring needs third-party services such as Sentry.
   & \textbf{Medium}: performance metrics need external gems or services such as New Relic.
   & \textbf{Low}: logging and monitoring are set up entirely by the developer. \\
@@ -568,8 +514,6 @@ Ecosystem and community
     benchmarks, data processing and training the business AI models.
   & \textbf{High}: very large and stable Java ecosystem, but fewer AI and data tools than
     Python.
-  & \textbf{High}: rich npm ecosystem, but library quality is uneven and optimization libraries
-    are scarce.
   & \textbf{High}: large Python community with the same AI and data libraries.
   & \textbf{Medium}: mature community, now smaller, with few AI or optimization libraries.
   & \textbf{High}: same Python libraries, but less structure as the API grows. \\
@@ -647,9 +591,8 @@ Operational complexity & Single primary database & Single primary database & Sin
 \end{tabularx}
 \end{table}
 
-\subparagraph{pgvector as an Optional Semantic-Retrieval Extension}
-
-\textbf{pgvector is not a mandatory MVP dependency}. Initial recommendation can be implemented with structured attributes such as category preferences, price fit, popularity, and distance. If later experiments show that semantic embeddings improve candidate retrieval, pgvector allows vector representations to remain inside PostgreSQL rather than introducing a separate vector database. pgvector supports exact and approximate nearest-neighbor search, including HNSW and IVFFlat indexes \cite{pgvector_readme}.
+\subparagraph{pgvector as an Semantic-Retrieval Extension}
+Initial recommendation can be implemented with structured attributes such as category preferences, price fit, popularity, and distance. If later experiments show that semantic embeddings improve candidate retrieval, pgvector allows vector representations to remain inside PostgreSQL rather than introducing a separate vector database. pgvector supports exact and approximate nearest-neighbor search, including HNSW and IVFFlat indexes \cite{pgvector_readme}.
 
 For vectors $\mathbf{v}_u$ and $\mathbf{v}_p$, cosine similarity is defined as
 
@@ -682,24 +625,23 @@ A future production topology may use Redis for:
 
 \subsubsection{Storage Service}
 
-\paragraph{Amazon Web Services (AWS) and Amazon S3}
+\paragraph{Microsoft Azure and Azure Blob Storage}
 
-Amazon Web Services (AWS) is Amazon's cloud computing platform. It provides computing, storage, database and networking services on demand with pay-as-you-go pricing, so a project can use them without buying or maintaining its own servers \cite{aws_overview}. For file storage, AWS offers Amazon Simple Storage Service (Amazon S3), an object storage service. S3 keeps each file as an object inside a container called a bucket and identifies it by a unique key \cite{aws_s3_guide}.
+Microsoft Azure is Microsoft's cloud computing platform. It provides computing, storage, database and networking services on demand with pay-as-you-go pricing, so a project can use them without buying or maintaining its own servers \cite{azure_overview}. For file storage, Azure offers Azure Blob Storage, an object storage service for large amounts of unstructured data such as images. Blob Storage keeps each file as a blob inside a container, which in turn belongs to a storage account, and each blob is reached through its own URL \cite{azure_blob_intro}.
 
-Journie needs this type of service for files uploaded by users, such as avatar images. Storing image files directly in PostgreSQL would enlarge the database and its backups, while keeping them on the backend server's own disk would tie them to a single machine and require a separate backup process. The image is therefore stored in S3, and the database keeps only its address in the \texttt{avatar\_url} column.
+Journie needs this type of service for files uploaded by users, such as avatar images. Storing image files directly in PostgreSQL would enlarge the database and its backups, while keeping them on the backend server's own disk would tie them to a single machine and require a separate backup process. The image is therefore stored in Blob Storage, and the database keeps only its address in the \texttt{avatar\_url} column.
 
-S3 fits this need for three reasons. First, its standard storage class is designed for 99.999999999\% durability and 99.99\% availability over a given year, so the risk of losing a stored file is very low \cite{aws_s3_durability}. Second, storage grows with the data, and no capacity has to be reserved in advance. Third, buckets are private by default \cite{aws_s3_guide}, and the backend can issue a presigned URL that allows the browser to upload or download a specific object for a limited time \cite{aws_s3_presigned}. Image data then does not have to pass through the FastAPI application, and AWS credentials are never exposed to the client.
+Azure Blob Storage fits this need for four reasons. First, even its lowest redundancy option, locally redundant storage (LRS), keeps three copies of the data and is designed for at least 99.999999999\% durability over a given year, so the risk of losing a stored file is very low \cite{azure_redundancy}. Second, storage grows with the data, and no capacity has to be reserved in advance. Third, containers are private unless anonymous access is explicitly allowed, and the backend can issue a shared access signature (SAS) that lets the browser upload or download a specific blob for a limited time \cite{azure_sas}. Image data then does not have to pass through the FastAPI application, and the storage account keys are never exposed to the client. Fourth, Journie's database already runs on Azure Database for PostgreSQL, so the same Azure subscription, billing and access management cover both services.
 
-However, using AWS also has several drawbacks:
+However, using Azure Blob Storage also has several drawbacks:
 
 \begin{itemize}
-    \item \textbf{Costs are harder to predict:} S3 charges separately for storage, requests and data transfer to the internet beyond the free allowance \cite{aws_s3_pricing}, so the bill depends on how often images are viewed as well as on how many are stored.
-    \item \textbf{Configuration is complex:} Access policies, bucket permissions and cross-origin (CORS) rules must be set correctly. A mistake can block valid uploads or expose private files.
-    \item \textbf{Another provider must be managed:} Journie's frontend runs on Vercel, its backend on Oracle Cloud and its database on Azure, so AWS adds a separate account, set of credentials and bill.
-    \item \textbf{The system depends on the provider:} If S3 is unavailable, images cannot be loaded, and moving to another provider requires migrating the files and updating their stored addresses.
+    \item \textbf{Costs are harder to predict:} Blob Storage charges separately for stored data, read and write operations and data transfer out of Azure \cite{azure_blob_pricing}, so the bill depends on how often images are viewed as well as on how many are stored.
+    \item \textbf{Configuration is complex:} Access settings, SAS permissions and expiry times, and cross-origin (CORS) rules must be set correctly. A mistake can block valid uploads or expose private files.
+    \item \textbf{The system depends on the provider:} If Blob Storage is unavailable, images cannot be loaded, and moving to another provider requires migrating the files and updating their stored addresses. Because the database is also on Azure, the project relies more heavily on a single cloud provider.
 \end{itemize}
 
-These drawbacks are acceptable at Journie's current scale. The stored files are small images, and an S3 outage would affect only the display and upload of images, not itinerary generation. Amazon S3 is therefore selected as the storage service.
+These drawbacks are acceptable at Journie's current scale. The stored files are small images, and a Blob Storage outage would affect only the display and upload of images, not itinerary generation. Azure Blob Storage is therefore selected as the storage service.
 
 \subsubsection{Data Crawling Technology}
 \label{sec:data-crawling}

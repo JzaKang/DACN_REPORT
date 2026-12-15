@@ -57,12 +57,13 @@ The Journie system is designed to serve main user groups including travelers, se
 
 \subsubsection{Technology Scope}
 \begin{itemize}
-    \item System Architecture:
-    \item Tech Stack:
+    \item \textbf{System Architecture:} Journie follows the client--server model. The backend is built as a \textbf{modular monolith}: it is deployed as a single application, but its source code is split into feature modules (Chat/Extraction, Retrieval, Routing, and Core \& Health). Each module keeps its own logic, SQL queries and configuration, and follows a simple Router $\rightarrow$ Service $\rightarrow$ Repository/Solver structure. Shared infrastructure, such as the Gemini adapter, the database connection pool and the OSRM client, is used by all modules. The API keeps no session state, so it is easy to deploy and to scale, and a module can later be split into its own service if needed. The full design is presented in Section~\ref{sec:design-architecture}.
+    \item \textbf{Tech Stack:}
     \begin{itemize}
-        \item FRONTEND : Next.js (React) framework for user interface design, with web components coded using CSS and TypeScript.
-        \item BACKEND :Python, leveraging a rich ecosystem of specialized AI libraries and open-source packages.
-        \item DATABASE : DuckDB as the relational database management system, providing SQL-based processing with high efficiency for large-scale data.
+        \item \textbf{Frontend:} A single-page application built with React, TypeScript and Vite, using TanStack Query for server data and Zustand for local UI state, hosted on Vercel.
+        \item \textbf{Backend:} Python with FastAPI and Pydantic, running in a Docker container behind a Caddy reverse proxy.
+        \item \textbf{Database:} PostgreSQL with the \texttt{pg\_trgm} extension for text matching and \texttt{pgvector} for semantic search over place descriptions.
+        \item \textbf{AI and Routing:} The Google Gemini API extracts trip constraints from natural language and creates text embeddings. A self-hosted OSRM server provides road-distance matrices for scheduling the itinerary.
     \end{itemize}
 \end{itemize}
 
