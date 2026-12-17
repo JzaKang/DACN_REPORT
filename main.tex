@@ -30,7 +30,6 @@
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
-\maketitle
 \input{src/01-introduction}
 \input{src/02-theoretical-basis}
 \input{src/03-related-works}
@@ -40,12 +39,8 @@
 \input{src/07-evaluation}
 \input{src/08-conclusion}
 
-% 4. Tài liệu tham khảo và phụ lục: không đánh số trang (cả ở chân trang lẫn trong mục lục)
+% 4. Tài liệu tham khảo và phụ lục: số trang nối tiếp nội dung chính
 \clearpage
-\hypersetup{pageanchor=false}      % Tránh trùng tên neo trang khi không có số trang
-\pagenumbering{gobble}
-\addtocontents{toc}{\protect\tocnodots}   % Bỏ dãy chấm dẫn tới số trang trống
-\addtocontents{lot}{\protect\tocnodots}
 \printbibliography[title={References}]
 
 % Phụ lục

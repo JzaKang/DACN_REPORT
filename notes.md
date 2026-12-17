@@ -44,3 +44,11 @@ Chung:
 - Thêm phần theo dõi incident cho business[cite: 1]
 - Đưa forget user với password ngang với login[cite: 1]
 - Thêm UC remember me[cite: 1]
+
+## 18-12-2026
+
+Chương 1 còn ghi CP-SAT, chưa sửa (tạm để nguyên):
+- Vị trí: mục 1.4.2 Scientific Significance, gạch đầu dòng thứ nhất "Hybrid Architecture combining LLMs and Constraint Optimization", câu cuối (`src/01-introduction.tex`, dòng 82)
+- Nguyên văn: "...while handing over hard spatial, temporal, and financial constraints to specialized optimization algorithms (Constraint Programming / CP-SAT)."
+- Mâu thuẫn với mục 5.3.5 Itinerary Generation Flow Design (`src/05-analysis-design.tex`, dòng 2101 và 2146-2154): hệ thống dùng ILS (Iterated Local Search), OR-Tools chỉ cài để chạy benchmark
+- Nếu sửa: đổi "(Constraint Programming / CP-SAT)" thành "(Iterated Local Search, ILS)"

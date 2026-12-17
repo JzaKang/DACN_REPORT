@@ -2,7 +2,26 @@
 \section{Conclusion}
 
 \subsection{Achieved Results}
-% TODO: to be written
+During the project, the team completed the objectives set out in the plan, including:
+\begin{itemize}
+  \item Defining the problem, objectives and scope of the project.
+  \item Analyzing user requirements and developing detailed use cases as the basis for system design and development.
+  \item Designing the overall system, including the database, the system architecture, the sitemap and the user
+        interface (UI/UX) for all main functions of the application.
+  \item Designing and implementing an AI-based itinerary generation pipeline, ensuring that the system can create travel
+        itineraries that match users' preferences and requirements.
+  \item Implementing many core functions of the system, including trip planning, itinerary management and generation
+        features.
+  \item Applying the Iterated Local Search (ILS) optimization algorithm to compute itinerary routes, so that each
+        day-by-day schedule respects opening hours, travel times and the traveler's available time, with must-visit places
+        given priority. On the TOPTW benchmark, every ILS solution was feasible, and on the INST-M set, which is closest
+        to real requests, ILS had an average gap of 2.90\% to the best known scores, compared with 10.01\% for Google
+        OR-Tools (Section~\ref{sec:design-flow}).
+  \item Evaluating the data extraction step by comparing four model and prompt configurations on 120 hand-written
+        requests (Section~\ref{sec:eval-extraction}). Gemini 3.5 Flash-Lite returned valid output in every attempt,
+        detected 96\% of the conflicts and answered in about 2 seconds. Deterministic post-processing raised its exactly
+        right answers from 54.4\% to 63.6\% with the baseline prompt, and the reinforced prompt reached 68.1\%.
+\end{itemize}
 
 \subsection{Limitations}
 % TODO: to be written

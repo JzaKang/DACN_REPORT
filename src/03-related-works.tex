@@ -1,5 +1,5 @@
 % !TeX root = ../main.tex
-\section{Related Research}
+\section{Related Works}
 \subsection{Related Scientific Works}
 \label{sec:related-works}
 
@@ -47,7 +47,7 @@ appear lower in the list; together with precision at $k$, it is used to evaluate
 \paragraph{Summary}
 Table~\ref{tab:related-works} summarises these works and their relation to Journie.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Related scientific works and their relation to Journie}
   \label{tab:related-works}
@@ -67,7 +67,7 @@ Table~\ref{tab:related-works} summarises these works and their relation to Journ
   \end{tabularx}
 \end{table}
 
-\subsection{Existed Software Applications}
+\subsection{Existing Software Applications}
 \subsubsection{Wanderlog}
 Wanderlog is a personal travel itinerary planning application, highlighted by its ability to integrate maps and expenses directly into the itinerary building process. Users can manually add or search for destinations, after which the system automatically displays them on a map and enables route optimization. Wanderlog supports sharing itineraries with friends while providing multi-device synchronization. The application offers a free version and a Pro version with advanced features such as PDF export, offline sync, and group travel support. The official website at \url{wanderlog.com} provides detailed information on features, user guides, and app downloads.
 
@@ -81,12 +81,12 @@ GuideGeek is an AI travel assistant developed by Matador Network. Its distinctiv
 TripHunter AI Chatbot is a pioneering product applying AI in the Vietnamese tourism industry. This chatbot is directly integrated into the TripHunter system, assisting customers with consultations, personalized service recommendations, and automated responses. With Natural Language Processing (NLP) capabilities, the chatbot enhances customer experience, increases engagement, and reduces the workload on support staff. This represents a crucial step forward in applying AI technology to Vietnamese tourism services, particularly amid the growing demand for online consultation and booking services.
 \subsubsection{Visit Vietnam}
 
-Visit Vietnam is a landmark national tourism super-app developed by Sun Group in collaboration with government authorities and Visa, scheduled for official operation in the second quarter of 2026. Built as a unified digital ecosystem, the platform is specifically optimized for Vietnam to seamlessly connect managers, local businesses, and \cite{visitvietnam}. 
+Visit Vietnam is a landmark national tourism super-app developed by Sun Group in collaboration with government authorities and Visa, scheduled for official operation in the second quarter of 2026. Built as a unified digital ecosystem, the platform is specifically optimized for Vietnam to seamlessly connect managers, local businesses, and travelers~\cite{visitvietnam}.
 
 Key features of the platform include:
 \begin{itemize}
-  \item Personally optimization for seamless travel navigation across Vietnam.
-  \item An intelligent AI virtual assistant supporting long multi-day itinerary planning.
+  \item Personalized optimization for seamless travel navigation across Vietnam.
+  \item An intelligent AI virtual assistant supporting multi-day itinerary planning.
   \item A reliable rating and review system for evaluating destinations and services.
   \item An advanced search engine for finding attractions and cultural landmarks.
 \end{itemize}
@@ -94,6 +94,7 @@ Key features of the platform include:
 \subsection{Comparison Between Existing Systems and Journie}
 \begin{table}[H]
     \centering
+    \caption{Comparison Between Existing Travel Applications and Journie}
     \label{tab:feature_comparison}
     \begin{adjustbox}{width=\textwidth}
         \begin{tabular}{|p{4.5cm}|p{5.5cm}|p{6cm}|}
@@ -101,11 +102,11 @@ Key features of the platform include:
             \textbf{Criteria} & \textbf{Visit Vietnam} & \textbf{Journie (Proposed System)} \\ \hline
             
             \textbf{Personalization} 
-                & Deep personalization, categorize the type of travelling user want when creating account.
+                & Deep personalization, based on the type of travel the user chooses when creating an account.
                 & Deep personalization via NLP extracting soft constraints (preferences, dietary rules, travel pace). \\ \hline
             
             \textbf{AI Virtual Assistant Support} 
-                & LLM-powered conversational assistant is provided in helping planing process. System can qualify users' additional demand, interest with high speed and accuracy of planning.
+                & LLM-powered conversational assistant supports the planning process. The system can meet users' additional demands and interests quickly and accurately.
                 & Integrated LLM-powered conversational assistant with real-time query handling. \\ \hline
             
             \textbf{Real-Time Itinerary Tracking} 
@@ -114,7 +115,7 @@ Key features of the platform include:
             
             \textbf{Real-Time Contextual Adaptation} 
                 & None; requires manual re-planning on disruptions. 
-                & Dynamic replaner adapting to traffic, weather, and sudden venue closures. \\ \hline
+                & Dynamic replanner adapting to traffic, weather, and sudden venue closures. \\ \hline
             
             \textbf{Itinerary Level of Detail} 
                 & High-level spot listings without route optimization. 
@@ -125,5 +126,4 @@ Key features of the platform include:
                 & Targeted venue retrieval and review data integrated via RAG and map APIs. \\ \hline
         \end{tabular}
     \end{adjustbox}
-    \caption{Comparison Between Existing Travel Applications and Journie}
 \end{table}

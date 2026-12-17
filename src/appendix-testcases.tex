@@ -1,0 +1,284 @@
+% !TeX root = ../main.tex
+% Test case tables for Modules 2-7 (Appendix). Module 1 is in src/05-analysis-design.tex
+
+\subsection{Test Cases for Module 2: Itinerary Management}
+\label{app:tc-m2}
+Table~\ref{tab:tc-m2} presents the test cases for the use cases in Figure~\ref{fig:itinerary_management}.
+
+\begin{testcases}{Detailed test cases for Module 2: Itinerary Management}{tab:tc-m2}
+\tc{TC-M2-01}{2.1}{View the itinerary list}
+  {An account with itineraries in several statuses}
+  {The system displays each itinerary with title, destination, dates and status.}
+\tc{TC-M2-02}{2.2}{View an itinerary successfully}
+  {A saved itinerary}
+  {The system displays the stops, time slots and travel times on a timeline, and the route on the map.}
+\tc{TC-M2-03}{2.3}{Delete an itinerary successfully}
+  {A draft itinerary}
+  {The system asks for confirmation. After the user confirms, the itinerary is removed from the list.}
+\tc{TC-M2-04}{2.4}{Share an itinerary successfully}
+  {A saved itinerary}
+  {The system displays a unique share link with a ``Copy'' button. The link opens the itinerary.}
+\tc{TC-M2-05}{2.5}{End date before start date}
+  {- Start date: 12 Jan 2027 \newline - End date: 10 Jan 2027}
+  {The system does not create the itinerary and highlights the invalid fields.}
+\tc{TC-M2-06}{2.6}{Trip at the maximum length}
+  {Duration: 14 days}
+  {A draft itinerary with 14 empty days is created.}
+\tc{TC-M2-07}{2.7}{Clone an itinerary successfully}
+  {- Source: a 3-day itinerary \newline - New start date: 20 Jan 2027}
+  {A copy is created with the same stops, shifted to 20--22 Jan 2027.}
+\tc{TC-M2-08}{2.8}{Generate an optimized itinerary}
+  {- 8 POIs, 2 days \newline - Daily time: 08:00--20:00}
+  {The system displays a schedule with time slots for each day and the route on the map. Every stop is within its opening hours.}
+\tc{TC-M2-09}{2.9}{Generate from an empty POI set}
+  {A set without any POI}
+  {The system warns the user and lets them update the set.}
+\tc{TC-M2-10}{2.10}{Schedule a POI without opening hours}
+  {A POI with missing opening hours}
+  {The system uses default values and marks them as estimated.}
+\tc{TC-M2-11}{2.11}{Adapt to bad weather}
+  {- Forecast: heavy rain \newline - Set: indoor and outdoor POIs}
+  {Outdoor POIs are given a lower priority during the bad weather.}
+\tc{TC-M2-12}{2.12}{Save an itinerary successfully}
+  {N/A}
+  {The system displays ``Itinerary saved successfully'' and the version is increased.}
+\tc{TC-M2-13}{2.13}{Edit a completed itinerary}
+  {An itinerary with the status ``completed''}
+  {The system displays ``This itinerary can no longer be edited''.}
+\tc{TC-M2-14}{2.14}{Edit an itinerary manually}
+  {Move a stop from day 1 to day 2}
+  {The change is applied, and the schedule and route are replanned.}
+\tc{TC-M2-15}{2.15}{Edit an itinerary with AI}
+  {``Replace the museum on day 2 with a coffee shop''}
+  {The system displays a proposed itinerary with the differences highlighted.}
+\tc{TC-M2-16}{2.16}{Move a stop outside its opening hours}
+  {- POI closes at 20:00 \newline - New time slot: 20:30--21:30}
+  {The change is rejected and the system displays the violation, e.g., ``This place is closed at 20:00''.}
+\tc{TC-M2-17}{2.17}{Replan while keeping locked stops}
+  {- One locked stop at 12:00 \newline - One new stop}
+  {The schedule is updated and the locked stop keeps its time slot.}
+\tc{TC-M2-18}{2.18}{Route with an unreachable POI}
+  {A POI that cannot be reached by road}
+  {The system excludes the POI and informs the user.}
+\tc{TC-M2-19}{2.19}{Choose a saved POI set}
+  {A saved set with five POIs}
+  {The five POIs are loaded for generation.}
+\tc{TC-M2-20}{2.20}{Extract an ambiguous edit request}
+  {``Change it''}
+  {The system asks the user to clarify the request.}
+\tc{TC-M2-21}{2.21}{Accept a proposed edit}
+  {N/A}
+  {The proposal replaces the current version and the updated itinerary is displayed.}
+\tc{TC-M2-22}{2.22}{Reject a proposed edit}
+  {N/A}
+  {The proposal is discarded and the current itinerary is kept.}
+\end{testcases}
+
+\subsection{Test Cases for Module 3: Itinerary Monitoring}
+\label{app:tc-m3}
+Table~\ref{tab:tc-m3} presents the test cases for the use cases in Figure~\ref{fig:itinerary_monitoring}.
+
+\begin{testcases}{Detailed test cases for Module 3: Itinerary Monitoring}{tab:tc-m3}
+\tc{TC-M3-01}{3.1}{Start tracking a trip}
+  {A saved itinerary whose trip period has started}
+  {The map shows the route, the user's position, the next stop and the estimated arrival time.}
+\tc{TC-M3-02}{3.2}{Grant location access}
+  {Permission: allow}
+  {The system starts receiving the user's location.}
+\tc{TC-M3-03}{3.3}{Detect a significant incident}
+  {The next stop is closed unexpectedly}
+  {The incident is classified as significant and an edit request is sent to the user.}
+\tc{TC-M3-04}{3.4}{Adapt to a minor incident}
+  {A traffic jam causing a 10-minute delay}
+  {The route or time slots are adjusted, the itinerary is saved and the user is notified.}
+\tc{TC-M3-05}{3.5}{Notify a user who is online}
+  {An automatic change to the itinerary}
+  {The user receives a notification and the change is highlighted on the map and timeline.}
+\tc{TC-M3-06}{3.6}{Send an edit request}
+  {A significant incident}
+  {The user receives a request containing the incident and an alternative itinerary.}
+\tc{TC-M3-07}{3.7}{Reject an edit request}
+  {N/A}
+  {The request is marked as rejected, the itinerary is kept and monitoring continues.}
+\tc{TC-M3-08}{3.8}{Accept an edit request}
+  {N/A}
+  {The alternative itinerary is applied and saved, and the map and timeline are updated.}
+\tc{TC-M3-09}{3.9}{Cancel an ongoing trip}
+  {N/A}
+  {The system asks for confirmation. After the user confirms, tracking stops and the status becomes ``cancelled''.}
+\end{testcases}
+
+\subsection{Test Cases for Module 4: Data Analytics}
+\label{app:tc-m4}
+Table~\ref{tab:tc-m4} presents the test cases for the use cases in Figure~\ref{fig:data_analytics}.
+
+\begin{testcases}{Detailed test cases for Module 4: Data Analytics}{tab:tc-m4}
+\tc{TC-M4-01}{4.1}{Collect itinerary data successfully}
+  {Time range: last 30 days}
+  {The system displays a summary and stores the anonymized dataset.}
+\tc{TC-M4-02}{4.2}{Train a model successfully}
+  {- A sufficiently large dataset \newline - Model: system model}
+  {The job status is shown and the evaluation metrics are displayed when the job finishes.}
+\tc{TC-M4-03}{4.3}{View the general dashboard}
+  {Account: Admin}
+  {The system displays user, itinerary, trip, destination and incident statistics as indicators and charts.}
+\tc{TC-M4-04}{4.4}{View the business dashboard}
+  {Account: Business}
+  {The system displays statistics on the itineraries, customers, employee activity and popular tours of that business.}
+\tc{TC-M4-05}{4.5}{Use a dashboard function}
+  {Function: filter, export or visualize}
+  {The chosen function is performed on the current dashboard data.}
+\tc{TC-M4-06}{4.6}{Filter with an invalid time range}
+  {- Start date: 31 Dec 2026 \newline - End date: 1 Dec 2026}
+  {The system displays ``Invalid time range''.}
+\tc{TC-M4-07}{4.7}{Export a report successfully}
+  {Format: PDF, CSV, Excel}
+  {A file in the chosen format is downloaded and reflects the current filters.}
+\tc{TC-M4-08}{4.8}{Visualize data with a chart}
+  {- Metric: itineraries per day \newline - Chart: line}
+  {The line chart is displayed, and hovering over it shows the exact values.}
+\end{testcases}
+
+\subsection{Test Cases for Module 5: User Management}
+\label{app:tc-m5}
+Table~\ref{tab:tc-m5} presents the test cases for the use cases in Figure~\ref{fig:user_management}.
+
+\begin{testcases}{Detailed test cases for Module 5: User Management}{tab:tc-m5}
+\tc{TC-M5-01}{5.1}{Update the profile successfully}
+  {- Name: ``Nguyen Van A'' \newline - Pace: relaxed \newline - Dietary restriction: vegetarian}
+  {The changes are saved and the system displays ``Profile updated''.}
+\tc{TC-M5-02}{5.2}{Switch to dark mode}
+  {Theme: Dark}
+  {The theme is applied immediately and kept after the page is reloaded.}
+\tc{TC-M5-03}{5.3}{Upload an invalid file}
+  {- Case 1: a PDF file \newline - Case 2: an image over the size limit}
+  {The system displays ``Please choose a JPG or PNG image within the size limit''.}
+\tc{TC-M5-04}{5.4}{Reset the password successfully}
+  {- A valid link \newline - A strong password entered twice}
+  {The system displays ``Password changed successfully'' and the other sessions are logged out.}
+\tc{TC-M5-05}{5.5}{Send the password reset link}
+  {An account with a valid email address}
+  {An email containing a reset link with an expiry time is sent.}
+\tc{TC-M5-06}{5.6}{Change the email address successfully}
+  {- A new, unused email address \newline - The correct password}
+  {A confirmation link is sent to the new address, which is saved after the link is opened.}
+\tc{TC-M5-07}{5.7}{View account information}
+  {N/A}
+  {The system displays the email address and phone number with options to change them.}
+\tc{TC-M5-08}{5.8}{Change to an invalid phone number}
+  {Phone number: 09abc}
+  {The system displays ``Invalid phone number''.}
+\tc{TC-M5-09}{5.9}{View the employee list}
+  {A business with employees}
+  {The system displays each employee with name, email, role and status.}
+\tc{TC-M5-10}{5.10}{View employee details}
+  {An existing employee}
+  {The system displays the employee's profile, roles, status and recent activity.}
+\tc{TC-M5-11}{5.11}{Block an employee successfully}
+  {An active employee}
+  {The status becomes ``blocked'', the sessions end and the employee cannot log in.}
+\tc{TC-M5-12}{5.12}{Delete an employee successfully}
+  {N/A}
+  {The system asks for confirmation. After the user confirms, the account and its roles are removed.}
+\tc{TC-M5-13}{5.13}{Reassign a role successfully}
+  {Itineraries: view $\rightarrow$ edit}
+  {The new role is saved and takes effect immediately.}
+\tc{TC-M5-14}{5.14}{Create an employee account}
+  {- Valid information \newline - At least one role}
+  {The account is created with the status ``invited'' and an invitation email is sent.}
+\tc{TC-M5-15}{5.15}{Insert incomplete information}
+  {Corporate email: (empty)}
+  {The system highlights the invalid field.}
+\tc{TC-M5-16}{5.16}{Assign roles to a new employee}
+  {- Itineraries: edit \newline - Dashboard: view}
+  {The roles are recorded for the employee.}
+\tc{TC-M5-17}{5.17}{Create a Business account}
+  {- Valid company information \newline - Administrator email \newline - One private model}
+  {The account is created with the model and an invitation email is sent to the business administrator.}
+\tc{TC-M5-18}{5.18}{Assign a private model}
+  {An available model}
+  {The model is linked to the Business account.}
+\end{testcases}
+
+\subsection{Test Cases for Module 6: System Administration}
+\label{app:tc-m6}
+Table~\ref{tab:tc-m6} presents the test cases for the use cases in Figure~\ref{fig:system_administration}.
+
+\begin{testcases}{Detailed test cases for Module 6: System Administration}{tab:tc-m6}
+\tc{TC-M6-01}{6.1}{View the list of modules}
+  {Account: Admin}
+  {The system displays each module with name, description and status.}
+\tc{TC-M6-02}{6.2}{Search for a user}
+  {An existing name or email}
+  {The system displays the matching users with name, email, account type and status.}
+\tc{TC-M6-03}{6.3}{Disable a module successfully}
+  {A non-core module}
+  {After confirmation, the module is disabled and users see a maintenance message when accessing it.}
+\tc{TC-M6-04}{6.4}{Enable a module}
+  {A disabled module}
+  {After confirmation, the module is enabled and available to users again.}
+\tc{TC-M6-05}{6.5}{View a user's account}
+  {An existing user}
+  {The system displays the user's profile and activity history.}
+\tc{TC-M6-06}{6.6}{Delete a user successfully}
+  {Reason: ``Violation of terms''}
+  {After confirmation, the account and its data are deleted and the user is informed by email.}
+\tc{TC-M6-07}{6.7}{Block a user successfully}
+  {- An active user \newline - Reason: ``Spam''}
+  {The status becomes ``blocked'', the sessions end and a notice is sent to the user.}
+\tc{TC-M6-08}{6.8}{Unblock a user}
+  {A blocked user}
+  {The status becomes ``active'', a notice is sent and the user can log in again.}
+\tc{TC-M6-09}{6.9}{Choose a channel for broadcast}
+  {Receivers: all users}
+  {The channel is selected and all users are the receivers.}
+\tc{TC-M6-10}{6.10}{View a user's activity history}
+  {- A user with activity \newline - Filter: logins}
+  {Only login records are displayed, in time order.}
+\tc{TC-M6-11}{6.11}{View a Business account profile}
+  {A Business account}
+  {The system displays the account information together with the business information.}
+\tc{TC-M6-12}{6.12}{View the channel list}
+  {N/A}
+  {The system displays the available channels with their descriptions.}
+\tc{TC-M6-13}{6.13}{Send a notification successfully}
+  {- Title: ``Maintenance'' \newline - Content: ``The system is down at 23:00''}
+  {The notification is delivered to the receivers and the system displays ``Notification sent''.}
+\tc{TC-M6-14}{6.14}{View one's own activity history}
+  {An account with activity}
+  {The system displays only the activities of that user, in time order.}
+\tc{TC-M6-15}{6.15}{Read a notification}
+  {One unread notification}
+  {The notification is opened and marked as read.}
+\end{testcases}
+
+\subsection{Test Cases for Module 7: System Authentication}
+\label{app:tc-m7}
+Table~\ref{tab:tc-m7} presents the test cases for the use cases in Figure~\ref{fig:system_authentication}.
+
+\begin{testcases}{Detailed test cases for Module 7: System Authentication}{tab:tc-m7}
+\tc{TC-M7-01}{7.1}{Register successfully}
+  {- A new username and email \newline - A strong password entered twice}
+  {The account is created and the user is redirected to the login page.}
+\tc{TC-M7-02}{7.2}{Log in successfully}
+  {A valid username and password for each role}
+  {The user is redirected to the home page of their role (Traveler, Business or Admin).}
+\tc{TC-M7-03}{7.3}{Pass the anti-bot verification}
+  {A completed challenge}
+  {The form can be submitted.}
+\tc{TC-M7-04}{7.4}{Log in with ``Remember me''}
+  {``Remember me'': ticked}
+  {After the browser is reopened, the user is logged in automatically.}
+\tc{TC-M7-05}{7.5}{Recover the password successfully}
+  {- A registered email \newline - A strong new password}
+  {The new password is saved and the user is redirected to the login page.}
+\tc{TC-M7-06}{7.6}{Recover the username}
+  {A registered email}
+  {An email containing the username is sent.}
+\tc{TC-M7-07}{7.7}{Insert an invalid email address}
+  {Email: ``user@''}
+  {The system displays ``Please enter a valid email address''.}
+\tc{TC-M7-08}{7.8}{Request recovery for an unknown email}
+  {An email without an account}
+  {No email is sent, and the displayed message is the same as for a registered email.}
+\end{testcases}

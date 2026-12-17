@@ -9,7 +9,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T5,T1]{fontenc}        % T5 hỗ trợ tiếng Việt, T1 hỗ trợ tiếng Anh/Châu Âu
 \usepackage{lmodern}               % Bộ phông Latin Modern chất lượng cao
-\usepackage[utf8]{vietnam}         % Gói hỗ trợ tiếng Việt (hoặc dùng \usepackage[english,vietnamese]{babel})
+\usepackage[utf8,nocaptions]{vietnam} % Gói hỗ trợ tiếng Việt; nocaptions: giữ nhãn tiếng Anh (Table, Figure, Contents, ...)
 
 % =========================================================
 % 2. Định dạng trang & Bố cục (Layout & Formatting)
@@ -41,6 +41,7 @@
 \usepackage{tikz}                  % Vẽ hình học
 \usepackage{caption} 
 \usepackage{xltabular}              % Bảng dài tự động ngắt trang
+\usepackage{needspace}              % Giữ tiêu đề bảng dài đi liền với thân bảng
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows,
                 shapes.multipart, calc}
 \usepackage{pdflscape}             % Trang ngang (landscape) cho hình lớn
@@ -86,8 +87,6 @@
 \newcommand{\subsubsubsection}{\@startsection{paragraph}{3}{\z@}%
   {-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
   {\normalfont\normalsize\bfseries}}
-% Bỏ dãy chấm trong mục lục cho phần không đánh số trang (dùng trong main.tex)
-\newcommand{\tocnodots}{\def\@dotsep{10000}}
 \makeatother
 
 % =========================================================
@@ -103,6 +102,16 @@
 \newcommand{\uiscreenshot}[1]{%
   \IfFileExists{Images/#1}{\includegraphics[width=\textwidth]{Images/#1}}{\placeholderfig{6cm}}%
 }
+% Bảng test case: \begin{testcases}{Tiêu đề}{nhãn} \tc{ID}{UC}{Tên}{Dữ liệu}{Kết quả mong đợi} ... \end{testcases}
+\newcommand{\tchead}{\hline \textbf{ID} & \textbf{Use case} & \textbf{Test case} & \textbf{Test data} & \textbf{Expected result} \\ \hline}
+\newcommand{\tc}[5]{#1 & UC #2 & #3 & #4 & #5 \\ \hline}
+\newenvironment{testcases}[2]{%
+  \small\setlength{\tabcolsep}{4pt}\microtypesetup{protrusion=false}%
+  \setlength{\LTcapwidth}{\linewidth}%
+  \begin{longtable}{|L{1.85cm}|L{1.55cm}|L{3.2cm}|L{3.7cm}|L{\dimexpr\linewidth-10.3cm-10\tabcolsep-6\arrayrulewidth\relax}|}
+  \caption{#1}\label{#2} \\ \tchead \endfirsthead
+  \tchead \endhead
+}{\end{longtable}}
 \lstdefinestyle{journieshell}{
   basicstyle=\ttfamily\footnotesize,
   breaklines=true,
@@ -112,4 +121,37 @@
   showstringspaces=false
 }
 \lstdefinestyle{journiecode}{style=journieshell}
+% Mã SQL (Database Implementation): literate giúp listings hiển thị được tiếng Việt
+\lstdefinestyle{journiesql}{
+  style=journieshell,
+  language=SQL,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\color{gray},
+  upquote=true,
+  literate=
+    {à}{{\`a}}1 {á}{{\'a}}1 {ả}{{\h a}}1 {ã}{{\~a}}1 {ạ}{{\d a}}1 {ă}{{\u a}}1%
+    {ằ}{{\`\abreve}}1 {ắ}{{\'\abreve}}1 {ẳ}{{\h\abreve}}1 {ẵ}{{\~\abreve}}1 {ặ}{{\d\abreve}}1 {â}{{\^a}}1%
+    {ầ}{{\`\acircumflex}}1 {ấ}{{\'\acircumflex}}1 {ẩ}{{\h\acircumflex}}1 {ẫ}{{\~\acircumflex}}1 {ậ}{{\d\acircumflex}}1 {đ}{{\dj}}1%
+    {è}{{\`e}}1 {é}{{\'e}}1 {ẻ}{{\h e}}1 {ẽ}{{\~ e}}1 {ẹ}{{\d e}}1 {ê}{{\^e}}1%
+    {ề}{{\`\ecircumflex}}1 {ế}{{\'\ecircumflex}}1 {ể}{{\h\ecircumflex}}1 {ễ}{{\~\ecircumflex}}1 {ệ}{{\d\ecircumflex}}1 {ì}{{\`\i}}1%
+    {í}{{\'\i}}1 {ỉ}{{\h i}}1 {ĩ}{{\~\i}}1 {ị}{{\d i}}1 {ò}{{\`o}}1 {ó}{{\'o}}1%
+    {ỏ}{{\h o}}1 {õ}{{\~o}}1 {ọ}{{\d o}}1 {ô}{{\^o}}1 {ồ}{{\`\ocircumflex}}1 {ố}{{\'\ocircumflex}}1%
+    {ổ}{{\h\ocircumflex}}1 {ỗ}{{\~\ocircumflex}}1 {ộ}{{\d\ocircumflex}}1 {ơ}{{\ohorn}}1 {ờ}{{\`\ohorn}}1 {ớ}{{\'\ohorn}}1%
+    {ở}{{\h\ohorn}}1 {ỡ}{{\~\ohorn}}1 {ợ}{{\d\ohorn}}1 {ù}{{\`u}}1 {ú}{{\'u}}1 {ủ}{{\h u}}1%
+    {ũ}{{\~u}}1 {ụ}{{\d u}}1 {ư}{{\uhorn}}1 {ừ}{{\`\uhorn}}1 {ứ}{{\'\uhorn}}1 {ử}{{\h\uhorn}}1%
+    {ữ}{{\~\uhorn}}1 {ự}{{\d\uhorn}}1 {ỳ}{{\`y}}1 {ý}{{\'y}}1 {ỷ}{{\h y}}1 {ỹ}{{\~y}}1%
+    {ỵ}{{\d y}}1 {À}{{\`A}}1 {Á}{{\'A}}1 {Ả}{{\h A}}1 {Ã}{{\~A}}1 {Ạ}{{\d A}}1%
+    {Ă}{{\u A}}1 {Ằ}{{\`\ABREVE}}1 {Ắ}{{\'\ABREVE}}1 {Ẳ}{{\h\ABREVE}}1 {Ẵ}{{\~\ABREVE}}1 {Ặ}{{\d\ABREVE}}1%
+    {Â}{{\^A}}1 {Ầ}{{\`\ACIRCUMFLEX}}1 {Ấ}{{\'\ACIRCUMFLEX}}1 {Ẩ}{{\h\ACIRCUMFLEX}}1 {Ẫ}{{\~\ACIRCUMFLEX}}1 {Ậ}{{\d\ACIRCUMFLEX}}1%
+    {Đ}{{\DJ}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ẻ}{{\h E}}1 {Ẽ}{{\~ E}}1 {Ẹ}{{\d E}}1%
+    {Ê}{{\^E}}1 {Ề}{{\`\ECIRCUMFLEX}}1 {Ế}{{\'\ECIRCUMFLEX}}1 {Ể}{{\h\ECIRCUMFLEX}}1 {Ễ}{{\~\ECIRCUMFLEX}}1 {Ệ}{{\d\ECIRCUMFLEX}}1%
+    {Ì}{{\`I}}1 {Í}{{\'I}}1 {Ỉ}{{\h I}}1 {Ĩ}{{\~I}}1 {Ị}{{\d I}}1 {Ò}{{\`O}}1%
+    {Ó}{{\'O}}1 {Ỏ}{{\h O}}1 {Õ}{{\~O}}1 {Ọ}{{\d O}}1 {Ô}{{\^O}}1 {Ồ}{{\`\OCIRCUMFLEX}}1%
+    {Ố}{{\'\OCIRCUMFLEX}}1 {Ổ}{{\h\OCIRCUMFLEX}}1 {Ỗ}{{\~\OCIRCUMFLEX}}1 {Ộ}{{\d\OCIRCUMFLEX}}1 {Ơ}{{\OHORN}}1 {Ờ}{{\`\OHORN}}1%
+    {Ớ}{{\'\OHORN}}1 {Ở}{{\h\OHORN}}1 {Ỡ}{{\~\OHORN}}1 {Ợ}{{\d\OHORN}}1 {Ù}{{\`U}}1 {Ú}{{\'U}}1%
+    {Ủ}{{\h U}}1 {Ũ}{{\~U}}1 {Ụ}{{\d U}}1 {Ư}{{\UHORN}}1 {Ừ}{{\`\UHORN}}1 {Ứ}{{\'\UHORN}}1%
+    {Ử}{{\h\UHORN}}1 {Ữ}{{\~\UHORN}}1 {Ự}{{\d\UHORN}}1 {Ỳ}{{\`Y}}1 {Ý}{{\'Y}}1 {Ỷ}{{\h Y}}1%
+    {Ỹ}{{\~Y}}1 {Ỵ}{{\d Y}}1 {—}{{\textemdash}}1%
+}
 \lstset{style=journieshell}

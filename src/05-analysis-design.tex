@@ -42,8 +42,8 @@
 
 \subsection{Analysis}
 \subsubsection{Business Process Modelling}
-\paragraph{Process of generating optimized itinerary}
-The diagram depicts how generating itinerary process occurred
+\paragraph{Process of Generating an Optimized Itinerary}
+Figure~\ref{fig:generating_itinerary} depicts how an itinerary is generated:
 \begin{itemize}
     \item Input \& Request: User submits journey details and personal requirements.
     \item Data Retrieval: LLM extracts requirements to filter POIs, while external APIs fetch traffic, weather, and location data.
@@ -53,11 +53,11 @@ The diagram depicts how generating itinerary process occurred
 \begin{figure}[H] % Dùng [H] chữ hoa để bắt buộc đứng yên tại chỗ
     \centering
     \includegraphics[width=0.8\textwidth]{Images/DACN_Usecase-Trang-2.drawio (1).png}
-    \caption{Activity diagram of generating itinerary process}
+    \caption{Activity diagram of generating an itinerary}
     \label{fig:generating_itinerary}
 \end{figure}
-\paragraph{Process of editing existed itinerary}
-This diagram depicts how the existing itinerary editing process occurs:
+\paragraph{Process of Editing an Existing Itinerary}
+Figure~\ref{fig:editing_itinerary} depicts how an existing itinerary is edited:
 
 \begin{itemize}
     \item Itinerary Selection: The user selects an existing itinerary and decides whether to perform manual GUI editing or automatic modification.
@@ -69,18 +69,18 @@ This diagram depicts how the existing itinerary editing process occurs:
 \begin{figure}[H] % Dùng [H] chữ hoa để bắt buộc đứng yên tại chỗ
     \centering
     \includegraphics[width=0.8\textwidth]{Images/DACN_Usecase-Trang-4.drawio.png}
-    \caption{Activity diagram of editing itinerary}
+    \caption{Activity diagram of editing an itinerary}
     \label{fig:editing_itinerary}
 \end{figure}
-\paragraph{Process of adapt to external factors}
-This diagram depicts how the adapting process occurs:
+\paragraph{Process of Adapting to External Factors}
+Figure~\ref{fig:adapting_to_external_factors} depicts how the system adapts to external factors:
 
 \begin{itemize}
     \item Condition Tracking: Journie initiates the process by continuously monitoring and tracking travel conditions.
     \item Real-Time Data Gathering: The system fetches dynamic updates from the Traffic + Weather API, followed by location details from the Open-source map API.
     \item Itinerary Evaluation: Journie analyzes the retrieved data to determine whether the current itinerary needs to be changed.
-    \item Conditional Branching: If no adjustments are needed ("no"), the system loops back to continue tracking conditions.
-    \item Notification \& User Adjustment: If modifications are required ("yes"), Journie notifies the user, prompting them to edit their itinerary and finalize the process.
+    \item Conditional Branching: If no adjustments are needed (``no''), the system loops back to continue tracking conditions.
+    \item Notification \& User Adjustment: If modifications are required (``yes''), Journie notifies the user, prompting them to edit their itinerary and finalize the process.
 \end{itemize}
 \begin{figure}[H] % Dùng [H] chữ hoa để bắt buộc đứng yên tại chỗ
     \centering
@@ -96,13 +96,13 @@ This diagram depicts how the adapting process occurs:
     \caption{Use case diagram for Itinerary Recommendation}
     \label{fig:itinerary_recommendation}
 \end{figure}
-Provides users with some functions allow them to generate itinerary based on their requiremetns like:
+Provides users with functions that generate an itinerary based on their requirements, such as:
 \begin{itemize}
-    \item Natural language processor to extract user requirements.
-    \item Recommendation system about POIs based on user requirements and preferences
-    \item Generate optimized itinerary that qualify not only user but the external factors like weather, time,...
+    \item Extract user requirements from natural-language input.
+    \item Recommend POIs based on user requirements and preferences.
+    \item Generate an optimized itinerary that satisfies not only the user but also external factors such as weather and time.
 \end{itemize}
-\paragraph{Module 2:Itinerary Management}
+\paragraph{Module 2: Itinerary Management}
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{Images/IM-Module 2.drawio.png}
@@ -127,7 +127,7 @@ Supports users while the trip is in progress, with functions such as:
 \begin{itemize}
     \item Track trip progress on an interactive map using the user's real-time location (with their permission).
     \item Cancel an ongoing itinerary at any time.
-    \item Detect external incidents (traffic jams, bad weather, closed locations,...) through the Traffic, Weather and Map APIs.
+    \item Detect external incidents (traffic jams, bad weather, closed locations, etc.) through the Traffic, Weather and Map APIs.
     \item Automatically adapt the itinerary to minor events and notify the user, or send an edit request to the user when an incident is too significant to handle automatically.
 \end{itemize}
 
@@ -207,7 +207,7 @@ The decision is therefore not based on the assumption that SSR frameworks cannot
 Journie's planning workspace gains little from server rendering and search-engine prerendering, while the SPA can be served
 as static files. Table~\ref{tab:fe-rendering} summarises the comparison.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Comparison of frontend rendering architectures}
   \label{tab:fe-rendering}
@@ -235,7 +235,7 @@ React, Vue and Angular can all implement an interactive travel planner. Vue offe
 support~\cite{vue_typescript}, and current Angular builds on esbuild and Vite rather than the older Webpack
 pipeline~\cite{angular_build}. Table~\ref{tab:fe-frameworks} therefore compares project fit rather than capability.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Comparison of frontend frameworks for Journie}
   \label{tab:fe-frameworks}
@@ -285,19 +285,19 @@ The source code is split into layers that depend only on the layers below them:
         no user-interface or network code, it can be tested in isolation.
 \end{enumerate}
 
-\paragraph{Client State and Server Synchronization}
-Journie separates data that comes from an API from state that only describes the screen:
-\begin{itemize}
-  \item \textbf{TanStack Query} wraps every asynchronous call of the API layer: the backend calls (\texttt{/chat},
-        \texttt{/retrieval}, \texttt{/routing/days}, \texttt{/routing}, \texttt{/assistant}) and the account, trip, set and
-        notification functions. Its cache keeps the results with their loading and error state and refreshes them after a
-        change~\cite{tanstack_query_cache}.
-  \item \textbf{Zustand} holds small client stores~\cite{zustand_intro}: the session, the selected city, the live state of a
-        trip in progress (mode, clock, pending change suggestions), the active day and highlighted stop, the open place sheet,
-        notifications, toasts and the weather cache. The stores that must survive a reload use Zustand's \texttt{persist}
-        middleware.
-\end{itemize}
-Data obtained through an API is kept only in the query cache and is never copied into a Zustand store.
+% \paragraph{Client State and Server Synchronization}
+% Journie separates data that comes from an API from state that only describes the screen:
+% \begin{itemize}
+%   \item \textbf{TanStack Query} wraps every asynchronous call of the API layer: the backend calls (\texttt{/chat},
+%         \texttt{/retrieval}, \texttt{/routing/days}, \texttt{/routing}, \texttt{/assistant}) and the account, trip, set and
+%         notification functions. Its cache keeps the results with their loading and error state and refreshes them after a
+%         change~\cite{tanstack_query_cache}.
+%   \item \textbf{Zustand} holds small client stores~\cite{zustand_intro}: the session, the selected city, the live state of a
+%         trip in progress (mode, clock, pending change suggestions), the active day and highlighted stop, the open place sheet,
+%         notifications, toasts and the weather cache. The stores that must survive a reload use Zustand's \texttt{persist}
+%         middleware.
+% \end{itemize}
+% Data obtained through an API is kept only in the query cache and is never copied into a Zustand store.
 
 \paragraph{Persistence Before the Backend Has User Routes}
 The backend currently serves planning only (see the API design in Section~\ref{sec:design-api}); it has no endpoints for accounts, trips, sets,
@@ -312,7 +312,7 @@ requires backend endpoints with the same request and response shapes.
 The map shows the places of each day, the selected stop and the road between stops. Table~\ref{tab:fe-maps} compares the
 options.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Comparison of map libraries for the trip view}
   \label{tab:fe-maps}
@@ -358,31 +358,31 @@ no key; Mapillary for street-level photos of a place; Wikimedia Commons for open
 licensed place and city photos, shown with their author and licence~\cite{commons-licensing}; and Cloudflare Turnstile for the
 human check on sign-in and sign-up, when a site key is configured.
 
-\paragraph{Summary}
-Table~\ref{tab:fe-summary} lists the frontend decisions.
+% \paragraph{Summary}
+% Table~\ref{tab:fe-summary} lists the frontend decisions.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Frontend technology decisions}
-  \label{tab:fe-summary}
-  \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
-    \toprule
-    \textbf{Concern} & \textbf{Choice} & \textbf{Main reason} \\
-    \midrule
-    Rendering & SPA & Interactive workspace; static hosting \\
-    Framework and language & React~19, TypeScript & Component model, typed trip and API models \\
-    Build & Vite~8 & Fast development server, static production build \\
-    Routing & React Router & Nested routes, role-based guards \\
-    Server data & TanStack Query & Cache, loading and error state for every API call \\
-    Client state & Zustand & Small stores for session, city, live trip and UI state \\
-    Persistence today & \texttt{remoteOr()} + \texttt{localStorage} & Works before the backend has user endpoints \\
-    Map & Leaflet + OpenStreetMap & Free, no key, enough for markers and route lines \\
-    Styling & Tailwind CSS~4 & Shared design tokens, custom identity \\
-    Motion & motion, Lenis & Transitions that respect reduced-motion settings \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+% \begin{table}[H]
+%   \centering
+%   \caption{Frontend technology decisions}
+%   \label{tab:fe-summary}
+%   \small
+%   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+%     \toprule
+%     \textbf{Concern} & \textbf{Choice} & \textbf{Main reason} \\
+%     \midrule
+%     Rendering & SPA & Interactive workspace; static hosting \\
+%     Framework and language & React~19, TypeScript & Component model, typed trip and API models \\
+%     Build & Vite~8 & Fast development server, static production build \\
+%     Routing & React Router & Nested routes, role-based guards \\
+%     Server data & TanStack Query & Cache, loading and error state for every API call \\
+%     Client state & Zustand & Small stores for session, city, live trip and UI state \\
+%     Persistence today & \texttt{remoteOr()} + \texttt{localStorage} & Works before the backend has user endpoints \\
+%     Map & Leaflet + OpenStreetMap & Free, no key, enough for markers and route lines \\
+%     Styling & Tailwind CSS~4 & Shared design tokens, custom identity \\
+%     Motion & motion, Lenis & Transitions that respect reduced-motion settings \\
+%     \bottomrule
+%   \end{tabularx}
+% \end{table}
 
 \subsubsection{Backend Architecture}
 
@@ -547,9 +547,10 @@ PostgreSQL is currently the most advanced open-source object-relational database
 \end{itemize}
 
 \subparagraph{Comparison of PostgreSQL with other technologies:}
-Table below compares PostgreSQL with MySQL, MongoDB, and SQLite in terms of data model, performance, reliability, security, and scalability.
+Table~\ref{tab:dbms_comparison} compares PostgreSQL with MySQL, MongoDB, and SQLite in terms of data model, performance, reliability, security, and scalability.
 
 \begin{table}[H]
+\caption{Comparison of performance, architecture, and security between PostgreSQL and other database management systems}
 \label{tab:dbms_comparison}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}p{2.2cm}YYYY@{}}
@@ -563,14 +564,13 @@ Security & \textbf{High}: supports Row-Level Security (RLS) and strong SCRAM-SHA
 Scalability & \textbf{High}: manages large datasets well through partitioning and optimized indexing \cite{pg_docs}. & Moderate: replication is easy to set up for read scaling, but sharding is more complex than in NoSQL systems. & High: designed for automatic sharding, making horizontal scaling very easy. & Low: a local database with essentially no distributed scaling capability. \\
 \bottomrule
 \end{tabularx}
-\caption{Comparison of performance, architecture, and security between PostgreSQL and other database management systems}
 \end{table}
 
-\paragraph{Data Layer and Geospatial Infrastructure}
+\paragraph{Data Layer and Semantic Retrieval}
 
-\subparagraph{PostgreSQL with PostGIS}
+\subparagraph{PostgreSQL as the Primary Database}
 
-Journie stores strongly related entities such as users, trips, itinerary days, itinerary items, POIs, categories, opening-hour records, costs, and preferences. A relational database is therefore a natural primary store. PostgreSQL is selected as the database engine, while PostGIS provides spatial types, indexes, and geographic functions. For example, \texttt{ST\_DWithin} can test whether geometries or geographies fall within a specified distance and can make use of spatial indexes \cite{postgis_dwithin,postgis_indexes}.
+Journie stores strongly related entities such as users, trips, itinerary days, itinerary items, POIs, categories, opening-hour records, costs, and preferences. A relational database is therefore a natural primary store. PostgreSQL is selected as the database engine, and its pgvector extension adds the vector type and similarity search needed for semantic retrieval. The location of each POI is stored as plain latitude and longitude columns, because road distances come from OSRM and the straight-line fallback is computed by the backend. Table~\ref{tab:database_comparison} compares PostgreSQL with two alternatives.
 
 \begin{table}[H]
 
@@ -579,22 +579,22 @@ Journie stores strongly related entities such as users, trips, itinerary days, i
 \small
 \begin{tabularx}{\textwidth}{@{}p{3.1cm}YYY@{}}
 \toprule
-\textbf{Criterion} & \textbf{PostgreSQL} & \textbf{MySQL Spatial} & \textbf{MongoDB GeoJSON} \\
+\textbf{Criterion} & \textbf{PostgreSQL} & \textbf{MySQL} & \textbf{MongoDB} \\
 \midrule
 Relational trip/itinerary model & \textbf{Strong} & Strong & Moderate; document modeling is flexible but less natural for some relational constraints \\
-Geospatial ecosystem & \textbf{Very strong}: mature PostGIS functions and indexes & Strong for common spatial operations & Strong for common geospatial queries \\
+Vector similarity search & \textbf{Strong}: pgvector stores embeddings beside the relational data and queries them in SQL & Limited: less mature than pgvector & Strong, through the separate Atlas Vector Search feature \\
 Transactional consistency & \textbf{Strong} & Strong & Strong, including multi-document transactions when required \\
-Fit for mixed relational + spatial workload & \textbf{Excellent} & Good & Good where document flexibility is a higher priority \\
+Fit for mixed relational + semantic workload & \textbf{Excellent} & Moderate & Good where document flexibility is a higher priority \\
 Operational complexity & Single primary database & Single primary database & Single primary database \\
 \textbf{Decision} & \textbf{Selected} & Viable alternative & Not selected for the core relational model \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subparagraph{pgvector as an Semantic-Retrieval Extension}
-Initial recommendation can be implemented with structured attributes such as category preferences, price fit, popularity, and distance. If later experiments show that semantic embeddings improve candidate retrieval, pgvector allows vector representations to remain inside PostgreSQL rather than introducing a separate vector database. pgvector supports exact and approximate nearest-neighbor search, including HNSW and IVFFlat indexes \cite{pgvector_readme}.
+\subparagraph{pgvector for Semantic Retrieval}
+Most requests are matched through structured attributes such as categories and keywords. Free-text wishes that no structured rule covers are matched by meaning: each POI description is represented by a 768-dimensional embedding, and the places whose embeddings are closest to that of the wish are retrieved. pgvector keeps these embeddings in the same PostgreSQL table as the other POI attributes, so no separate vector database has to be deployed or synchronized. It supports exact and approximate nearest-neighbor search, the latter through HNSW and IVFFlat indexes \cite{pgvector_readme}.
 
-For vectors $\mathbf{v}_u$ and $\mathbf{v}_p$, cosine similarity is defined as
+For the embedding $\mathbf{v}_u$ of a user wish and the embedding $\mathbf{v}_p$ of a place, cosine similarity is defined as
 
 \begin{equation}
 \operatorname{CosSim}(u,p)=
@@ -608,20 +608,20 @@ while cosine distance is
 \operatorname{CosDist}(u,p)=1-\operatorname{CosSim}(u,p).
 \end{equation}
 
-Approximate vector indexes should not be presented as cost-free metadata filtering. pgvector documents that filtering with approximate indexes can require iterative scans, partial indexes, or partitioning depending on selectivity \cite{pgvector_filtering}. Therefore, pgvector is retained as an optional extension rather than a required component of the initial architecture.
+Journie uses exact search, which is the default behaviour of pgvector and returns the true nearest neighbours. An approximate index would be faster on a large data set, but it may miss relevant places, and combining it with filters can require iterative scans, partial indexes, or partitioning \cite{pgvector_filtering}. Such an index can be added later if the number of POIs grows considerably.
 
-\paragraph{Caching and Background Processing}
+% \paragraph{Caching and Background Processing}
 
-\subparagraph{Redis as an Optional Scaling Extension}
+% \subparagraph{Redis as an Optional Scaling Extension}
 
-Redis is \textbf{not required for the initial MVP}. It becomes useful when multiple backend instances need a shared cache, when repeated route matrices should be reused across requests, or when long-running optimization jobs need shared temporary state. Until those conditions appear, introducing Redis would increase deployment complexity without proving a concrete benefit.
+% Redis is \textbf{not required for the initial MVP}. It becomes useful when multiple backend instances need a shared cache, when repeated route matrices should be reused across requests, or when long-running optimization jobs need shared temporary state. Until those conditions appear, introducing Redis would increase deployment complexity without proving a concrete benefit.
 
-A future production topology may use Redis for:
-\begin{itemize}
-    \item route-matrix and frequently accessed external-response caching;
-    \item distributed job state for long-running optimization requests;
-    \item short-lived coordination data that should not be persisted as core relational records.
-\end{itemize}
+% A future production topology may use Redis for:
+% \begin{itemize}
+%     \item route-matrix and frequently accessed external-response caching;
+%     \item distributed job state for long-running optimization requests;
+%     \item short-lived coordination data that should not be persisted as core relational records.
+% \end{itemize}
 
 \subsubsection{Storage Service}
 
@@ -668,7 +668,7 @@ The choice of acquisition technology follows six requirements:
 \paragraph{Acquisition Approaches}
 Table~\ref{tab:crawl-approaches} compares the three ways to obtain place data.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Comparison of data acquisition approaches}
   \label{tab:crawl-approaches}
@@ -698,7 +698,7 @@ through a paid third-party API (ZioMap), and Google content is not copied into d
 \paragraph{Sources and Their Roles}
 Table~\ref{tab:crawl-sources} lists the sources and what each contributes.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Data sources used to build the place catalogue}
   \label{tab:crawl-sources}
@@ -789,33 +789,18 @@ reviewed against these terms, or fetched on demand, before a public release.
 \endfoot
 Frontend architecture & Single Page Application & Selected & Best fit for the interactive itinerary-planning workspace. \\
 Frontend framework & React + TypeScript + Vite & Selected & Stateful UI, strong typing, simple static deployment, fast development workflow. \\
-Server-state synchronization & TanStack Query & Selected & Dedicated asynchronous query/cache model for FastAPI resources. \\
-Local UI state & Zustand & Selected & Lightweight transient state for planner interactions. \\
+% Server-state synchronization & TanStack Query & Selected & Dedicated asynchronous query/cache model for FastAPI resources. \\
+% Local UI state & Zustand & Selected & Lightweight transient state for planner interactions. \\
 Backend API & Python + FastAPI & Selected & Direct integration with Python optimization/data tooling and typed API validation. \\
-Primary database & PostgreSQL + PostGIS & Selected & Relational consistency plus mature spatial querying and indexing. \\
+Primary database & PostgreSQL & Selected & Keeps related data consistent and supports keyword, approximate-name and semantic search in one database. \\
 Recommendation & Weighted content-based scoring & Selected baseline & Explainable and does not require historical interaction data. \\
-Semantic vector retrieval & pgvector & Optional & Add only if embedding experiments materially improve candidate retrieval. \\
+Semantic vector retrieval & pgvector & Selected & Matches free-text wishes to place descriptions inside PostgreSQL, without a separate vector database. \\
 Routing & OSRM (self-hosted) & Selected MVP & Direct route-matrix support and no per-request provider charge. \\
-Constraint optimization & Google OR-Tools CP-SAT & Selected & Explicit discrete constraints, solver statuses, and configurable objective optimization. \\
+% Constraint optimization & Google OR-Tools CP-SAT & Selected & Explicit discrete constraints, solver statuses, and configurable objective optimization. \\
 LLM/NLP & Gemini API via provider abstraction & Selected implementation & Structured intent extraction and explanation without assigning feasibility to the LLM. \\
 Distributed cache/job state & Redis & Optional & Introduce when shared caching or background-job coordination becomes necessary. \\
 \end{xltabular}
 \endgroup
-
-\subsubsection{Key Trade-offs and Limitations}
-
-The selected stack deliberately favors a maintainable thesis/MVP architecture over maximum production complexity. The main limitations are:
-
-\begin{itemize}
-    \item A client-rendered SPA offers less built-in SEO support than SSR/SSG; public content pages can be separated later if necessary.
-    \item A default OSRM deployment does not supply live traffic data, so route durations remain estimates.
-    \item CP-SAT performance depends on the actual mathematical formulation and instance size; performance claims should be established through project benchmarks rather than assumed in advance.
-    \item Weighted recommendation is intentionally simple and may not capture nuanced semantic preferences; embeddings can be tested later through the optional pgvector path.
-    \item Hosted LLM behavior and model versions can change, so the provider must remain isolated from core domain and optimization logic.
-    \item Redis and vector search are excluded from the mandatory MVP until measured requirements justify their operational cost.
-\end{itemize}
-
-These trade-offs are acceptable because Journie's primary research contribution is the integration of preference-aware candidate selection with constraint-aware itinerary optimization under real-world travel constraints.
 
 \begingroup
 \setlength{\emergencystretch}{3em}% avoid overfull lines caused by long code names
@@ -826,7 +811,7 @@ These trade-offs are acceptable because Journie's primary research contribution 
 \paragraph{Architecture Comparison}
 \label{sec:design-architecture}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Comparison of candidate architectural styles for Journie}
 \label{tab:arch-compare}
@@ -921,7 +906,7 @@ Gemini adapter, the connection pool and the OSRM client is shared by all modules
 \begin{landscape}
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=1\textheight,keepaspectratio]{Images/architecture.png}
+\includegraphics[width=\linewidth,height=0.92\textheight,keepaspectratio]{Images/architecture.png}
 \caption{Overall architecture of the Journie system}
 \label{fig:architecture}
 \end{figure}
@@ -1455,7 +1440,7 @@ with the \guillemotleft module\guillemotright{} stereotype. The main groups are:
 To meet the requirements of the system, the team considered two technical approaches for the
 AI component (Table~\ref{tab:ai-approach}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Comparison of two approaches to building the AI model}
 \label{tab:ai-approach}
@@ -1508,7 +1493,7 @@ With the AaaS approach, the selected AI model must meet two requirements of Jour
 Journie uses AI only where language must be understood, and deterministic algorithms where
 facts must be correct. Table~\ref{tab:ai-roles} shows how the tasks are divided.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Division of tasks between AI models and deterministic components}
 \label{tab:ai-roles}
@@ -1543,7 +1528,7 @@ per request, because \code{/chat} is called for every new planning request.
 (4) Embeddings in the same ecosystem, so that one API key and one client serve both tasks.
 Table~\ref{tab:ai-models} lists the selected configuration, as defined by \code{Settings}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Selected AI models and their configuration}
 \label{tab:ai-models}
@@ -1595,7 +1580,7 @@ values and a schema-valid output. \emph{Instruction handling}: correct reading o
 dates, hard and soft wording and conflicts. \emph{Efficiency}: few output tokens and low
 latency. Table~\ref{tab:prompt-techniques} summarises the assessment.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Assessment of prompting techniques for constraint extraction}
 \label{tab:prompt-techniques}
@@ -1628,7 +1613,7 @@ The system prompt is composed of five ordered blocks
 (Table~\ref{tab:prompt-blocks}). Only the reference date changes between requests, and the
 user text is sent separately as untrusted data.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Blocks of the \texttt{semantic-v3} system prompt}
 \label{tab:prompt-blocks}
@@ -1661,7 +1646,7 @@ user text is sent separately as untrusted data.
 A generative model is non-deterministic even at temperature~0, so its output is never used
 directly. Figure~\ref{fig:chat-pipeline} shows the four control stages.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[node distance=5mm]
@@ -1724,7 +1709,7 @@ therefore not used for ranking: it cannot guarantee (3) and (4), and it would ad
 latency to every page. Generative AI enters only through embeddings, for wishes that no
 structured rule covers. Figure~\ref{fig:retrieval-model} shows the components.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -1762,7 +1747,7 @@ in Table~\ref{tab:name-thresholds}. A resolved must-visit name becomes a \emph{p
 a preferred name receives a ranking bonus and an avoided name is excluded together with every
 branch that shares its exact name.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Classification of name lookups}
 \label{tab:name-thresholds}
@@ -1855,7 +1840,7 @@ seed shows other, equally relevant places. A place the traveller named as prefer
 fixed bonus of $0.25$. Static popularity (tier, Michelin) has weight~0 in the score, because
 with any constant bonus, famous places took the top of every list during tuning.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Evidence and strength weights of the match score}
 \label{tab:match-weights}
@@ -1892,7 +1877,7 @@ Retrieval is evaluated offline on 35 hand-written gold extractions (\code{eval/q
 so the failures measured here are retrieval failures, not LLM failures
 (Table~\ref{tab:retrieval-eval}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Retrieval evaluation on hand-written gold extractions (35 cases)}
 \label{tab:retrieval-eval}
@@ -1931,7 +1916,7 @@ must-visit and avoided places, starting location) and spatial data on the candid
 and the travel leg from the previous stop. Places that cannot be scheduled are listed with a
 reason.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Hard and soft constraints of itinerary generation}
 \label{tab:flow-constraints}
@@ -2004,7 +1989,7 @@ The flow has five stages:
     \code{/routing} without pins splits and schedules in one step (``plan everything'').
 \end{enumerate}
 
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{Images/sequence.png}
 \caption{Sequence diagram of the itinerary generation flow}
@@ -2068,7 +2053,7 @@ fullest and emptiest day exceeds the tolerance of 15 points. \emph{Unevenness} i
 squared deviations from the mean load. It is counted only when the tolerance is exceeded, so
 within the tolerance shorter travel decides.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Soft travel rules (\texttt{rules.yaml}, version \texttt{rules-v1})}
 \label{tab:routing-rules}
@@ -2087,7 +2072,7 @@ within the tolerance shorter travel decides.
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Typical visit duration per category (\texttt{visit\_minutes.yaml}, excerpt)}
 \label{tab:visit-minutes}
@@ -2129,7 +2114,7 @@ ILS is followed by a balancing local search (Algorithm~\ref{alg:routing}).
     the clock means the same request returns the same plan however busy the server is.
 \end{itemize}
 \newpage
-\begin{algorithm}[htbp]
+\begin{algorithm}[H]
 \caption{Itinerary routing (\code{routing.service.solve})}
 \label{alg:routing}
 \begin{algorithmic}[1]
@@ -2168,7 +2153,7 @@ every node is feasible. Both solvers returned only feasible solutions. Journie u
 real trips usually contain more selected places than the days allow. ILS also adds no native
 dependency to the deployed application: OR-Tools is installed only for the benchmark.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{TOPTW benchmark: ILS vs.\ OR-Tools (average gap to the best known score, lower is better)}
 \label{tab:solver-bench}
@@ -2352,7 +2337,7 @@ surfaces and golden buttons for the main action of each screen. Colours and font
 the darker ``ink'' variants of the accent colours are used to keep the contrast high. The application has a day and a night
 theme, chosen from the time of day or set by the user, and the night theme keeps the same contrast rules.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Main design tokens of the Journie interface}
   \label{tab:ui-tokens}
@@ -2387,7 +2372,7 @@ example suggesting breakfast in the morning) and keeps the user company on loadi
 The landing page (Figure~\ref{fig:ui-landing}) introduces the product in one sentence, shows a real destination photo with its
 coordinates and the next morning's weather, and offers two actions: open a sample itinerary or read how Journie works.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-landing.jpg}
   \caption{Landing page}
@@ -2399,7 +2384,7 @@ After signing in, the traveller lands on a dashboard (Figure~\ref{fig:ui-dashboa
 free-text box (``One day in Saigon, museums and pho\ldots''), so a new plan can be started from the first screen. Below it
 are the next trip with a button to open it, totals of trips, stops and kilometres planned, and a row of suggested places.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-dashboard.jpg}
   \caption{Traveller dashboard}
@@ -2416,7 +2401,7 @@ right show what can be written. After the request is sent, the constraints read 
 any place is chosen (Section~\ref{sec:design-flow}); a value the traveller changes in the form wins over the same value read
 from the text.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-planner.jpg}
   \caption{Trip planner: start options, trip form and example wishes}
@@ -2439,7 +2424,7 @@ Until the traveller presses \emph{Create schedule}, the trip shows only the plac
 routing service and fills in times and travel legs (the button becomes \emph{Schedule again}). A note states that times are
 estimates, and places that could not be scheduled are listed with their reason.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-trip.jpg}
   \caption{Itinerary workspace: day timeline, map and editing panel}
@@ -2452,7 +2437,7 @@ suggestions sits above a filter card: the city, the kind of place (culture, food
 price level, a rain-proof filter and a sort order (best match, top picks, lowest price, nearest). Results appear as photo
 ``postcards'' or on a map; each can be saved, added to a set, and the whole result can be saved as a set in one click.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-discover.jpg}
   \caption{Discover page with filters}
@@ -2465,7 +2450,7 @@ combines a search field, status and role filters and a table with each account's
 activity, with actions to block or delete. Where a feature currently keeps its data in the browser because the backend has no
 endpoint for it yet, the page says so in a short note under the table.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \uiscreenshot{ui-admin-users.jpg}
   \caption{Administrator back office: user management}
@@ -2514,7 +2499,7 @@ The backend exposes a RESTful JSON API over HTTPS, designed around the following
 Table~\ref{tab:api-endpoints} lists the endpoints.
 The base URL of the deployed API is \url{https://journie-api.duckdns.org}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Endpoints of the Journie API}
 \label{tab:api-endpoints}
@@ -2541,7 +2526,7 @@ The base URL of the deployed API is \url{https://journie-api.duckdns.org}.
 \paragraph{POST /chat.}
 Converts one travel request into constraints (Section~\ref{sec:design-ai-chat}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{\texttt{POST /chat}: request and response}
 \label{tab:api-chat}
@@ -2566,9 +2551,10 @@ Converts one travel request into constraints (Section~\ref{sec:design-ai-chat}).
 \end{tabularx}
 \end{table}
 
+\noindent\begin{minipage}{\linewidth} % Giữ khung code nguyên vẹn, đúng vị trí
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize, frame=single, rulecolor=\color{gray!50},
   backgroundcolor=\color{gray!5}, breaklines=true, columns=fullflexible,
-  caption={Illustrative call to \texttt{POST /chat} (shortened)}, label={lst:api-chat}, float=htbp]
+  caption={Illustrative call to \texttt{POST /chat} (shortened)}, label={lst:api-chat}]
 POST /chat
 { "text": "Sai Gon 2 ngay tu 2026-11-21, toi da 3tr, thich ca phe va pho,
            nhat dinh phai ghe Dinh Doc Lap" }
@@ -2584,15 +2570,16 @@ POST /chat
   "meta": { "model": "gemini-3.5-flash-lite", "prompt_version": "semantic-v3",
             "processing_version": "repair-v3", "latency_ms": ..., ... } }
 \end{lstlisting}
+\end{minipage}
 % TODO: replace with a real response captured from the deployed API.
-\newpage
+
 \paragraph{POST /retrieval.}
 Finds places in Ho Chi Minh City for an extraction (Section~\ref{sec:design-ai-retrieval}).
 Other destinations return \code{status = unsupported_destination}, and an all-empty extraction
 (e.g.\ after an instruction attack) returns \code{status = empty_extraction}; both are
 \code{200} responses with empty lists.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{\texttt{POST /retrieval}: request and response}
 \label{tab:api-retrieval}
@@ -2631,7 +2618,7 @@ card. Coordinates, category and opening hours always come from the database, so 
 alter the facts used for planning. Datetimes without a UTC offset are read as
 Asia/Ho\_Chi\_Minh time.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{\texttt{POST /routing} and \texttt{POST /routing/days}: request and responses}
 \label{tab:api-routing}
@@ -2676,7 +2663,7 @@ Asia/Ho\_Chi\_Minh time.
 Table~\ref{tab:api-limits} lists the limits checked by the contract models. Violations return
 \code{422} with FastAPI's standard validation body.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Input limits of the API}
 \label{tab:api-limits}
@@ -2695,12 +2682,11 @@ Table~\ref{tab:api-limits} lists the limits checked by the contract models. Viol
 \bottomrule
 \end{tabularx}
 \end{table}
-\newpage
 \paragraph{Error responses.}
 Table~\ref{tab:api-errors} lists the application errors. A client branches on \code{type} and
 shows \code{detail} only for diagnosis.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Application errors (\texttt{application/problem+json})}
 \label{tab:api-errors}
@@ -2748,3 +2734,76 @@ all POST & 422 & (FastAPI validation body) & Invalid body or limit exceeded; fix
 
 
 \endgroup
+
+\subsubsection{Test Case Design}
+\label{sec:design-testcases}
+
+To ensure software quality and optimize the number of test scenarios, the team applied the following black-box testing techniques:
+\begin{itemize}
+  \item \textbf{Use-case testing:} Test cases are built from real usage scenarios, ensuring that the main functions of the system work as expected in practical situations.
+  \item \textbf{Equivalence Partitioning (ECP):} Reduces the number of test cases needed by dividing the input data into equivalence classes. If one value in a class works correctly, the other values in the same class are assumed to work correctly as well.
+  \item \textbf{Boundary Value Analysis (BVA):} Focuses on testing values at the boundaries of the equivalence classes, because errors often occur at these points.
+\end{itemize}
+
+The test scenarios are built to cover all business flows, from basic to advanced. Each test case is designed in detail, including the input data and the expected result. This helps ensure consistency during testing and makes the results easy to track. Table~\ref{tab:tc-m1} presents the test cases for Module~1, based on the use cases in Figure~\ref{fig:itinerary_recommendation}.
+
+\begin{testcases}{Detailed test cases for Module 1: Itinerary Recommendation}{tab:tc-m1}
+\tc{TC-M1-01}{1.1}{Get recommendations successfully}
+  {- Destination: Ho Chi Minh City \newline - Duration: 2 days \newline - Budget: 3,000,000 VND \newline - Interests: coffee, museums}
+  {The system displays a ranked list of POIs matching the request, each with the reason it was suggested.}
+\tc{TC-M1-02}{1.2}{Extract requirements successfully}
+  {``2 days in Saigon, budget 3 million, I like coffee''}
+  {The structured requirements contain the destination Ho Chi Minh City, 2 days, a budget of 3,000,000 VND and the interest ``coffee''.}
+\tc{TC-M1-03}{1.3}{No POI satisfies the requirements}
+  {An interest that matches no POI in the city}
+  {The system returns an empty list and displays ``No suitable places were found''.}
+\tc{TC-M1-04}{1.4}{View POI details successfully}
+  {An existing POI}
+  {The system displays the name, category, address, opening hours, rating, description, images and map location.}
+\tc{TC-M1-05}{1.5}{Report a POI successfully}
+  {- Type: closed \newline - Description: ``Closed since last month''}
+  {The report is stored with the status ``open'' and the system displays ``Thank you for your report''.}
+\tc{TC-M1-06}{1.6}{Save recommended POIs as a set}
+  {Set name: ``Weekend coffee''}
+  {The system displays ``POI set saved successfully'' and the set appears in the POI set list.}
+\tc{TC-M1-07}{1.7}{View the general POI list}
+  {Destination: Ho Chi Minh City}
+  {The system displays the POIs of the city as cards with name, category, rating and image.}
+\tc{TC-M1-08}{1.8}{Search with no matching result}
+  {A keyword and a category that no POI matches together}
+  {The system displays ``No places match your search''.}
+\tc{TC-M1-09}{1.9}{Filter POIs by category}
+  {Category: café}
+  {Only POIs of the selected category are displayed. ``Clear filter'' shows all POIs again.}
+\tc{TC-M1-10}{1.10}{Search by a misspelled name}
+  {Keyword: ``Ben Thanh Maket''}
+  {Ben Thanh Market appears in the results, which are ranked by similarity.}
+\tc{TC-M1-11}{1.11}{View the POI set list}
+  {An account with two POI sets}
+  {The system displays both sets with name, number of POIs and creation time.}
+\tc{TC-M1-12}{1.12}{Delete a POI set successfully}
+  {N/A}
+  {The system asks for confirmation. After the user confirms, the set is removed from the list.}
+\tc{TC-M1-13}{1.13}{Create a set with a name at the maximum length}
+  {Set name: 60 characters}
+  {The set is created and displayed.}
+\tc{TC-M1-14}{1.14}{Create a POI set by hand}
+  {Three POIs}
+  {The set is saved and displayed with three POIs.}
+\tc{TC-M1-15}{1.15}{Add a POI to a set successfully}
+  {A POI that is not in the set}
+  {The POI is added and the number of POIs increases by one.}
+\tc{TC-M1-16}{1.16}{Choose a POI from the search results}
+  {- One POI \newline - Target set: ``Weekend coffee''}
+  {The POI is added to the chosen set and the system displays ``Added to set''.}
+\end{testcases}
+
+The test cases for the remaining modules, with their input data and expected results, are presented in the appendices below:
+\begin{itemize}
+  \item Detailed test cases for Module 2: Itinerary Management (Appendix~\ref{app:tc-m2}, Table~\ref{tab:tc-m2})
+  \item Detailed test cases for Module 3: Itinerary Monitoring (Appendix~\ref{app:tc-m3}, Table~\ref{tab:tc-m3})
+  \item Detailed test cases for Module 4: Data Analytics (Appendix~\ref{app:tc-m4}, Table~\ref{tab:tc-m4})
+  \item Detailed test cases for Module 5: User Management (Appendix~\ref{app:tc-m5}, Table~\ref{tab:tc-m5})
+  \item Detailed test cases for Module 6: System Administration (Appendix~\ref{app:tc-m6}, Table~\ref{tab:tc-m6})
+  \item Detailed test cases for Module 7: System Authentication (Appendix~\ref{app:tc-m7}, Table~\ref{tab:tc-m7})
+\end{itemize}
