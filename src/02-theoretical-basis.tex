@@ -1,12 +1,12 @@
 % !TeX root = ../main.tex
-\section{Theoretical Basis}
+\section{Theoretical Foundation}
 
 
 
 \subsection{Structure of the Tourism and Travel Industry}
 
 \subsubsection{Definitions and Basic Characteristics of the Tourism and Travel Industry}
-According to Clause 1, Article 3 of the Tourism Law 2017, "Tourism" refers to activities related to people's trips outside their regular residence for a period of no more than 01 continuous year to satisfy needs for sightseeing, leisure, entertainment, learning, exploring tourism resources, or combining with other lawful purposes\cite{LuatDuLich2017}. Tourism service business is a part of tourism activities aimed at meeting the needs of tourists during their participation, with characteristics such as:
+According to Clause 1, Article 3 of the Tourism Law 2017, ``Tourism'' refers to activities related to people's trips outside their regular residence for a period of no more than one continuous year to satisfy needs for sightseeing, leisure, entertainment, learning, exploring tourism resources, or combining with other lawful purposes~\cite{LuatDuLich2017}. Tourism service business is a part of tourism activities aimed at meeting the needs of tourists during their participation, with characteristics such as:
 \begin{itemize}
     \item \textit{High comprehensiveness and interconnectedness:} Tourist satisfaction is the cumulative result of the entire journey. Just one poor service link, such as a late driver or an unclean room, can cause the whole tour experience to be rated negatively.
     \item \textit{Intangibility and perishability:} Tourism services are strictly time-dependent. An empty homestay room tonight or an unoccupied seat on a tour bus will permanently lose revenue with no way to make up for it.
@@ -14,10 +14,10 @@ According to Clause 1, Article 3 of the Tourism Law 2017, "Tourism" refers to ac
     \item \textit{Sensitivity to external factors:} The tourism industry is directly and rapidly affected by changes in natural disasters, weather, epidemics, or visa entry/exit policies.
 \end{itemize}
 
-\subsubsection{Popular Type of Business Models}
-Viewing tourism through an economic lens reveals diverse models that shape how travel industries operate and generate value\cite{mo_hinh_du_lich}.
+\subsubsection{Popular Types of Business Models}
+Viewing tourism through an economic lens reveals diverse models that shape how travel industries operate and generate value~\cite{mo_hinh_du_lich}.
 \begin{enumerate}
-    \item Travel service and tour operation business: First, travel in a broad sense means moving a person from one place to another. In a business sense, as defined in Article 3 of the Tourism Law 2017, travel service business is the creation, sale, and execution of part or all of a tour program for tourists\cite{LuatDuLich2017}. Compared to this, tourism has a broader meaning including travel, accommodation, food, shopping, etc. Regarding the structure of travel services, there are two key components\cite{mo_hinh_du_lich}:
+    \item Travel service and tour operation business: First, travel in a broad sense means moving a person from one place to another. In a business sense, as defined in Article 3 of the Tourism Law 2017, travel service business is the creation, sale, and execution of part or all of a tour program for tourists~\cite{LuatDuLich2017}. Compared to this, tourism has a broader meaning including travel, accommodation, food, shopping, etc. Regarding the structure of travel services, there are two key components~\cite{mo_hinh_du_lich}:
     \begin{itemize}
         \item Tour Operator: Directly surveys routes and destinations, negotiates room and ticket prices with suppliers, builds detailed itineraries, and directly organizes tours for customers.
         \item Travel Agency: Intermediate agencies that help connect Tour Operator products with customers. These agencies usually earn profit through commission and service fees.
@@ -101,12 +101,12 @@ Semantic retrieval can complement classical recommendation when user requirement
 
 This candidate-retrieval stage should not be confused with itinerary optimization. A high semantic-similarity score indicates relevance, but it does not establish temporal or budget feasibility. The final itinerary must still be validated against the hard constraints handled by the optimization layer.
 
-\subsubsection{Artificial Intelligence (AI) and Machine Learning (ML)}
+\subsubsection{Artificial Intelligence and Machine Learning}
 % TODO: to be written
-AI/ML is the core technology that enables Journie to learn from data, support users in many functions as:
+AI/ML is the core technology that enables Journie to learn from data and support users in many functions, such as:
 \begin{itemize}
-    \item Tourism Data Analysis: AI/ML can help analyze data from users activities to understand their preferences, habits and interests. Providing the personalized recommendations.
-    \item Itinerary Optimization problem: AI/ML can help optimize the Tourist Itinerary qualifying the constraints of time, budget, interests and external factors involving weather, traffic or events...
+    \item Tourism Data Analysis: AI/ML can help analyze data from users' activities to understand their preferences, habits and interests, and to provide personalized recommendations.
+    \item Itinerary Optimization: AI/ML can help optimize a tourist itinerary that satisfies constraints on time, budget and interests, as well as external factors such as weather, traffic or events.
 \end{itemize}
 
 \subsubsection{Large Language Models and Retrieval-Augmented Generation}
@@ -179,35 +179,9 @@ The term \emph{team} comes from the original setting, in which each member of a 
     \item \textbf{Routes} are the trip days, each with its own start and end time.
 \end{itemize}
 
-Let node \(0\) be the starting location, \(P = \{1,\dots,n\}\) the set of POIs, and \(m\) the number of days. Each POI \(i\) has a score \(s_i\), a visit duration \(\tau_i\), and a time window \([a_i, b_i]\) in which the visit may start. The travel time from \(i\) to \(j\) is \(t_{ij}\), and day \(d\) is available during \([B_d, E_d]\). A solution is a set of tours \(T_1,\dots,T_m\), one per day, where \(T_d = (i_1,\dots,i_{k_d})\) is an ordered list of POIs. The objective is to maximize the total score over all days:
+A solution assigns an ordered list of POIs to each day so that the total score over all days is as high as possible. Each POI is visited at most once during the whole trip. Within a day, the arrival time at a POI depends on the previous stops, their visit durations and the travel time between them. A traveler who arrives before the time window opens has to wait, and a visit cannot start after the window closes. Every day must also end back at the starting location before the available time runs out.
 
-\begin{equation}
-    \max \sum_{d=1}^{m}\sum_{i \in T_d} s_i.
-    \label{eq:toptw-objective}
-\end{equation}
-
-\noindent Each POI is visited at most once during the whole trip, so no two days share a POI:
-
-\begin{equation}
-    T_d \cap T_{d'} = \emptyset, \qquad \forall\, d \neq d'.
-    \label{eq:toptw-once}
-\end{equation}
-
-\noindent Within a day, the arrival time \(A_i\) and the visit start time \(S_i\) follow from the previous stop. A traveler who arrives before the window opens has to wait, and a visit cannot start after the window closes:
-
-\begin{align}
-    A_{i_1} &= B_d + t_{0 i_1}, \qquad A_{i_{j+1}} = S_{i_j} + \tau_{i_j} + t_{i_j i_{j+1}}, \label{eq:toptw-arrival}\\
-    S_i &= \max(A_i, a_i) \leq b_i. \label{eq:toptw-window}
-\end{align}
-
-\noindent Finally, every non-empty tour must return to the starting location before the day ends:
-
-\begin{equation}
-    S_{i_{k_d}} + \tau_{i_{k_d}} + t_{i_{k_d} 0} \leq E_d.
-    \label{eq:toptw-return}
-\end{equation}
-
-These conditions show why the days cannot be planned independently. The planner must decide at the same time which POIs to visit, on which day, and in which order, because a POI assigned to one day is no longer available to the others. With \(m = 1\), the model reduces to the OPTW. As in the OP, a solution does not have to visit every location, which suits trips where the selected POIs do not all fit in the available time.
+These conditions show why the days cannot be planned independently. The planner must decide at the same time which POIs to visit, on which day, and in which order, because a POI assigned to one day is no longer available to the others. For a trip of one day, the model reduces to the OPTW. As in the OP, a solution does not have to visit every location, which suits trips where the selected POIs do not all fit in the available time.
 
 The OP is NP-hard \cite{vansteenwegen2011orienteering}, and so is the TOPTW, which contains it as a special case. Exact methods can therefore become too slow for interactive use, and heuristics such as Iterated Local Search are used to find good solutions in a short time \cite{vansteenwegen2009ils}. Journie adopts the TOPTW as its routing model. Section~\ref{sec:design-flow} presents the complete model, which allows several time windows per POI and adds must-visit places, soft travel rules and workload balance between days, together with the solving algorithm.
 

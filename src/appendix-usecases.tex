@@ -19,6 +19,7 @@
 \newcommand{\ucexc}[2]{\textbf{#1}\par\nobreak #2\par\smallskip}
 \newcommand{\ucnone}{None.}
 \newcommand{\usecase}[9]{%
+  \needspace{5\baselineskip}% Không để tiêu đề bảng nằm trơ ở cuối trang
   \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{\ucfirstcol}
                     |>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\ucfirstcol-4\tabcolsep-3\arrayrulewidth\relax}|}
     \caption{Use case specification: #2}\label{uc:#1} \\
