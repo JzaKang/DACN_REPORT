@@ -12,3 +12,5 @@ build/
 *.synctex.gz
 *.toc
 *-SAVE-ERROR
+src/sql
+testcase_design
