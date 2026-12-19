@@ -1,0 +1,20 @@
+% !TeX root = ../main.tex
+This appendix lists the complete SQL scripts that create the Journie database on PostgreSQL. The scripts are run in the order below; \code{00_run_all.sql} runs all of them in one transaction.
+
+\subsection{00\_run\_all.sql}
+\lstinputlisting[style=journiesql]{src/sql/00_run_all.sql}
+
+\subsection{01\_create\_tables.sql}
+\lstinputlisting[style=journiesql]{src/sql/01_create_tables.sql}
+
+\subsection{02\_create\_indexes.sql}
+\lstinputlisting[style=journiesql]{src/sql/02_create_indexes.sql}
+
+\subsection{03\_poi\_functions.sql}
+\lstinputlisting[style=journiesql]{src/sql/03_poi_functions.sql}
+
+\subsection{04\_app\_functions.sql}
+\lstinputlisting[style=journiesql]{src/sql/04_app_functions.sql}
+
+\subsection{05\_seed\_reference\_data.sql}
+\lstinputlisting[style=journiesql]{src/sql/05_seed_reference_data.sql}

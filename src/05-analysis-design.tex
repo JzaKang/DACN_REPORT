@@ -1059,329 +1059,7 @@ The physical data model implements the logical schema on PostgreSQL 13 or later 
     \item \textbf{Security.} The \texttt{password\_hash} column stores only an Argon2id/bcrypt hash, never the plain-text password, in line with requirement NFR3.2. Authentication and invitation tokens are stored only as SHA-256 hashes of random values of at least 256 bits, so a leaked database does not expose usable tokens.
 \end{itemize}
 
-Table~\ref{tab:physical_db} lists every table together with the data type and constraints of each column. In the table, PK denotes a primary key and FK denotes a foreign key, followed by the table and column it references and its delete action. ``No FK'' marks a reference to \texttt{pois.id} that is intentionally not declared as a foreign key. Table-level constraints are listed in the row of the first column they involve.
-
-{\small\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\textwidth}{|L{3.0cm}|L{3.1cm}|L{2.9cm}|Y|}
-    \caption{Physical database design} \label{tab:physical_db} \\
-    \hline
-    \textbf{Table name} & \textbf{Attribute name} & \textbf{Data type} & \textbf{Constraints} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Table name} & \textbf{Attribute name} & \textbf{Data type} & \textbf{Constraints} \\
-    \hline
-    \endhead
-    \multicolumn{4}{r}{\textit{Continued on next page...}} \\
-    \endfoot
-    \endlastfoot
-
-    % ---------------- cities ----------------
-    \textbf{cities} & city\_code & TEXT & PK, CHECK lowercase code, e.g.\ 'sai-gon' \\ \cline{2-4}
-    & poi\_city & TEXT & NOT NULL, UNIQUE (value of pois.city) \\ \cline{2-4}
-    & name\_vi & TEXT & NOT NULL \\ \cline{2-4}
-    & name\_en & TEXT & NOT NULL \\ \hline
-
-    % ---------------- users ----------------
-    \textbf{users} & user\_id & UUID & PK, DEFAULT gen\_random\_uuid(); UNIQUE (user\_id, user\_type) \\ \cline{2-4}
-    & first\_name & TEXT & NOT NULL, CHECK length 1--100 \\ \cline{2-4}
-    & sur\_name & TEXT & CHECK length $\leq$ 100 \\ \cline{2-4}
-    & full\_name & TEXT & GENERATED (sur\_name $\|$ ' ' $\|$ first\_name) STORED \\ \cline{2-4}
-    & email & TEXT & NOT NULL, CHECK e-mail format, length $\leq$ 254; UNIQUE INDEX on lower(email) \\ \cline{2-4}
-    & password\_hash & TEXT & NULL only when status IN ('invited', 'blocked') \\ \cline{2-4}
-    & create\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & theme\_mode & TEXT & NOT NULL, DEFAULT 'auto', CHECK IN ('auto', 'light', 'dark') \\ \cline{2-4}
-    & language & TEXT & NOT NULL, DEFAULT 'vi', CHECK IN ('vi', 'en') \\ \cline{2-4}
-    & currency & TEXT & NOT NULL, DEFAULT 'VND', CHECK 3 uppercase letters \\ \cline{2-4}
-    & user\_type & TEXT & NOT NULL, CHECK IN ('traveler', 'admin', 'business\_admin', 'business\_employee') \\ \cline{2-4}
-    & phone & TEXT & CHECK E.164 format \\ \cline{2-4}
-    & status & TEXT & NOT NULL, DEFAULT 'active', CHECK IN ('active', 'blocked', 'invited') \\ \cline{2-4}
-    & avatar\_url & TEXT & CHECK length $\leq$ 2048 \\ \cline{2-4}
-    & pending\_email & TEXT & CHECK length $\leq$ 254 \\ \cline{2-4}
-    & blocked\_reason & TEXT & CHECK length $\leq$ 200 \\ \cline{2-4}
-    & last\_active\_at & TIMESTAMPTZ & \\ \cline{2-4}
-    & updated\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- admins ----------------
-    \textbf{admins} & user\_id & UUID & PK; FK (user\_id, user\_type) $\rightarrow$ users, ON DELETE CASCADE \\ \cline{2-4}
-    & user\_type & TEXT & NOT NULL, DEFAULT 'admin', CHECK = 'admin' \\ \hline
-
-    % ---------------- travelers ----------------
-    \textbf{travelers} & user\_id & UUID & PK; FK (user\_id, user\_type) $\rightarrow$ users, ON DELETE CASCADE \\ \cline{2-4}
-    & user\_type & TEXT & NOT NULL, DEFAULT 'traveler', CHECK = 'traveler' \\ \cline{2-4}
-    & travel\_interest & JSONB & NOT NULL, DEFAULT '\{\}', CHECK JSON object (weight per interest) \\ \cline{2-4}
-    & travel\_style & TEXT & NOT NULL, DEFAULT 'balanced', CHECK IN ('slow', 'balanced', 'fast') \\ \cline{2-4}
-    & about & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 500 \\ \cline{2-4}
-    & transport & TEXT & NOT NULL, DEFAULT 'taxi', CHECK IN ('walk', 'bike', 'taxi') \\ \cline{2-4}
-    & alerts & JSONB & NOT NULL, DEFAULT all alert types on, CHECK JSON object \\ \cline{2-4}
-    & auto\_adjust & BOOLEAN & NOT NULL, DEFAULT TRUE \\ \cline{2-4}
-    & profile\_updated\_at & TIMESTAMPTZ & NULL = profile never saved \\ \hline
-
-    % ---------------- traveler_dietary_restrictions ----------------
-    \textbf{traveler\_dietary\_restrictions} & traveler\_id & UUID & PK, FK $\rightarrow$ travelers(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & dietary\_restriction & TEXT & PK, CHECK length 1--60 \\ \hline
-
-    % ---------------- traveler_saved_pois ----------------
-    \textbf{traveler\_saved\_pois} & traveler\_id & UUID & PK, FK $\rightarrow$ travelers(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & poi\_id & TEXT & PK, No FK, CHECK length 1--80 \\ \cline{2-4}
-    & saved\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- business_admins ----------------
-    \textbf{business\_admins} & user\_id & UUID & PK; FK (user\_id, user\_type) $\rightarrow$ users, ON DELETE CASCADE \\ \cline{2-4}
-    & user\_type & TEXT & NOT NULL, DEFAULT 'business\_admin', CHECK = 'business\_admin' \\ \cline{2-4}
-    & company\_name & TEXT & NOT NULL, CHECK length 1--200 \\ \cline{2-4}
-    & tax\_code & TEXT & CHECK 10 or 13 digits \\ \cline{2-4}
-    & subscription\_type & TEXT & NOT NULL, DEFAULT 'monthly', CHECK IN ('monthly', 'yearly') \\ \cline{2-4}
-    & service\_plan & TEXT & NOT NULL, DEFAULT 'starter', CHECK IN ('starter', 'pro') \\ \cline{2-4}
-    & fax\_no & TEXT & CHECK length $\leq$ 30 \\ \cline{2-4}
-    & address & TEXT & CHECK length $\leq$ 300 \\ \cline{2-4}
-    & admin\_id & UUID & FK $\rightarrow$ admins(user\_id), ON DELETE SET NULL \\ \hline
-
-    % ---------------- business_employees ----------------
-    \textbf{business\_employees} & user\_id & UUID & PK; FK (user\_id, user\_type) $\rightarrow$ users, ON DELETE CASCADE \\ \cline{2-4}
-    & user\_type & TEXT & NOT NULL, DEFAULT 'business\_employee', CHECK = 'business\_employee' \\ \cline{2-4}
-    & joined\_on & DATE & NOT NULL, DEFAULT current\_date \\ \cline{2-4}
-    & emp\_role & TEXT & NOT NULL, DEFAULT 'viewer', CHECK IN ('manager', 'planner', 'viewer') \\ \cline{2-4}
-    & business\_admin\_id & UUID & NOT NULL, FK $\rightarrow$ business\_admins(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & resources & TEXT[] & NOT NULL, DEFAULT '\{\}', CHECK subset of \{dashboard, places, reports, employees\} \\ \hline
-
-    % ---------------- pois ----------------
-    \textbf{pois} & id & TEXT & PK \\ \cline{2-4}
-    & name & TEXT & NOT NULL \\ \cline{2-4}
-    & name\_en & TEXT & \\ \cline{2-4}
-    & kind & TEXT & NOT NULL (display only) \\ \cline{2-4}
-    & category & TEXT & taxonomy top.sub, e.g.\ 'food.cafe' \\ \cline{2-4}
-    & category\_top & TEXT & GENERATED (first part of category) STORED \\ \cline{2-4}
-    & cuisine & TEXT[] & NOT NULL, DEFAULT '\{\}' \\ \cline{2-4}
-    & features & TEXT[] & NOT NULL, DEFAULT '\{\}' \\ \cline{2-4}
-    & michelin & TEXT & \\ \cline{2-4}
-    & latitude & DOUBLE PRECISION & \\ \cline{2-4}
-    & longitude & DOUBLE PRECISION & \\ \cline{2-4}
-    & ward & TEXT & \\ \cline{2-4}
-    & address & TEXT & \\ \cline{2-4}
-    & city & TEXT & matches cities.poi\_city \\ \cline{2-4}
-    & outside\_region & BOOLEAN & NOT NULL, DEFAULT FALSE \\ \cline{2-4}
-    & opening\_hours\_raw & TEXT & \\ \cline{2-4}
-    & opening\_hours & JSONB & parsed weekly hours \\ \cline{2-4}
-    & hours\_confidence & TEXT & \\ \cline{2-4}
-    & hours\_contradicted & BOOLEAN & \\ \cline{2-4}
-    & price\_raw & TEXT & \\ \cline{2-4}
-    & description & TEXT & \\ \cline{2-4}
-    & tier & TEXT & \\ \cline{2-4}
-    & recommended\_by\_count & INTEGER & \\ \cline{2-4}
-    & confidence & DOUBLE PRECISION & data quality score (threshold 0.7) \\ \cline{2-4}
-    & recommendable & BOOLEAN & NOT NULL, DEFAULT TRUE \\ \cline{2-4}
-    & website & TEXT & \\ \cline{2-4}
-    & phone & TEXT & \\ \cline{2-4}
-    & name\_keys & TEXT[] & NOT NULL, DEFAULT '\{\}' (accent-free names) \\ \cline{2-4}
-    & name\_keys\_vi & TEXT[] & NOT NULL, DEFAULT '\{\}' (case-folded names) \\ \cline{2-4}
-    & name\_text & TEXT & NOT NULL, DEFAULT '' \\ \cline{2-4}
-    & name\_lex & TSVECTOR & NOT NULL, DEFAULT '' \\ \cline{2-4}
-    & search\_lex & TSVECTOR & NOT NULL, DEFAULT '' \\ \cline{2-4}
-    & data\_version & TEXT & \\ \cline{2-4}
-    & imported\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & embedding & VECTOR(768) & description embedding \\ \cline{2-4}
-    & embedding\_hash & TEXT & detects rows that need re-embedding \\ \hline
-
-    % ---------------- partners ----------------
-    \textbf{partners} & business\_admin\_id & UUID & PK, FK $\rightarrow$ business\_admins(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & poi\_id & TEXT & PK, No FK, CHECK length 1--80 \\ \cline{2-4}
-    & priority & SMALLINT & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \hline
-
-    % ---------------- auth_tokens ----------------
-    \textbf{auth\_tokens} & user\_id & UUID & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & token\_hash & TEXT & PK, UNIQUE, CHECK length 32--128 \\ \cline{2-4}
-    & token\_type & TEXT & NOT NULL, CHECK IN ('session', 'reset', 'invite', 'email') \\ \cline{2-4}
-    & created\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & expires\_at & TIMESTAMPTZ & NOT NULL, CHECK (expires\_at $>$ created\_at) \\ \cline{2-4}
-    & expires\_duration & INTERVAL & GENERATED (expires\_at $-$ created\_at) STORED \\ \cline{2-4}
-    & is\_used & BOOLEAN & NOT NULL, DEFAULT FALSE \\ \cline{2-4}
-    & used\_at & TIMESTAMPTZ & \\ \cline{2-4}
-    & device\_ip & INET & \\ \cline{2-4}
-    & remember & BOOLEAN & NOT NULL, DEFAULT FALSE \\ \cline{2-4}
-    & email & TEXT & NOT NULL if and only if token\_type = 'email' \\ \hline
-
-    % ---------------- activity_logs ----------------
-    \textbf{activity\_logs} & user\_id & UUID & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE; UNIQUE (user\_id, log\_time, action) \\ \cline{2-4}
-    & log\_no & BIGINT & PK, IDENTITY \\ \cline{2-4}
-    & action & TEXT & NOT NULL, CHECK IN 21 event types (e.g.\ 'trip\_created', 'search', 'login') \\ \cline{2-4}
-    & target & TEXT & CHECK length $\leq$ 200 \\ \cline{2-4}
-    & log\_time & TIMESTAMPTZ & NOT NULL \\ \cline{2-4}
-    & city\_code & TEXT & FK $\rightarrow$ cities(city\_code), ON DELETE SET NULL \\ \cline{2-4}
-    & poi\_id & TEXT & No FK, CHECK length $\leq$ 80 \\ \cline{2-4}
-    & itinerary\_id & TEXT & No FK (log kept after the trip is deleted) \\ \cline{2-4}
-    & extra & JSONB & NOT NULL, DEFAULT '\{\}', CHECK JSON object \\ \cline{2-4}
-    & received\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- system_modules ----------------
-    \textbf{system\_modules} & module\_id & TEXT & PK, CHECK lowercase code \\ \cline{2-4}
-    & module\_name & TEXT & NOT NULL \\ \cline{2-4}
-    & description & TEXT & NOT NULL, DEFAULT '' \\ \cline{2-4}
-    & is\_enabled & BOOLEAN & NOT NULL, DEFAULT TRUE \\ \cline{2-4}
-    & updated\_at & TIMESTAMPTZ & \\ \hline
-
-    % ---------------- configures ----------------
-    \textbf{configures} & admin\_id & UUID & PK, FK $\rightarrow$ admins(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & module\_id & TEXT & PK, FK $\rightarrow$ system\_modules(module\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & updated\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & action & TEXT & NOT NULL, CHECK IN ('enable', 'disable') \\ \hline
-
-    % ---------------- business_ai_models ----------------
-    \textbf{business\_ai\_models} & admin\_id & UUID & PK, FK $\rightarrow$ admins(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & model\_id & BIGINT & PK, IDENTITY, UNIQUE \\ \cline{2-4}
-    & version & TEXT & \\ \cline{2-4}
-    & trained\_at & TIMESTAMPTZ & \\ \cline{2-4}
-    & status & TEXT & NOT NULL, DEFAULT 'queued', CHECK IN ('queued', 'running', 'succeeded', 'failed') \\ \cline{2-4}
-    & policy\_config & JSONB & NOT NULL, DEFAULT '\{\}' \\ \cline{2-4}
-    & progress & REAL & NOT NULL, DEFAULT 0, CHECK 0--1 \\ \cline{2-4}
-    & metrics & JSONB & \\ \cline{2-4}
-    & error & TEXT & \\ \cline{2-4}
-    & started\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- channels ----------------
-    \textbf{channels} & channel\_id & SMALLINT & PK, IDENTITY \\ \cline{2-4}
-    & channel\_type & TEXT & NOT NULL, UNIQUE, CHECK IN ('in\_app', 'email', 'push') \\ \cline{2-4}
-    & channel\_name & TEXT & NOT NULL \\ \cline{2-4}
-    & is\_enabled & BOOLEAN & NOT NULL, DEFAULT TRUE \\ \cline{2-4}
-    & disabled\_reason & TEXT & CHECK IN ('no-mail-server', 'no-push-server') \\ \hline
-
-    % ---------------- incidents ----------------
-    \textbf{incidents} & incident\_id & BIGINT & PK, IDENTITY \\ \cline{2-4}
-    & incident\_type & TEXT & NOT NULL, CHECK IN ('traffic', 'weather', 'closure', 'delay') \\ \cline{2-4}
-    & severity & TEXT & NOT NULL, CHECK IN ('minor', 'major') \\ \cline{2-4}
-    & description & TEXT & CHECK length $\leq$ 500 \\ \cline{2-4}
-    & affected\_area & TEXT & CHECK length $\leq$ 200 \\ \cline{2-4}
-    & city\_code & TEXT & FK $\rightarrow$ cities(city\_code), ON DELETE SET NULL \\ \cline{2-4}
-    & start\_time & TIMESTAMPTZ & NOT NULL \\ \cline{2-4}
-    & end\_time & TIMESTAMPTZ & CHECK (end\_time $>$ start\_time); NULL = still ongoing \\ \cline{2-4}
-    & delay\_minutes & SMALLINT & NOT NULL, DEFAULT 15, CHECK 0--600 \\ \cline{2-4}
-    & until\_minute & SMALLINT & CHECK 0--1439 \\ \cline{2-4}
-    & created\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- incident_affects_poi ----------------
-    \textbf{incident\_affects\_poi} & incident\_id & BIGINT & PK, FK $\rightarrow$ incidents(incident\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & poi\_id & TEXT & PK, No FK, CHECK length 1--80 \\ \hline
-
-    % ---------------- poi_reports ----------------
-    \textbf{poi\_reports} & report\_id & UUID & PK, DEFAULT gen\_random\_uuid() \\ \cline{2-4}
-    & report\_type & TEXT & NOT NULL, CHECK IN ('closed', 'hours', 'address', 'other') \\ \cline{2-4}
-    & content & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 500; non-empty when report\_type = 'other' \\ \cline{2-4}
-    & report\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & review\_status & TEXT & NOT NULL, DEFAULT 'open', CHECK IN ('open', 'resolved') \\ \cline{2-4}
-    & poi\_id & TEXT & NOT NULL, No FK, CHECK length 1--80 \\ \cline{2-4}
-    & user\_id & UUID & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & updated\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & resolved\_at & TIMESTAMPTZ & NOT NULL if and only if review\_status = 'resolved' \\ \cline{2-4}
-    & resolved\_by & UUID & FK $\rightarrow$ admins(user\_id), ON DELETE SET NULL \\ \hline
-
-    % ---------------- poi_sets ----------------
-    \textbf{poi\_sets} & set\_id & UUID & PK, DEFAULT gen\_random\_uuid() \\ \cline{2-4}
-    & set\_name & TEXT & NOT NULL, CHECK trimmed, length 1--60 \\ \cline{2-4}
-    & description & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 300 \\ \cline{2-4}
-    & created\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & updated\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & user\_id & UUID & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & deleted\_at & TIMESTAMPTZ & soft deletion \\ \hline
-
-    % ---------------- poi_set_contains ----------------
-    \textbf{poi\_set\_contains} & set\_id & UUID & PK, FK $\rightarrow$ poi\_sets(set\_id), ON DELETE CASCADE; UNIQUE (set\_id, position) \\ \cline{2-4}
-    & poi\_id & TEXT & PK, No FK, CHECK length 1--80 \\ \cline{2-4}
-    & position & INTEGER & NOT NULL, CHECK $\geq$ 0 \\ \cline{2-4}
-    & added\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \hline
-
-    % ---------------- itineraries ----------------
-    \textbf{itineraries} & itinerary\_id & TEXT & PK, CHECK format 't-' followed by 8--24 characters; CHECK (cloned\_from\_id $\neq$ itinerary\_id) \\ \cline{2-4}
-    & status & TEXT & NOT NULL, DEFAULT 'draft', CHECK IN ('draft', 'upcoming', 'live', 'completed', 'cancelled') \\ \cline{2-4}
-    & start\_date & DATE & \\ \cline{2-4}
-    & end\_date & DATE & CHECK (end\_date $\geq$ start\_date) \\ \cline{2-4}
-    & destination & TEXT & NOT NULL, FK $\rightarrow$ cities(city\_code) \\ \cline{2-4}
-    & request\_context & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 4000 \\ \cline{2-4}
-    & created\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & party\_size & SMALLINT & NOT NULL, DEFAULT 1, CHECK 1--50 \\ \cline{2-4}
-    & vehicle & TEXT & NOT NULL, DEFAULT 'taxi', CHECK IN ('walk', 'bike', 'taxi') \\ \cline{2-4}
-    & user\_id & UUID & NOT NULL, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & cloned\_from\_id & TEXT & FK $\rightarrow$ itineraries(itinerary\_id), ON DELETE SET NULL \\ \cline{2-4}
-    & title & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 120 \\ \cline{2-4}
-    & day\_count & SMALLINT & NOT NULL, CHECK 1--14 \\ \cline{2-4}
-    & day\_start\_minute & SMALLINT & NOT NULL, DEFAULT 480 (08:00), CHECK 0--1439 \\ \cline{2-4}
-    & day\_end\_minute & SMALLINT & NOT NULL, DEFAULT 1260 (21:00), CHECK 0--1439 \\ \cline{2-4}
-    & pace & TEXT & NOT NULL, DEFAULT 'balanced', CHECK IN ('slow', 'balanced', 'fast') \\ \cline{2-4}
-    & budget\_vnd & BIGINT & CHECK $\geq$ 0 \\ \cline{2-4}
-    & version & INTEGER & NOT NULL, DEFAULT 1, CHECK $\geq$ 1 (optimistic locking) \\ \cline{2-4}
-    & extraction & JSONB & request parsed by the AI \\ \cline{2-4}
-    & extra & JSONB & NOT NULL, DEFAULT '\{\}', CHECK JSON object \\ \cline{2-4}
-    & cancelled\_at & TIMESTAMPTZ & NULL unless status = 'cancelled' \\ \cline{2-4}
-    & cancel\_reason & TEXT & CHECK IN ('weather', 'health', 'plans', 'other'); NULL unless status = 'cancelled' \\ \cline{2-4}
-    & share\_token & TEXT & UNIQUE, CHECK length 22--128 \\ \cline{2-4}
-    & shared\_at & TIMESTAMPTZ & NULL if and only if share\_token is NULL \\ \cline{2-4}
-    & updated\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & deleted\_at & TIMESTAMPTZ & soft deletion \\ \hline
-
-    % ---------------- itinerary_built_from ----------------
-    \textbf{itinerary\_built\_from} & itinerary\_id & TEXT & PK, FK $\rightarrow$ itineraries(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & set\_id & UUID & PK, FK $\rightarrow$ poi\_sets(set\_id), ON DELETE CASCADE \\ \hline
-
-    % ---------------- itinerary_include_poi ----------------
-    \textbf{itinerary\_include\_poi} & itinerary\_id & TEXT & PK, FK $\rightarrow$ itineraries(itinerary\_id), ON DELETE CASCADE; UNIQUE (itinerary\_id, stop\_uid); UNIQUE (itinerary\_id, day\_index, stop\_order) \\ \cline{2-4}
-    & poi\_id & TEXT & PK, No FK, CHECK length 1--80 \\ \cline{2-4}
-    & stop\_uid & TEXT & NOT NULL, CHECK 1--40 alphanumeric characters \\ \cline{2-4}
-    & day\_index & SMALLINT & NOT NULL, CHECK 0--13 \\ \cline{2-4}
-    & stop\_order & SMALLINT & NOT NULL, CHECK $\geq$ 0 \\ \cline{2-4}
-    & timeslot\_start & SMALLINT & CHECK 0--1439 \\ \cline{2-4}
-    & timeslot\_end & SMALLINT & CHECK 0--1439 \\ \cline{2-4}
-    & visit\_minutes & SMALLINT & CHECK 1--720 \\ \cline{2-4}
-    & wait\_minutes & SMALLINT & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \cline{2-4}
-    & locked & BOOLEAN & NOT NULL, DEFAULT FALSE \\ \cline{2-4}
-    & status & TEXT & NOT NULL, DEFAULT 'planned', CHECK IN ('planned', 'visited', 'skipped') \\ \cline{2-4}
-    & visit\_timestamp & TIMESTAMPTZ & \\ \hline
-
-    % ---------------- route_segments ----------------
-    \textbf{route\_segments} & itinerary\_id & TEXT & PK, FK $\rightarrow$ itineraries(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & seq\_no & INTEGER & PK, CHECK $\geq$ 0 \\ \cline{2-4}
-    & day\_index & SMALLINT & NOT NULL, CHECK 0--13 \\ \cline{2-4}
-    & transport\_mode & TEXT & NOT NULL, CHECK IN ('walk', 'ride', 'bike', 'taxi') \\ \cline{2-4}
-    & distance\_km & NUMERIC(8,3) & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \cline{2-4}
-    & duration\_minutes & INTEGER & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \cline{2-4}
-    & fee\_vnd & BIGINT & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \cline{2-4}
-    & start\_poi\_id & TEXT & No FK; NULL = start of the day \\ \cline{2-4}
-    & end\_poi\_id & TEXT & No FK; NULL = return to the start; CHECK at least one of start\_poi\_id, end\_poi\_id is set \\ \hline
-
-    % ---------------- mod_requests ----------------
-    \textbf{mod\_requests} & itinerary\_id & TEXT & PK, FK $\rightarrow$ itineraries(itinerary\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & mod\_id & BIGINT & PK, IDENTITY, UNIQUE \\ \cline{2-4}
-    & mod\_type & TEXT & NOT NULL, CHECK IN ('traffic', 'weather', 'closure', 'delay', 'manual') \\ \cline{2-4}
-    & content & JSONB & NOT NULL, DEFAULT '\{\}' \\ \cline{2-4}
-    & mod\_time & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & incident\_id & BIGINT & FK $\rightarrow$ incidents(incident\_id), ON DELETE SET NULL \\ \cline{2-4}
-    & day\_index & SMALLINT & CHECK 0--13 \\ \cline{2-4}
-    & status & TEXT & NOT NULL, DEFAULT 'pending', CHECK IN ('pending', 'accepted', 'rejected', 'auto', 'expired') \\ \cline{2-4}
-    & expires\_at & TIMESTAMPTZ & \\ \cline{2-4}
-    & decided\_at & TIMESTAMPTZ & \\ \hline
-
-    % ---------------- notifications ----------------
-    \textbf{notifications} & noti\_id & UUID & PK, DEFAULT gen\_random\_uuid() \\ \cline{2-4}
-    & kind & TEXT & NOT NULL, DEFAULT 'announcement', CHECK IN ('traffic', 'closure', 'weather', 'delay', 'info', 'success', 'announcement') \\ \cline{2-4}
-    & title & TEXT & NOT NULL, CHECK length 1--120 \\ \cline{2-4}
-    & title\_en & TEXT & CHECK length $\leq$ 120 \\ \cline{2-4}
-    & content & TEXT & NOT NULL, DEFAULT '', CHECK length $\leq$ 400 \\ \cline{2-4}
-    & content\_en & TEXT & CHECK length $\leq$ 400 \\ \cline{2-4}
-    & link & TEXT & CHECK in-app path starting with '/app', length $\leq$ 300 \\ \cline{2-4}
-    & time\_sent & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & channel\_id & SMALLINT & NOT NULL, FK $\rightarrow$ channels(channel\_id) \\ \cline{2-4}
-    & admin\_id & UUID & FK $\rightarrow$ admins(user\_id), ON DELETE SET NULL; CHECK admin\_id and mod\_id are not both set \\ \cline{2-4}
-    & mod\_itinerary\_id & TEXT & FK (mod\_itinerary\_id, mod\_id) $\rightarrow$ mod\_requests(itinerary\_id, mod\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & mod\_id & BIGINT & CHECK NULL together with mod\_itinerary\_id \\ \cline{2-4}
-    & audience & JSONB & all users or a list of user IDs \\ \cline{2-4}
-    & delivered & INTEGER & NOT NULL, DEFAULT 0, CHECK $\geq$ 0 \\ \hline
-
-    % ---------------- notification_receivers ----------------
-    \textbf{notification\_receivers} & noti\_id & UUID & PK, FK $\rightarrow$ notifications(noti\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & user\_id & UUID & PK, FK $\rightarrow$ users(user\_id), ON DELETE CASCADE \\ \cline{2-4}
-    & received\_at & TIMESTAMPTZ & NOT NULL, DEFAULT now() \\ \cline{2-4}
-    & read\_at & TIMESTAMPTZ & \\ \cline{2-4}
-    & deleted\_at & TIMESTAMPTZ & hidden by this receiver \\ \hline
-\end{xltabular}
-}
+The full physical schema, with the data type and constraints of every column of every table, is given in Table~\ref{tab:physical_db} in Appendix~\ref{app:physical-db}.
 \let\_\OrigUnderscore
 
 % ---------------------------------------------------------------------
@@ -1870,37 +1548,6 @@ ward and three famous places (tier A or Michelin). Every card carries \code{scor
 \code{reasons}. Reasons are built only from stored columns (e.g.\ ``Michelin Bib Gourmand'',
 the opening hours on the trip days, the number of recommending sources, the price), so the
 explanation cannot contain invented facts.
-
-\subparagraph{Evaluation.}
-\label{sec:retrieval-eval}
-Retrieval is evaluated offline on 35 hand-written gold extractions (\code{eval/queries.jsonl}),
-so the failures measured here are retrieval failures, not LLM failures
-(Table~\ref{tab:retrieval-eval}).
-
-\begin{table}[H]
-\centering
-\caption{Retrieval evaluation on hand-written gold extractions (35 cases)}
-\label{tab:retrieval-eval}
-\small
-\begin{tabular}{@{}l r@{}}
-\toprule
-\textbf{Metric} & \textbf{Value} \\
-\midrule
-Cases passing all checks & 35/35 \\
-Name-resolution accuracy & 9/9 \\
-Constraint violations (\code{must_not_contain}) & 0 \\
-Sections with a relevant item in the top 5 & 100\% \\
-Mean Precision@5 & 0.960 \\
-Mean nDCG@5 & 0.792 \\
-
-\bottomrule
-\end{tabular}
-\end{table}
-
-Relevance labels were built by pooling the top 10 places of every evaluated section and
-grading them on a three-level scale (0-1-2). All hard requirements are met, and almost every
-place in the first five results matches the request (Precision@5 = 0.96). nDCG@5 is lower
-(0.79) because some partly relevant places are ranked above clearly relevant ones.
 
 \newpage
 \subsubsection{Itinerary Generation Flow Design}
@@ -2748,52 +2395,73 @@ To ensure software quality and optimize the number of test scenarios, the team a
 The test scenarios are built to cover all business flows, from basic to advanced. Each test case is designed in detail, including the input data and the expected result. This helps ensure consistency during testing and makes the results easy to track. Table~\ref{tab:tc-m1} presents the test cases for Module~1, based on the use cases in Figure~\ref{fig:itinerary_recommendation}.
 
 \begin{testcases}{Detailed test cases for Module 1: Itinerary Recommendation}{tab:tc-m1}
-\tc{TC-M1-01}{1.1}{Get recommendations successfully}
-  {- Destination: Ho Chi Minh City \newline - Duration: 2 days \newline - Budget: 3,000,000 VND \newline - Interests: coffee, museums}
-  {The system displays a ranked list of POIs matching the request, each with the reason it was suggested.}
-\tc{TC-M1-02}{1.2}{Extract requirements successfully}
-  {``2 days in Saigon, budget 3 million, I like coffee''}
-  {The structured requirements contain the destination Ho Chi Minh City, 2 days, a budget of 3,000,000 VND and the interest ``coffee''.}
-\tc{TC-M1-03}{1.3}{No POI satisfies the requirements}
+\tc{TC-M1-01}{1.1}{Recommend places successfully}
+  {- Request: ``Two-day food tour in District 1, budget 2,000,000 VND, I love street food''}
+  {The system displays a ranked list of recommended POIs together with the reason each one was suggested.}
+\tc{TC-M1-02}{1.1}{Submit an empty request}
+  {- Request: (empty)}
+  {The system displays ``Please enter a valid request''.}
+\tc{TC-M1-03}{1.1}{Request at the maximum length}
+  {- Request: 4,000 characters}
+  {The system accepts the request and displays the recommended POIs.}
+\tc{TC-M1-04}{1.1}{Request longer than the maximum length}
+  {- Request: 4,001 characters}
+  {The system displays ``Please enter a valid request''.}
+\tc{TC-M1-05}{1.1}{No matching POI}
+  {- Request: ``Ski resorts in District 1''}
+  {The system displays ``No suitable places were found. Please adjust your request''.}
+\tc{TC-M1-06}{1.2}{Ambiguous request}
+  {- Request: ``Somewhere fun this weekend''}
+  {The system asks the user to clarify the request.}
+\tc{TC-M1-07}{1.3}{No POI satisfies the requirements}
   {An interest that matches no POI in the city}
   {The system returns an empty list and displays ``No suitable places were found''.}
-\tc{TC-M1-04}{1.4}{View POI details successfully}
-  {An existing POI}
-  {The system displays the name, category, address, opening hours, rating, description, images and map location.}
-\tc{TC-M1-05}{1.5}{Report a POI successfully}
-  {- Type: closed \newline - Description: ``Closed since last month''}
-  {The report is stored with the status ``open'' and the system displays ``Thank you for your report''.}
-\tc{TC-M1-06}{1.6}{Save recommended POIs as a set}
-  {Set name: ``Weekend coffee''}
-  {The system displays ``POI set saved successfully'' and the set appears in the POI set list.}
-\tc{TC-M1-07}{1.7}{View the general POI list}
+\tc{TC-M1-08}{1.4}{View POI details}
+  {- POI: Ben Thanh Market}
+  {The system displays the name, category, address, opening hours, rating, description, images and map location of the POI.}
+\tc{TC-M1-09}{1.5}{Report POI status successfully}
+  {- POI: Ben Thanh Market \newline - Report type: Closed \newline - Description: ``Closed for renovation''}
+  {The system stores the report and displays ``Thank you for your report''.}
+\tc{TC-M1-10}{1.5}{Report without a report type}
+  {- Report type: (none) \newline - Description: ``Wrong address''}
+  {The system displays ``Please select a report type''.}
+\tc{TC-M1-11}{1.6}{Save POI list successfully}
+  {- Set name: ``Saigon food tour''}
+  {The system creates the POI set and displays ``POI set saved successfully''.}
+\tc{TC-M1-12}{1.6}{Save POI list with a duplicate name}
+  {- Set name: ``Saigon food tour'' (already used)}
+  {The system asks the user to enter a different name.}
+\tc{TC-M1-13}{1.7}{View the general POI list}
   {Destination: Ho Chi Minh City}
   {The system displays the POIs of the city as cards with name, category, rating and image.}
-\tc{TC-M1-08}{1.8}{Search with no matching result}
+\tc{TC-M1-14}{1.8}{Search with no matching result}
   {A keyword and a category that no POI matches together}
   {The system displays ``No places match your search''.}
-\tc{TC-M1-09}{1.9}{Filter POIs by category}
+\tc{TC-M1-15}{1.9}{Filter POIs by category}
   {Category: café}
   {Only POIs of the selected category are displayed. ``Clear filter'' shows all POIs again.}
-\tc{TC-M1-10}{1.10}{Search by a misspelled name}
-  {Keyword: ``Ben Thanh Maket''}
-  {Ben Thanh Market appears in the results, which are ranked by similarity.}
-\tc{TC-M1-11}{1.11}{View the POI set list}
+\tc{TC-M1-16}{1.10}{Search POI by name successfully}
+  {- Keyword: ``Pho Hoa''}
+  {The system displays the matching POIs ranked by similarity.}
+\tc{TC-M1-17}{1.10}{Search POI with an unknown name}
+  {- Keyword: ``xyzabc''}
+  {The system displays ``No places found for this keyword''.}
+\tc{TC-M1-18}{1.11}{View the POI set list}
   {An account with two POI sets}
   {The system displays both sets with name, number of POIs and creation time.}
-\tc{TC-M1-12}{1.12}{Delete a POI set successfully}
+\tc{TC-M1-19}{1.12}{Delete a POI set successfully}
   {N/A}
   {The system asks for confirmation. After the user confirms, the set is removed from the list.}
-\tc{TC-M1-13}{1.13}{Create a set with a name at the maximum length}
+\tc{TC-M1-20}{1.13}{Create a set with a name at the maximum length}
   {Set name: 60 characters}
   {The set is created and displayed.}
-\tc{TC-M1-14}{1.14}{Create a POI set by hand}
+\tc{TC-M1-21}{1.14}{Create a POI set by hand}
   {Three POIs}
   {The set is saved and displayed with three POIs.}
-\tc{TC-M1-15}{1.15}{Add a POI to a set successfully}
+\tc{TC-M1-22}{1.15}{Add a POI to a set successfully}
   {A POI that is not in the set}
   {The POI is added and the number of POIs increases by one.}
-\tc{TC-M1-16}{1.16}{Choose a POI from the search results}
+\tc{TC-M1-23}{1.16}{Choose a POI from the search results}
   {- One POI \newline - Target set: ``Weekend coffee''}
   {The POI is added to the chosen set and the system displays ``Added to set''.}
 \end{testcases}

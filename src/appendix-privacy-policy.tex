@@ -1,0 +1,385 @@
+% !TeX root = ../main.tex
+% Privacy Policy của Journie: văn bản hiển thị cho người dùng khi truy cập hệ thống.
+% Nội dung suy ra từ thiết kế CSDL (Bảng physical_db), kiến trúc và các dịch vụ bên ngoài ở Chương 5-6.
+
+This appendix contains the Privacy Policy that Journie shows to users when they first access the system and that remains
+available from the account settings. It is written for the users of the system rather than for the reader of this report,
+and it is based on the data that the system actually stores (Table~\ref{tab:physical_db}) and on the external services it
+uses (Section~\ref{sec:design-architecture}).
+
+\begin{center}
+\rule{\linewidth}{0.4pt}\\[0.6em]
+{\Large\bfseries Journie Privacy Policy}\\[0.4em]
+{\small Effective date: 19 December 2026}\\[0.2em]
+\rule{\linewidth}{0.4pt}
+\end{center}
+
+\subsection*{1. Introduction}
+
+Journie (``we'', ``us'') is an AI-powered travel itinerary planning system. This Privacy Policy explains which personal
+data we collect when you use the Journie website and services, why we collect it, who we share it with, how long we keep
+it, and what choices and rights you have. It applies to all three types of account: Traveler, Business (business
+administrators and their employees) and Admin.
+
+We follow one simple principle: \textbf{we collect only the data that is needed to plan, run and adjust your trips, and
+we never sell your personal data.} We process personal data in accordance with the applicable Vietnamese law on personal
+data protection, including the Law on Personal Data Protection that took effect on 1 January 2026.
+
+By creating an account or using Journie, you confirm that you have read this policy. Where the law requires your consent,
+for example for your real-time location, we ask for it separately at the moment it is needed, and you can withdraw it
+at any time.
+
+\subsection*{2. Data We Collect}
+
+Table~\ref{tab:privacy-data} summarises the categories of data Journie collects. The sections that follow explain each
+category in more detail.
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{L{3.0cm} Y L{2.6cm} L{3.2cm}}
+    \caption{Personal data collected by Journie} \label{tab:privacy-data} \\
+    \toprule
+    \textbf{Category} & \textbf{Data items} & \textbf{Source} & \textbf{Main purpose} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{4}{c}{\textit{Table \thetable: Personal data collected by Journie (Continued)}} \\[0.5em]
+    \toprule
+    \textbf{Category} & \textbf{Data items} & \textbf{Source} & \textbf{Main purpose} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+
+    Account data & First name, surname, e-mail address, password (stored only as a one-way hash), phone number (optional),
+        account type and status, account creation time, last activity time
+        & You, or your business administrator
+        & Create and secure your account, sign you in, contact you \\
+    \midrule
+    Profile and settings & Avatar image, a short ``about'' text, interface theme, language, currency
+        & You & Personalise the interface \\
+    \midrule
+    Travel preferences & Travel interests, travel style (slow, balanced, fast), default means of transport, dietary
+        restrictions, alert preferences, automatic adjustment on or off, saved places
+        & You & Personalise recommendations and itineraries \\
+    \midrule
+    Trip requests & The text you type to describe a trip, and the structured requirements the AI extracts from it
+        (destination, dates, party size, budget, pace, must-visit and avoided places, constraints)
+        & You & Generate recommendations and itineraries \\
+    \midrule
+    Itineraries and place sets & Itinerary title, destination, dates, stops and time slots, transport, budget, edits,
+        cloned and shared itineraries, POI sets, cancellation reason
+        & You and the system & Store, display, edit and share your trips \\
+    \midrule
+    Location and trip progress & Your device's location while a trip is being tracked; the stops you have visited or
+        skipped and the time of each visit
+        & Your device, only with your permission & Show your progress, mark stops as visited, detect delays and adjust the
+        itinerary \\
+    \midrule
+    Adjustment decisions & Change proposals for your trips and whether you accepted or rejected them
+        & The system and you & Adapt trips to incidents and improve future proposals \\
+    \midrule
+    Reports and feedback & Reports about a place (closed, wrong hours, wrong address, other) and their content
+        & You & Keep place information accurate \\
+    \midrule
+    Activity history & Actions in the system (for example sign-in, search, trip created), their time, and the city,
+        place or trip they concern
+        & The system & Show your history, protect accounts, produce statistics \\
+    \midrule
+    Notifications & Notifications sent to you and when you received, read or hid them
+        & The system & Deliver system and trip notifications \\
+    \midrule
+    Sign-in and security data & Hashed session, password-reset, invitation and e-mail-change tokens; their creation,
+        expiry and use time; the IP address of the device; the ``Remember me'' choice
+        & Your device and the system & Keep you signed in, protect your account, prevent abuse \\
+    \midrule
+    Business data (Business accounts only) & Company name, tax code, address, fax number, subscription and service
+        plan; employees' names, work e-mail addresses, join dates, roles and permissions; partner places and their
+        priority; configuration of the business AI model
+        & The business administrator & Provide the Business service and its private AI model \\
+\end{xltabular}
+}
+
+\subsubsection*{2.1 Data you give us}
+
+\begin{itemize}
+    \item \textbf{When you register or are invited.} A Traveler creates an account with a name, an e-mail address and a
+        password. A Business account is created by a Journie administrator, and an employee account is created by the
+        employee's business administrator, who enters the employee's name and work e-mail address; the employee then
+        sets their own password. Your password is never stored in readable form: only a one-way hash (Argon2id or
+        bcrypt) is kept.
+    \item \textbf{When you complete your profile.} You may add a phone number, an avatar image and a short description,
+        and choose your theme, language and currency. These items are optional.
+    \item \textbf{When you set your travel preferences.} Your travel interests, travel style, usual means of transport
+        and alert settings let Journie suggest places that suit you.
+    \item \textbf{Dietary restrictions.} You may tell us about dietary restrictions, such as allergies or foods you do
+        not eat. This information may indirectly reveal your health condition or religious beliefs, which the law treats
+        as \emph{sensitive personal data}. It is entirely optional, it is used only to filter the places to eat that we
+        suggest to you, and you can remove it at any time.
+    \item \textbf{When you describe a trip.} The text you type, for example ``three days in Da Lat for two people, no
+        seafood, budget five million'', is used to understand your requirements. Please do not include information that
+        is not needed for planning, such as identity numbers, health records or other people's contact details.
+    \item \textbf{When you build and manage trips.} Journie stores your itineraries, the places in them, your POI sets,
+        your manual edits and, if you cancel a trip, the reason you choose (weather, health, change of plans or other).
+    \item \textbf{When you report a place.} The type of problem and any text you write are stored together with your
+        account so that an administrator can review the report.
+\end{itemize}
+
+\subsubsection*{2.2 Location data}
+
+Journie uses your location \textbf{only while you are tracking an ongoing trip} and \textbf{only after you allow it} in
+your browser or device. When you click ``Start trip'', the system asks for permission. If you refuse, you can still use
+every other function and mark stops as visited by hand.
+
+While tracking is on, your location is used to show your position on the map, to estimate your arrival at the next
+stop, to mark a stop as visited when you reach it, and to detect that you are running late so that the schedule can be
+adjusted. Journie does not track your location in the background, outside a trip or after the trip ends. What is kept in
+your itinerary is the result of tracking, namely which stops were visited or skipped and at what time, not a continuous
+record of your movements. You can withdraw the permission at any time in your browser or device settings, or by
+stopping or cancelling the trip.
+
+\subsubsection*{2.3 Data collected automatically}
+
+\begin{itemize}
+    \item \textbf{Activity history.} Journie records the main actions you take, such as signing in, searching, creating
+        or sharing a trip, together with the time and the city, place or trip concerned. You can view your own history in
+        the application.
+    \item \textbf{Device and connection data.} The IP address of your device is recorded when you sign in, and it is
+        used for a short time to limit the number of requests sent to the AI services, which protects the system from
+        abuse. Our hosting providers also keep standard technical logs (IP address, time, requested address, browser
+        type) for security and troubleshooting.
+    \item \textbf{Local storage in your browser.} Journie stores a small amount of data in your browser's local storage:
+        your sign-in session, interface choices such as the theme and language, the state of an ongoing trip and cached
+        weather forecasts. This lets the application work faster and continue after a page reload. If you choose
+        ``Remember me'', your session lasts longer on that device. You can remove this data at any time by signing out
+        or by clearing your browser data. Journie does not use advertising or cross-site tracking cookies.
+\end{itemize}
+
+\subsubsection*{2.4 Data we do not collect}
+
+Journie does not collect payment card or bank account details from Travelers, identity card or passport numbers, your
+contacts, photos from your device (other than an avatar you choose to upload), or your browsing activity on other
+websites.
+
+\subsection*{3. How We Use Your Data}
+
+We use personal data only for the following purposes:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Providing the service:} creating and securing your account, generating recommendations and
+        itineraries, computing routes and schedules, tracking trips and adjusting them when incidents occur.
+    \item \textbf{Personalisation:} suggesting places and schedules that fit your interests, pace, budget and dietary
+        restrictions.
+    \item \textbf{Communication:} sending you trip alerts, notices about changes made to your itinerary, password-reset
+        and confirmation e-mails, and system announcements such as planned maintenance or changes to this policy.
+    \item \textbf{Security and abuse prevention:} verifying that sign-ins and sign-ups are made by humans, detecting
+        suspicious activity, limiting excessive requests and investigating reports.
+    \item \textbf{Improving Journie:} producing statistics and improving the recommendation and replanning models (see
+        Section~4).
+    \item \textbf{Business services:} allowing a business to manage its employees and to view statistics on the
+        itineraries created under its account.
+    \item \textbf{Legal obligations:} complying with requests from competent authorities when the law requires it.
+\end{enumerate}
+
+We do not use your data for any purpose that is incompatible with these purposes without first informing you and,
+where required, asking for your consent.
+
+\subsection*{4. AI Processing, Analytics and Model Improvement}
+
+\begin{itemize}
+    \item \textbf{Understanding your request.} The text of your trip request is sent to the Google Gemini API, which
+        converts it into structured requirements. Only the text of the request and the information needed to interpret
+        it (such as today's date) are sent; your name, e-mail address and account identifier are not. Journie's server
+        logs record only technical error details, never the text of your request or the AI's answer.
+    \item \textbf{No automated decisions with legal effect.} The AI only proposes places and schedules. Every
+        significant change to an itinerary during a trip is sent to you as a proposal that you can accept or reject.
+        Only minor adjustments, such as a new route around a traffic jam or a short delay, are applied automatically, and
+        you are notified of each of them. You can turn automatic adjustment off in your settings.
+    \item \textbf{Statistics and dashboards.} Administrators see system-wide statistics, and a business sees statistics
+        on its own itineraries and customers. These dashboards show aggregated figures such as numbers of trips, popular
+        destinations and adjustment rates.
+    \item \textbf{Model improvement.} Itinerary data, adjustment decisions and reasons for changes are used to improve
+        Journie's recommendation models. Before this data is used for training, your name, e-mail address, phone number
+        and account identifiers are removed, and free-text fields that may contain personal details are excluded. A
+        business's private AI model is trained only on that business's own data and partner settings, and it is never
+        made available to another business.
+\end{itemize}
+
+\subsection*{5. Who Can See Your Data}
+
+\begin{itemize}
+    \item \textbf{You.} You can see and manage all data in your account.
+    \item \textbf{People you share a trip with.} When you share an itinerary, anyone who has the link can view that
+        itinerary (its destination, dates, stops and schedule), but not your account details. You can stop sharing at
+        any time, after which the link no longer works.
+    \item \textbf{Your business (Business employees only).} If your account was created by a business, the business
+        administrator can see your name, work e-mail address, role and permissions, can view the itineraries created
+        under the business account, and can block or delete your employee account.
+    \item \textbf{Journie administrators.} To operate and protect the system, authorised administrators can view
+        account profiles and activity histories, review place reports, and block, unblock or delete accounts. This access
+        is limited to what is necessary for these tasks.
+    \item \textbf{Service providers.} We use the providers listed in Table~\ref{tab:privacy-providers}. They receive only
+        the data needed to perform their service for us and may not use it for their own purposes beyond what their
+        terms with us allow.
+    \item \textbf{Authorities.} We disclose data to competent authorities only when the law requires it.
+\end{itemize}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{L{3.6cm} Y L{4.4cm}}
+    \caption{Service providers that process data for Journie} \label{tab:privacy-providers} \\
+    \toprule
+    \textbf{Provider} & \textbf{Role} & \textbf{Data received} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{3}{c}{\textit{Table \thetable: Service providers that process data for Journie (Continued)}} \\[0.5em]
+    \toprule
+    \textbf{Provider} & \textbf{Role} & \textbf{Data received} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+
+    Microsoft Azure & Hosts the Journie database (Azure Database for PostgreSQL) and stores uploaded avatar images
+        (Azure Blob Storage) & All data stored in your account; your avatar image \\
+    \midrule
+    Vercel & Hosts the Journie web application & IP address and technical request data \\
+    \midrule
+    Google (Gemini API) & Interprets trip requests written in natural language and computes text embeddings for
+        search & The text of your trip request or search query \\
+    \midrule
+    Cloudflare (Turnstile) & Checks that sign-ins and sign-ups are made by a human & IP address and browser signals
+        needed for the check \\
+    \midrule
+    OpenStreetMap tile servers and OSRM routing service & Display the map and draw routes between stops & IP address;
+        the map area viewed and the coordinates of the stops on your route \\
+    \midrule
+    Open-Meteo & Provides weather forecasts for your trip & The coordinates of the destination and the trip dates;
+        no account data \\
+    \midrule
+    Wikimedia Commons and Mapillary & Provide photos of places and cities & IP address and the place being viewed;
+        no account data \\
+    \midrule
+    E-mail delivery service & Sends password-reset, confirmation and notification e-mails & Your name, e-mail address
+        and the content of the e-mail \\
+\end{xltabular}
+}
+
+Some of these providers operate servers outside Vietnam. When your data is transferred abroad, we do so only to
+providers that apply appropriate security measures, and we comply with the procedures required by Vietnamese law for
+cross-border transfers of personal data.
+
+\textbf{Advertising.} The free version of Journie may show advertisements. Advertisements are not selected using your
+dietary restrictions, your location or the content of your trips, and we do not give your personal data to advertisers.
+\textbf{We do not sell or rent your personal data to anyone.}
+
+\subsection*{6. How Long We Keep Your Data}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{L{4.6cm} Y}
+    \caption{Retention periods of personal data} \label{tab:privacy-retention} \\
+    \toprule
+    \textbf{Data} & \textbf{Retention period} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{2}{c}{\textit{Table \thetable: Retention periods of personal data (Continued)}} \\[0.5em]
+    \toprule
+    \textbf{Data} & \textbf{Retention period} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{2}{r}{\textit{Continued on next page...}} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+
+    Account, profile, preferences & As long as your account exists. Deleted together with the account. \\
+    \midrule
+    Itineraries and POI sets & As long as your account exists. When you delete an itinerary or a POI set, it is first
+        hidden and can be restored for 30 days, after which it is permanently deleted. \\
+    \midrule
+    Activity history & Kept with your account, including entries about trips you have deleted, and deleted together
+        with the account. \\
+    \midrule
+    Sign-in, reset and invitation tokens & Until they expire or are used. Password-reset and e-mail links are valid for
+        a short time only, and expired tokens are removed regularly. \\
+    \midrule
+    Location during a trip & Used only while the trip is tracked. Only the visit status and visit time of each stop are
+        kept, as part of the itinerary. \\
+    \midrule
+    Place reports & Until the report is resolved and for as long as the account that sent it exists. \\
+    \midrule
+    De-identified and aggregated statistics & May be kept after your account is deleted, because they can no longer
+        identify you. \\
+    \midrule
+    Backups & The database is backed up automatically. Deleted data disappears from backups as older backups are
+        replaced, within 30 days. \\
+\end{xltabular}
+}
+
+When an account is deleted, either by its owner or by an administrator, all data owned by that account is deleted from
+the active database: its profile, preferences, itineraries, POI sets, place reports, tokens, activity history and
+notifications. When a Business account is deleted, the employee accounts created under it are closed as well.
+
+\subsection*{7. How We Protect Your Data}
+
+\begin{itemize}
+    \item All communication between your browser and Journie is encrypted with HTTPS (TLS).
+    \item Passwords are stored only as Argon2id or bcrypt hashes, and sign-in, reset and invitation tokens are stored
+        only as SHA-256 hashes, so a copy of the database would not reveal usable passwords or tokens.
+    \item Account, POI set, report and notification identifiers are random values that cannot be guessed, and shared
+        itinerary links use long random tokens.
+    \item Uploaded images are kept in private storage, and the browser receives only short-lived access links for them.
+    \item Sign-up and sign-in are protected by a human verification check, and the number of AI requests per IP address
+        is limited.
+    \item Access to the database and to administrative functions is limited to authorised persons, and the database is
+        backed up regularly.
+\end{itemize}
+
+No system is completely secure. If a personal data breach occurs that is likely to affect you, we will notify the
+competent authority and inform you without undue delay, as required by law.
+
+\subsection*{8. Your Rights and Choices}
+
+Under Vietnamese law you have the following rights over your personal data. Many of them can be exercised directly in
+the application:
+
+\begin{itemize}
+    \item \textbf{To be informed} about how your data is processed, as described in this policy.
+    \item \textbf{To access} your data: view your profile, preferences, itineraries, POI sets and activity history in the
+        application, or ask us for a copy.
+    \item \textbf{To correct} your data: edit your name, phone number, e-mail address, avatar and preferences in your
+        profile. A change of e-mail address takes effect only after you confirm the new address.
+    \item \textbf{To delete} your data: delete individual itineraries and POI sets, remove optional profile items, or
+        ask us to delete your account.
+    \item \textbf{To withdraw consent:} turn off location access, remove dietary restrictions, turn off automatic
+        adjustment or specific alerts, or stop sharing an itinerary.
+    \item \textbf{To restrict or object} to the processing of your data, including its use for model improvement.
+    \item \textbf{To complain} to us or to the competent authority if you believe your data has been processed
+        unlawfully.
+\end{itemize}
+
+To exercise a right that is not available in the application, contact us through the support channel shown in the
+application. We may ask you to confirm your identity before acting on the request, and we reply within the time limits
+set by law. Employees of a business may also contact their business administrator for data managed by the business.
+
+\subsection*{9. Children}
+
+Journie is not intended for children under 16 years of age. We do not knowingly collect personal data from children
+without the consent of a parent or guardian. If you believe that a child has given us personal data, please contact us
+and we will delete it.
+
+\subsection*{10. Changes to This Policy}
+
+We may update this Privacy Policy when Journie's functions or the applicable law change. The effective date at the top
+of the policy shows when it was last updated. When a change is significant, for example a new purpose or a new category
+of data, we will inform you through an in-application notification or by e-mail before the change takes effect and,
+where required, ask for your consent again.
+
+\subsection*{11. Contact}
+
+If you have questions about this policy or about how your data is handled, contact the Journie team through the support
+channel shown in the application.

@@ -12,3 +12,7 @@ build/
 *.synctex.gz
 *.toc
 *-SAVE-ERROR
+
+# Friend's test case draft (local reference only)
+testcase_design/
+src/sql
