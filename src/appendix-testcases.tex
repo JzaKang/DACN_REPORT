@@ -1,0 +1,359 @@
+% !TeX root = ../main.tex
+% Test case tables for Modules 2-7 (Appendix). Module 1 is in src/05-analysis-design.tex
+
+\subsection{Test Cases for Module 2: Itinerary Management}
+\label{app:tc-m2}
+Table~\ref{tab:tc-m2} presents the test cases for the use cases in Figure~\ref{fig:itinerary_management}.
+
+\begin{testcases}{Detailed test cases for Module 2: Itinerary Management}{tab:tc-m2}
+\tc{TC-M2-01}{2.1}{View the itinerary list}
+  {An account with itineraries in several statuses}
+  {The system displays each itinerary with title, destination, dates and status.}
+\tc{TC-M2-02}{2.2}{View an itinerary successfully}
+  {A saved itinerary}
+  {The system displays the stops, time slots and travel times on a timeline, and the route on the map.}
+\tc{TC-M2-03}{2.3}{Delete itinerary successfully}
+  {N/A}
+  {The system asks for confirmation. After the user confirms, the itinerary is deleted and the system returns to the itinerary list.}
+\tc{TC-M2-04}{2.3}{Delete an ongoing itinerary}
+  {- Itinerary: ``Saigon weekend'' (ongoing)}
+  {The system displays ``Please cancel the ongoing trip before deleting it''.}
+\tc{TC-M2-05}{2.4}{Share itinerary successfully}
+  {- Itinerary: ``Saigon weekend'' (saved)}
+  {The system displays a unique share link with a ``Copy'' button.}
+\tc{TC-M2-06}{2.5}{Create itinerary successfully}
+  {- Type: Blank \newline - Title: ``Saigon weekend'' \newline - Destination: Ho Chi Minh City \newline - Dates: 12/12/2026 -- 13/12/2026}
+  {The system creates the itinerary and opens it in the editor.}
+\tc{TC-M2-07}{2.5}{End date before start date}
+  {- Start date: 13/12/2026 \newline - End date: 12/12/2026}
+  {The system highlights the invalid fields and does not create the itinerary.}
+\tc{TC-M2-08}{2.5}{Trip of the maximum length}
+  {- Dates: 01/12/2026 -- 14/12/2026 (14 days)}
+  {The system creates the itinerary.}
+\tc{TC-M2-09}{2.5}{Trip longer than the maximum length}
+  {- Dates: 01/12/2026 -- 15/12/2026 (15 days)}
+  {The system highlights the invalid fields and does not create the itinerary.}
+\tc{TC-M2-10}{2.6}{Trip at the maximum length}
+  {Duration: 14 days}
+  {A draft itinerary with 14 empty days is created.}
+\tc{TC-M2-11}{2.7}{Clone an itinerary successfully}
+  {- Source: a 3-day itinerary \newline - New start date: 20 Jan 2027}
+  {A copy is created with the same stops, shifted to 20--22 Jan 2027.}
+\tc{TC-M2-12}{2.8}{Generate itinerary successfully}
+  {- POI set: ``Saigon food tour'' (6 POIs) \newline - Daily time: 08:00 -- 20:00 \newline - Pace: Moderate \newline - Budget: 1,000,000 VND \newline - Transport: Motorbike}
+  {The system displays the itinerary with time slots and the route on the map.}
+\tc{TC-M2-13}{2.8}{Generate itinerary with infeasible constraints}
+  {- POI set: 20 POIs \newline - Dates: 12/12/2026 (1 day) \newline - Daily time: 09:00 -- 11:00}
+  {The system shows which constraints cannot be met and suggests relaxing them.}
+\tc{TC-M2-14}{2.9}{Generate from an empty POI set}
+  {A set without any POI}
+  {The system warns the user and lets them update the set.}
+\tc{TC-M2-15}{2.10}{Schedule a POI without opening hours}
+  {A POI with missing opening hours}
+  {The system uses default values and marks them as estimated.}
+\tc{TC-M2-16}{2.11}{Adapt to bad weather}
+  {- Forecast: heavy rain \newline - Set: indoor and outdoor POIs}
+  {Outdoor POIs are given a lower priority during the bad weather.}
+\tc{TC-M2-17}{2.12}{Save an itinerary successfully}
+  {N/A}
+  {The system displays ``Itinerary saved successfully'' and the version is increased.}
+\tc{TC-M2-18}{2.13}{Edit a completed itinerary}
+  {An itinerary with the status ``completed''}
+  {The system displays ``This itinerary can no longer be edited''.}
+\tc{TC-M2-19}{2.14}{Move a stop manually}
+  {- Stop: War Remnants Museum \newline - From: Day 1 \newline - To: Day 2, 09:30}
+  {The system applies the change and replans the schedule and route.}
+\tc{TC-M2-20}{2.15}{Edit itinerary with the AI}
+  {- Request: ``Replace the museum on day 2 with a coffee shop''}
+  {The system displays the proposed itinerary with the differences highlighted.}
+\tc{TC-M2-21}{2.16}{Move a stop outside its opening hours}
+  {- Stop: Ben Thanh Market \newline - New time: 23:00}
+  {The system rejects the change and shows the reason, e.g., ``This place is closed at 23:00''.}
+\tc{TC-M2-22}{2.17}{Replan while keeping locked stops}
+  {- One locked stop at 12:00 \newline - One new stop}
+  {The schedule is updated and the locked stop keeps its time slot.}
+\tc{TC-M2-23}{2.18}{Route with an unreachable POI}
+  {A POI that cannot be reached by road}
+  {The system excludes the POI and informs the user.}
+\tc{TC-M2-24}{2.19}{Choose a saved POI set}
+  {A saved set with five POIs}
+  {The five POIs are loaded for generation.}
+\tc{TC-M2-25}{2.20}{Extract an ambiguous edit request}
+  {``Change it''}
+  {The system asks the user to clarify the request.}
+\tc{TC-M2-26}{2.21}{Accept a proposed edit}
+  {N/A}
+  {The proposal replaces the current version and the updated itinerary is displayed.}
+\tc{TC-M2-27}{2.22}{Reject a proposed edit}
+  {N/A}
+  {The proposal is discarded and the current itinerary is kept.}
+\end{testcases}
+
+\subsection{Test Cases for Module 3: Itinerary Monitoring}
+\label{app:tc-m3}
+Table~\ref{tab:tc-m3} presents the test cases for the use cases in Figure~\ref{fig:itinerary_monitoring}.
+
+\begin{testcases}{Detailed test cases for Module 3: Itinerary Monitoring}{tab:tc-m3}
+\tc{TC-M3-01}{3.1}{Start trip and track progress}
+  {- Itinerary: ``Saigon weekend'' (upcoming) \newline - Location access: Allowed}
+  {The system displays the map with the route, the user's position, the next stop and the estimated arrival time.}
+\tc{TC-M3-02}{3.1}{Arrive at a stop}
+  {- Position: at Saigon Central Post Office (next stop)}
+  {The system marks the stop as visited.}
+\tc{TC-M3-03}{3.2}{Deny location access}
+  {- Location access: Denied}
+  {The system informs the user that automatic tracking is limited and lets them mark stops as visited by hand.}
+\tc{TC-M3-04}{3.3}{Detect a significant incident}
+  {The next stop is closed unexpectedly}
+  {The incident is classified as significant and an edit request is sent to the user.}
+\tc{TC-M3-05}{3.4}{Adapt to a minor event}
+  {- Event: the user is 20 minutes late at the second stop}
+  {The system shifts the time slots of the next stops, saves the adapted itinerary and notifies the user.}
+\tc{TC-M3-06}{3.5}{Notify a user who is online}
+  {An automatic change to the itinerary}
+  {The user receives a notification and the change is highlighted on the map and timeline.}
+\tc{TC-M3-07}{3.6}{Send an edit request for a major incident}
+  {- Event: heavy rain at 15:00 near an outdoor stop}
+  {The system notifies the user with an edit request containing the incident and an alternative itinerary.}
+\tc{TC-M3-08}{3.7}{Reject an edit request}
+  {- Request: alternative itinerary for heavy rain}
+  {The system marks the request as rejected, keeps the current itinerary and continues monitoring.}
+\tc{TC-M3-09}{3.8}{Accept an edit request}
+  {- Request: alternative itinerary for heavy rain}
+  {The system applies and saves the alternative itinerary, then updates the map and timeline.}
+\tc{TC-M3-10}{3.8}{Accept an expired edit request}
+  {- Request: expired}
+  {The system displays ``This request has expired''.}
+\tc{TC-M3-11}{3.9}{Cancel an ongoing itinerary}
+  {- Action: Confirm}
+  {The system stops tracking and location access, and sets the itinerary status to ``cancelled''.}
+\tc{TC-M3-12}{3.9}{Abort the cancellation}
+  {- Action: Back}
+  {The system keeps the trip running.}
+\end{testcases}
+
+\subsection{Test Cases for Module 4: Data Analytics}
+\label{app:tc-m4}
+Table~\ref{tab:tc-m4} presents the test cases for the use cases in Figure~\ref{fig:data_analytics}.
+
+\begin{testcases}{Detailed test cases for Module 4: Data Analytics}{tab:tc-m4}
+\tc{TC-M4-01}{4.1}{Collect data in an empty range}
+  {- Time range: 01/01/2020 -- 31/01/2020}
+  {The system displays ``No data found for the selected range''.}
+\tc{TC-M4-02}{4.2}{Train model successfully}
+  {- Dataset: itineraries from 01/06/2026 to 30/11/2026 \newline - Model: system model}
+  {The system adds the training job to the queue, shows its status and displays the evaluation metrics when it finishes.}
+\tc{TC-M4-03}{4.2}{Train model with a too small dataset}
+  {- Dataset: 10 itineraries}
+  {The system warns that the dataset is too small to train a reliable model.}
+\tc{TC-M4-04}{4.3}{View general dashboard}
+  {- Account: Admin}
+  {The system displays the system-wide statistics as indicators and charts.}
+\tc{TC-M4-05}{4.4}{View business operation dashboard}
+  {- Account: Business ``Saigon Tours''}
+  {The system displays the statistics on the business's itineraries, customers and employees as indicators and charts.}
+\tc{TC-M4-06}{4.4}{View dashboard without data}
+  {- Account: newly created Business}
+  {The system displays empty charts with ``No data yet''.}
+\tc{TC-M4-07}{4.5}{Use a dashboard function}
+  {Function: filter, export or visualize}
+  {The chosen function is performed on the current dashboard data.}
+\tc{TC-M4-08}{4.6}{Filter by a valid time range}
+  {- Time range: 01/11/2026 -- 30/11/2026}
+  {The system reloads the data and updates the dashboard.}
+\tc{TC-M4-09}{4.6}{Filter with the start date after the end date}
+  {- Time range: 30/11/2026 -- 01/11/2026}
+  {The system displays ``Invalid time range''.}
+\tc{TC-M4-10}{4.7}{Export report successfully}
+  {- Format: CSV \newline - Time range: 01/11/2026 -- 30/11/2026}
+  {The system generates the report with the current filters and the browser downloads the file.}
+\tc{TC-M4-11}{4.7}{Export report without data}
+  {- Time range: 01/01/2020 -- 31/01/2020}
+  {The system displays ``There is no data to export''.}
+\tc{TC-M4-12}{4.8}{Visualize data with a chart}
+  {- Metric: itineraries per day \newline - Chart: line}
+  {The line chart is displayed, and hovering over it shows the exact values.}
+\end{testcases}
+
+\subsection{Test Cases for Module 5: User Management}
+\label{app:tc-m5}
+Table~\ref{tab:tc-m5} presents the test cases for the use cases in Figure~\ref{fig:user_management}.
+
+\begin{testcases}{Detailed test cases for Module 5: User Management}{tab:tc-m5}
+\tc{TC-M5-01}{5.1}{Update profile and travel preferences}
+  {- Interests: street food, museums \newline - Pace: Relaxed \newline - Dietary restrictions: no seafood}
+  {The system saves the changes and displays ``Profile updated''.}
+\tc{TC-M5-02}{5.1}{Update profile with an empty name}
+  {- Name: (empty)}
+  {The system highlights the invalid field.}
+\tc{TC-M5-03}{5.2}{Switch to dark mode}
+  {Theme: Dark}
+  {The theme is applied immediately and kept after the page is reloaded.}
+\tc{TC-M5-04}{5.3}{Upload a valid avatar}
+  {- File: avatar.png (500 KB)}
+  {The system shows a preview and updates the avatar after the user confirms.}
+\tc{TC-M5-05}{5.3}{Upload an invalid file}
+  {- File: document.pdf}
+  {The system displays ``Please choose a JPG or PNG image within the size limit''.}
+\tc{TC-M5-06}{5.4}{Reset password successfully}
+  {- New password: ``Journie@2026'' \newline - Confirmation: ``Journie@2026''}
+  {The system saves the new password and displays ``Password changed successfully''.}
+\tc{TC-M5-07}{5.4}{Reset password with mismatched passwords}
+  {- New password: ``Journie@2026'' \newline - Confirmation: ``Journie@2025''}
+  {The system displays the requirement that is not met.}
+\tc{TC-M5-08}{5.4}{Reset password with an expired link}
+  {- Link: expired}
+  {The system displays ``This link is no longer valid''.}
+\tc{TC-M5-09}{5.5}{Send the password reset link}
+  {An account with a valid email address}
+  {An email containing a reset link with an expiry time is sent.}
+\tc{TC-M5-10}{5.6}{Change the email address successfully}
+  {- A new, unused email address \newline - The correct password}
+  {A confirmation link is sent to the new address, which is saved after the link is opened.}
+\tc{TC-M5-11}{5.7}{View account information}
+  {N/A}
+  {The system displays the email address and phone number with options to change them.}
+\tc{TC-M5-12}{5.8}{Change to an invalid phone number}
+  {- Phone number: ``09ab12''}
+  {The system displays ``Invalid phone number''.}
+\tc{TC-M5-13}{5.9}{View the employee list}
+  {A business with employees}
+  {The system displays each employee with name, email, role and status.}
+\tc{TC-M5-14}{5.10}{View employee details}
+  {An existing employee}
+  {The system displays the employee's profile, roles, status and recent activity.}
+\tc{TC-M5-15}{5.11}{Block an already blocked employee}
+  {- Employee: Nguyen Van An (blocked)}
+  {The system displays ``This account is already blocked''.}
+\tc{TC-M5-16}{5.12}{Delete an employee successfully}
+  {N/A}
+  {The system asks for confirmation. After the user confirms, the account and its roles are removed.}
+\tc{TC-M5-17}{5.13}{Reassign roles without any role}
+  {- Roles: (none)}
+  {The system displays ``Please assign at least one role''.}
+\tc{TC-M5-18}{5.14}{Create employee account successfully}
+  {- Name: Nguyen Van An \newline - Email: an.nguyen@\allowbreak saigontours.vn \newline - Role: Edit on itineraries}
+  {The system creates the account and sends an invitation email to the employee.}
+\tc{TC-M5-19}{5.14}{Create employee account with a used email}
+  {- Email: an.nguyen@\allowbreak saigontours.vn (already used)}
+  {The system displays that the email is already used.}
+\tc{TC-M5-20}{5.15}{Insert incomplete information}
+  {Corporate email: (empty)}
+  {The system highlights the invalid field.}
+\tc{TC-M5-21}{5.16}{Assign roles to a new employee}
+  {- Itineraries: edit \newline - Dashboard: view}
+  {The roles are recorded for the employee.}
+\tc{TC-M5-22}{5.17}{Create a Business account}
+  {- Valid company information \newline - Administrator email \newline - One private model}
+  {The account is created with the model and an invitation email is sent to the business administrator.}
+\tc{TC-M5-23}{5.18}{Assign a private model}
+  {An available model}
+  {The model is linked to the Business account.}
+\end{testcases}
+
+\subsection{Test Cases for Module 6: System Administration}
+\label{app:tc-m6}
+Table~\ref{tab:tc-m6} presents the test cases for the use cases in Figure~\ref{fig:system_administration}.
+
+\begin{testcases}{Detailed test cases for Module 6: System Administration}{tab:tc-m6}
+\tc{TC-M6-01}{6.1}{View the list of modules}
+  {Account: Admin}
+  {The system displays each module with name, description and status.}
+\tc{TC-M6-02}{6.2}{Search for a non-existent user}
+  {- Keyword: ``nobody@journie.vn''}
+  {The system displays ``No users found''.}
+\tc{TC-M6-03}{6.3}{Disable a system module}
+  {- Module: Itinerary Monitoring \newline - Action: Confirm}
+  {The system disables the module and records the change.}
+\tc{TC-M6-04}{6.3}{Disable a core module}
+  {- Module: System Authentication}
+  {The system displays ``This module cannot be disabled''.}
+\tc{TC-M6-05}{6.4}{Enable a module}
+  {A disabled module}
+  {After confirmation, the module is enabled and available to users again.}
+\tc{TC-M6-06}{6.5}{View a user's account}
+  {An existing user}
+  {The system displays the user's profile and activity history.}
+\tc{TC-M6-07}{6.6}{Delete own account}
+  {- User: the signed-in Admin}
+  {The system displays ``You cannot delete your own account''.}
+\tc{TC-M6-08}{6.7}{Block a user account}
+  {- User: traveler01 \newline - Reason: ``Repeated false reports''}
+  {The system sets the account status to ``blocked'', ends its sessions and sends a notice to the user.}
+\tc{TC-M6-09}{6.7}{Block own account}
+  {- User: the signed-in Admin}
+  {The system displays the corresponding message and keeps the account active.}
+\tc{TC-M6-10}{6.8}{Unblock a user}
+  {A blocked user}
+  {The status becomes ``active'', a notice is sent and the user can log in again.}
+\tc{TC-M6-11}{6.9}{Send a P2P notification without a receiver}
+  {- Channel: Email \newline - Receiver: P2P, no user selected}
+  {The system displays ``Please select a receiver''.}
+\tc{TC-M6-12}{6.10}{View a user's activity history}
+  {- A user with activity \newline - Filter: logins}
+  {Only login records are displayed, in time order.}
+\tc{TC-M6-13}{6.11}{View a Business account profile}
+  {A Business account}
+  {The system displays the account information together with the business information.}
+\tc{TC-M6-14}{6.12}{View the channel list}
+  {N/A}
+  {The system displays the available channels with their descriptions.}
+\tc{TC-M6-15}{6.13}{Send a broadcast notification successfully}
+  {- Channel: In-app \newline - Receiver: All users \newline - Title: ``Scheduled maintenance'' \newline - Content: ``Journie will be unavailable from 01:00 to 03:00 on 20/12/2026''}
+  {The system saves the notification, delivers it to all users and displays ``Notification sent''.}
+\tc{TC-M6-16}{6.13}{Send a notification with an empty title}
+  {- Title: (empty) \newline - Content: ``Journie will be unavailable tonight''}
+  {The system displays ``Please enter the title and content''.}
+\tc{TC-M6-17}{6.14}{View one's own activity history}
+  {An account with activity}
+  {The system displays only the activities of that user, in time order.}
+\tc{TC-M6-18}{6.15}{View notifications when there are none}
+  {- Account: newly created Traveler}
+  {The system displays ``You have no notifications''.}
+\end{testcases}
+
+\subsection{Test Cases for Module 7: System Authentication}
+\label{app:tc-m7}
+Table~\ref{tab:tc-m7} presents the test cases for the use cases in Figure~\ref{fig:system_authentication}.
+
+\begin{testcases}{Detailed test cases for Module 7: System Authentication}{tab:tc-m7}
+\tc{TC-M7-01}{7.1}{Register account successfully}
+  {- Name: Tran Minh Thu \newline - Username: minhthu \newline - Email: minhthu@example.com \newline - Password and confirmation: ``Journie@2026'' \newline - Anti-bot verification: passed}
+  {The system creates the account and redirects to the login page.}
+\tc{TC-M7-02}{7.1}{Register with a used email}
+  {- Email: traveler01@example.com (already used)}
+  {The system displays that the email is already used.}
+\tc{TC-M7-03}{7.1}{Register with a weak password}
+  {- Password: ``123''}
+  {The system displays that the password is too weak.}
+\tc{TC-M7-04}{7.1}{Register with mismatched passwords}
+  {- Password: ``Journie@2026'' \newline - Confirmation: ``Journie@2025''}
+  {The system displays that the passwords do not match.}
+\tc{TC-M7-05}{7.2}{Log in successfully}
+  {- Username: traveler01 \newline - Password: ``Journie@2026'' \newline - Anti-bot verification: passed}
+  {The system creates a session and redirects to the Traveler home page.}
+\tc{TC-M7-06}{7.2}{Log in with a wrong password}
+  {- Username: traveler01 \newline - Password: ``wrongpassword''}
+  {The system displays ``Incorrect username or password''.}
+\tc{TC-M7-07}{7.2}{Log in with a blocked account}
+  {- Username: traveler02 (blocked) \newline - Password: ``Journie@2026''}
+  {The system displays ``Your account has been blocked''.}
+\tc{TC-M7-08}{7.3}{Fail the anti-bot verification}
+  {- Anti-bot verification: failed}
+  {The system displays ``Verification failed. Please try again''.}
+\tc{TC-M7-09}{7.4}{Stay logged in with ``Remember me''}
+  {- Remember me: ticked \newline - The user closes and reopens the browser}
+  {The system logs the user in automatically.}
+\tc{TC-M7-10}{7.5}{Recover the password successfully}
+  {- A registered email \newline - A strong new password}
+  {The new password is saved and the user is redirected to the login page.}
+\tc{TC-M7-11}{7.6}{Recover the username}
+  {A registered email}
+  {An email containing the username is sent.}
+\tc{TC-M7-12}{7.7}{Request a reset link with an invalid email}
+  {- Email: ``traveler01@''}
+  {The system displays ``Please enter a valid email address''.}
+\tc{TC-M7-13}{7.8}{Request a reset link with an unregistered email}
+  {- Email: nobody@example.com}
+  {The system sends no email and displays ``If this email is registered, you will receive a message shortly''.}
+\end{testcases}

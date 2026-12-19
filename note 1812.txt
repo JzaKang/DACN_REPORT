@@ -1,0 +1,12 @@
+- Bỏ bảng 11, không cần so sánh 
+- Sửa lại mapping diagram bằng paint
+- Để physical design vào appendix
+- xóa Evaluation trang 88.
+- Tách user interface nhỏ ra để xuống phụ lục
+- Bỏ link repo ra (cả be và fe) 
+- Bỏ script sql vào appendix -> OK
+- Chụp màn hình dbeaver để chứng minh database implement không phải fake
+- Làm phần plan cho phân công, deliverables là gì, làm bao lâu, viết gantchart
+- Bảng 48 chương 7 có phần average cho bảng test -> pending
+- chỉnh header cho chương 7 đẩy lên thành 3 subsection. -> OK
+- 

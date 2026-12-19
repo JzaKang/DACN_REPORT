@@ -1,0 +1,28 @@
+% !TeX root = ../main.tex
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+
+\secnewpagefalse                   % Phụ lục A nằm chung trang với tiêu đề "Appendices"
+\section{Use Case Specification}
+\secnewpagetrue
+
+\input{src/appendix-usecases}
+
+\section{Database Schema}
+\label{app:physical-db}
+The conceptual model of the Journie database is shown in the EERD (Figure~\ref{fig:system_eerd}) and the logical model in the relational schema (Figure~\ref{fig:relational_mapping}); the design decisions of the physical model are explained in the Database Design part of the Analysis and Design chapter. This appendix gives the physical model in full.
+
+\input{src/appendix-physical-db}
+
+\section{Database SQL Scripts}
+\label{app:sql-scripts}
+\input{src/appendix-sql}
+
+\section{Detailed Test Case Design}
+The test cases for Module~1 are presented in Section~\ref{sec:design-testcases}. This appendix contains the test cases for the remaining modules.
+
+\input{src/appendix-testcases}
+
+\section{Privacy Policy}
+\label{sec:privacy-policy}
+\input{src/appendix-privacy-policy}

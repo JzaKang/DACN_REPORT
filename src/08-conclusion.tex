@@ -1,0 +1,131 @@
+% !TeX root = ../main.tex
+\section{Conclusion}
+
+\subsection{Achieved Results}
+During the project, the team completed the objectives set out in the plan, including:
+\begin{itemize}
+  \item Defining the problem, objectives and scope of the project.
+  \item Analyzing user requirements and developing detailed use cases as the basis for system design and development.
+  \item Designing the overall system, including the database, the system architecture, the sitemap and the user
+        interface (UI/UX) for all main functions of the application.
+  \item Designing and implementing an AI-based itinerary generation pipeline, ensuring that the system can create travel
+        itineraries that match users' preferences and requirements.
+  \item Implementing many core functions of the system, including trip planning, itinerary management and generation
+        features.
+  \item Applying the Iterated Local Search (ILS) optimization algorithm to compute itinerary routes, so that each
+        day-by-day schedule respects opening hours, travel times and the traveler's available time, with must-visit places
+        given priority. On the TOPTW benchmark, every ILS solution was feasible, and on the INST-M set, which is closest
+        to real requests, ILS had an average gap of 2.90\% to the best known scores, compared with 10.01\% for Google
+        OR-Tools (Section~\ref{sec:design-flow}).
+  \item Evaluating the data extraction step by comparing four model and prompt configurations on 120 hand-written
+        requests (Section~\ref{sec:eval-extraction}). Gemini 3.5 Flash-Lite returned valid output in every attempt,
+        detected 96\% of the conflicts and answered in about 2 seconds. Deterministic post-processing raised its exactly
+        right answers from 54.4\% to 63.6\% with the baseline prompt, and the reinforced prompt reached 68.1\%.
+\end{itemize}
+
+\subsection{Limitations}
+Although the main objectives were met, the project still has the following limitations:
+\begin{itemize}
+  \item \textbf{No continuous, real-time data updates.} The place catalogue is built offline by the data pipeline and
+        loaded into the database as a snapshot (Section~\ref{sec:data-crawling}). The system has no mechanism that keeps
+        opening hours, prices or closures up to date, and it does not yet receive real-time information such as traffic,
+        weather or events.
+  \item \textbf{Data quality is assumed.} Retrieval and routing take the current data as clean and accurate. If a place
+        has closed, its pin is wrong or its opening hours have changed, the itinerary may contain a stop that cannot be
+        visited, and the system has no way to detect this by itself.
+  \item \textbf{Some main functions are not implemented.} Several functions defined in the requirements, most notably
+        the adaptation of an itinerary to external incidents in the Itinerary Monitoring module (FR3.3--FR3.5), have been
+        designed but not yet implemented.
+  \item \textbf{Non-functional requirements are not verified.} The non-functional requirements in
+        Table~\ref{tab:nfr-list}, such as response time, concurrent load, uptime and backups, have not yet been checked
+        with test cases or measurements.
+  \item \textbf{Security and scalability are not tested.} The architecture was designed with security and scaling in
+        mind, but there are no test cases yet for either: no security testing (for example of authentication, access
+        control or injection attacks) and no load or stress testing to confirm how the system behaves with many users.
+\end{itemize}
+
+\subsection{Future Development}
+Based on these limitations and the results achieved, the team proposes the following directions for the next stage of
+Journie:
+\begin{itemize}
+  \item \textbf{Continuous data updates.} Run the data pipeline on a schedule instead of by hand, so that places,
+        opening hours and prices are refreshed regularly. Changes from each source would be compared with the stored
+        values, and only the changed rows re-imported and re-embedded.
+  \item \textbf{Real-time information.} Integrate traffic, weather and event services so that travel times and
+        recommendations reflect current conditions, and cache their results to limit cost and latency.
+  \item \textbf{Data quality control.} Add automatic checks that flag places whose sources disagree, whose information
+        is old or whose pins are far apart, and let users and partner businesses report closed places or wrong
+        information. Reported places would be reviewed before the data is changed.
+  \item \textbf{Itinerary adaptation.} Implement the Itinerary Monitoring module: track trip progress, detect incidents
+        such as closures, bad weather or delays, and re-plan only the remaining stops with the existing ILS planner,
+        either automatically for minor events or as a suggestion the user can accept or reject.
+  \item \textbf{Complete the remaining functions.} Finish the functions that are designed but not yet implemented, and
+        cover each of them with the functional test cases already designed in the appendix.
+  \item \textbf{Verify the non-functional requirements.} Measure response times, page performance and compatibility
+        across browsers and devices, and check uptime and backups against the targets in Table~\ref{tab:nfr-list}.
+  \item \textbf{Security testing.} Write test cases for authentication, authorization and input validation, scan
+        dependencies for known vulnerabilities, and test the API against common attacks such as those in the OWASP Top
+        10, including prompt injection into the chat model.
+  \item \textbf{Scalability testing.} Run load and stress tests to find the limits of the current deployment, then add
+        caching and horizontal scaling where needed. Because the API keeps no session state, more instances can be added
+        behind a load balancer, and a heavy module such as routing can later become its own service.
+  \item \textbf{Improve the AI pipeline.} Address the remaining extraction errors with more deterministic checks, build
+        a larger test set labeled by more than one person, and evaluate the full itinerary generation flow, not only the
+        extraction step.
+  \item \textbf{Personalization from feedback.} Learn from how users edit, accept or discard itineraries to improve
+        the ranking of places and the default settings of the planner over time.
+  \item \textbf{Wider coverage.} Extend the catalogue beyond the four current cities and support more languages, so
+        that the system can serve both domestic and international travelers.
+\end{itemize}
+
+To put these directions into practice, the team proposes a 14-week plan for the next stage, shown as a Gantt chart in
+Figure~\ref{fig:future-gantt}. The plan gives priority to the itinerary adaptation function, the most important function
+that is designed but not yet implemented, and then verifies the whole system against its functional and non-functional
+requirements. The work is divided into five phases, each closed by a milestone (M1--M4).
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \begin{tikzpicture}
+    \gtheader
+    \gtmilestone{5}{M1}
+    \gtmilestone{11}{M2}
+    \gtmilestone{13}{M3}
+    \gtmilestone{14}{M4}
+    % Phase 1
+    \gtphase{gtblue}{Phase 1 -- Research and solution design}
+    \gttask{1.1}{Survey papers on dynamic itinerary re-planning}{1}{2}
+    \gttask{1.2}{Analyze and select the adaptation approach}{2}{3}
+    \gttask{1.3}{Benchmark data APIs, real-time channel and scheduler}{3}{4}
+    \gttask{1.4}{Detailed design of the Itinerary Monitoring module}{4}{5}
+    % Phase 2
+    \gtphase{gtgreen}{Phase 2 -- Implementation of itinerary adaptation}
+    \gttask{2.1}{Trip tracking and location permission (FR3.1, FR3.2)}{6}{7}
+    \gttask{2.2}{Detect incidents: weather, traffic, closures (FR3.3)}{6}{8}
+    \gttask{2.3}{Automatic re-planning for minor incidents (FR3.4)}{7}{9}
+    \gttask{2.4}{Edit requests with alternatives (FR3.5)}{8}{10}
+    \gttask{2.5}{Notifications and monitoring screens}{8}{10}
+    % Phase 3
+    \gtphase{gtorange}{Phase 3 -- Testing and evaluation of the adaptation}
+    \gttask{3.1}{Unit and integration tests of the module}{7}{11}
+    \gttask{3.2}{Evaluate on simulated incident scenarios and tune}{9}{11}
+    % Phase 4
+    \gtphase{gtteal}{Phase 4 -- System-wide verification}
+    \gttask{4.1}{Complete remaining FRs, run functional test cases}{11}{12}
+    \gttask{4.2}{Performance and load tests (NFR1)}{11}{12}
+    \gttask{4.3}{Uptime monitoring, backup and restore tests (NFR2)}{12}{13}
+    \gttask{4.4}{Security tests: OWASP Top 10, prompt injection (NFR3)}{12}{13}
+    \gttask{4.5}{Usability tests with devices and pilot users (NFR4)}{12}{13}
+    \gttask{4.6}{Fix defects and run regression tests}{12}{13}
+    % Phase 5
+    \gtphase{gtpurple}{Phase 5 -- Release and documentation}
+    \gttask{5.1}{CI/CD, production deployment and monitoring}{13}{14}
+    \gttask{5.2}{Update the report, user guide and presentation}{13}{14}
+    \gtgrid
+  \end{tikzpicture}
+  \caption[Gantt chart of the 14-week development plan]{Gantt chart of the 14-week development plan. M1: design of
+    the Itinerary Monitoring module approved; M2: itinerary adaptation complete; M3: all FR and NFR test cases passed;
+    M4: final release.}
+  \label{fig:future-gantt}
+\end{figure}
+\end{landscape}
