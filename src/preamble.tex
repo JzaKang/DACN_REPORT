@@ -16,6 +16,7 @@
 % =========================================================
 \usepackage[margin=1in]{geometry}
 \usepackage{microtype}             % Cải thiện khoảng cách chữ và trình bày văn bản
+\usepackage{indentfirst}           % Thụt đầu dòng cả đoạn đầu tiên ngay sau tiêu đề
 \usepackage{enumitem}              % Tùy biến danh sách (itemize, enumerate)
 
 % =========================================================
@@ -89,6 +90,12 @@
   {\normalfont\normalsize\bfseries}}
 \makeatother
 
+% Mỗi \section (kể cả \section*) luôn bắt đầu ở trang mới.
+% Tắt tạm bằng \secnewpagefalse khi cần hai section chung trang (vd. Appendices + A).
+\newif\ifsecnewpage
+\secnewpagetrue
+\AddToHook{cmd/section/before}{\ifsecnewpage\clearpage\fi}
+
 % =========================================================
 % 8. Lệnh dùng trong phần Backend Implementation
 % =========================================================
@@ -155,3 +162,86 @@
     {Ỹ}{{\~Y}}1 {Ỵ}{{\d Y}}1 {—}{{\textemdash}}1%
 }
 \lstset{style=journieshell}
+
+% =========================================================
+% 9. Biểu đồ Gantt dạng bảng (Development Plan, phần Conclusion)
+% =========================================================
+% Cột Deliverables và lưới tuần nằm chung trong một bảng có khung.
+% Dùng trong tikzpicture, theo thứ tự:
+%   \gtheader                      tiêu đề (Week, số tuần) + hàng Milestone
+%   \gtmilestone{tuần}{nhãn}       ghi mốc vào hàng Milestone
+%   \gtphase{màu}{tên phase}       hàng tiêu đề của một phase
+%   \gttask{ID}{tên}{tuần đầu}{tuần cuối}   một task (màu nhạt/đậm xen kẽ)
+%   \gtgrid                        kẻ lưới và khung, gọi sau cùng
+\definecolor{gtblue}{HTML}{6FA8DC}
+\definecolor{gtgreen}{HTML}{6AA84F}
+\definecolor{gtorange}{HTML}{F6B26B}
+\definecolor{gtteal}{HTML}{76C7D6}
+\definecolor{gtpurple}{HTML}{8E7CC3}
+\tikzset{gtt/.style={text height=1.6ex, text depth=.35ex, font=\footnotesize},
+         gtb/.style={gtt, font=\footnotesize\bfseries}}
+\newcounter{gtrow}
+\newcounter{gtalt}
+\newcommand{\gtIdW}{1.0}      % độ rộng cột ID (cm)
+\newcommand{\gtTaskW}{9.0}    % độ rộng cột Deliverables
+\newcommand{\gtDurW}{1.3}     % độ rộng cột Weeks (khoảng tuần)
+\newcommand{\gtWeekW}{0.92}   % độ rộng mỗi cột tuần
+\newcommand{\gtRowH}{0.5}     % chiều cao mỗi hàng
+\newcommand{\gtWeeks}{14}     % tổng số tuần
+\newcommand{\gtcolor}{gtblue}
+\newcommand{\gtsety}{%
+  \pgfmathsetmacro\gtyt{-\thegtrow*\gtRowH}%
+  \pgfmathsetmacro\gtyb{\gtyt-\gtRowH}%
+  \pgfmathsetmacro\gtym{\gtyt-\gtRowH/2}}
+\newcommand{\gtheader}{%
+  \setcounter{gtrow}{0}%
+  \pgfmathsetmacro\gtX{\gtIdW+\gtTaskW+\gtDurW}%
+  \pgfmathsetmacro\gtEnd{\gtX+\gtWeeks*\gtWeekW}%
+  % Hàng 0: "Week" trên các cột tuần; hàng 1: ID / Deliverables / Weeks / số tuần
+  \fill[black!10] (0,0) rectangle (\gtEnd,{-2*\gtRowH});
+  \node[gtb] at ({(\gtX+\gtEnd)/2},{-0.5*\gtRowH}) {Week};
+  \node[gtb, anchor=west] at (0.1,{-1.5*\gtRowH}) {ID};
+  \node[gtb, anchor=west] at (\gtIdW,{-1.5*\gtRowH}) {Deliverables};
+  \node[gtb] at ({\gtX-\gtDurW/2},{-1.5*\gtRowH}) {Weeks};
+  \foreach \w in {1,...,\gtWeeks}
+    \node[gtb] at ({\gtX+(\w-0.5)*\gtWeekW},{-1.5*\gtRowH}) {\w};
+  % Hàng 2: Milestone
+  \node[gtb, anchor=east] at ({\gtX-0.1},{-2.5*\gtRowH}) {Milestone};
+  \setcounter{gtrow}{3}}
+\newcommand{\gtmilestone}[2]{%
+  \node[gtb, font=\scriptsize\bfseries, text=red!65!black]
+    at ({\gtX+(#1-0.5)*\gtWeekW},{-2.5*\gtRowH}) {#2};}
+\newcommand{\gtphase}[2]{%
+  \renewcommand{\gtcolor}{#1}\setcounter{gtalt}{0}%
+  \gtsety
+  \fill[black!25] (0,\gtyt) rectangle (\gtEnd,\gtyb);
+  \node[gtb, anchor=west] at (0.1,\gtym) {#2};
+  \stepcounter{gtrow}}
+\newcommand{\gttask}[4]{%
+  \gtsety\stepcounter{gtalt}%
+  \ifodd\value{gtalt}\colorlet{gtcur}{\gtcolor!55}\else\colorlet{gtcur}{\gtcolor}\fi
+  \node[gtb, anchor=west] at (0.1,\gtym) {#1};
+  \node[gtt, anchor=west] at (\gtIdW,\gtym) {#2};
+  \node[gtt] at ({\gtX-\gtDurW/2},\gtym) {\ifnum#3=#4 #3\else #3--#4\fi};
+  \foreach \w in {#3,...,#4}
+    \fill[gtcur] ({\gtX+(\w-1)*\gtWeekW+0.015},{\gtyt-0.04})
+      rectangle ({\gtX+\w*\gtWeekW-0.015},{\gtyb+0.04});
+  \stepcounter{gtrow}}
+\newcommand{\gtgrid}{%
+  \gtsety
+  \begin{scope}[on background layer]
+    % đường ngang giữa các hàng
+    \foreach \r in {2,...,\thegtrow}
+      \draw[black!18] (0,{-\r*\gtRowH}) -- (\gtEnd,{-\r*\gtRowH});
+    % đường dọc giữa các tuần
+    \foreach \w in {1,...,\gtWeeks}
+      \draw[black!18] ({\gtX+\w*\gtWeekW},{-\gtRowH}) -- ({\gtX+\w*\gtWeekW},\gtyt);
+    % đường dọc ngăn cột ID | Deliverables | Weeks
+    \draw[black!18] (\gtIdW-0.1,{-\gtRowH}) -- (\gtIdW-0.1,\gtyt);
+    \draw[black!18] ({\gtX-\gtDurW},{-\gtRowH}) -- ({\gtX-\gtDurW},\gtyt);
+  \end{scope}
+  % ngăn phần chữ với lưới tuần, kẻ đậm dưới tiêu đề, khung ngoài
+  \draw[black!55] (\gtX,0) -- (\gtX,\gtyt);
+  \draw[line width=1pt] (0,{-2*\gtRowH}) -- (\gtEnd,{-2*\gtRowH});
+  \draw[line width=1pt] (0,{-3*\gtRowH}) -- (\gtEnd,{-3*\gtRowH});
+  \draw[black!70] (0,0) rectangle (\gtEnd,\gtyt);}

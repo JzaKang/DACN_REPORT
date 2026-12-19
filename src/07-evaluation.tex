@@ -1,9 +1,7 @@
 % !TeX root = ../main.tex
 \section{Evaluation}
 
-\subsection{Evaluation of the Itinerary Generation Flow}
-
-\subsubsection{Evaluation of Data Extraction}
+\subsection{Evaluation of Data Extraction}
 \label{sec:eval-extraction}
 
 This section evaluates Journie's first processing step: turning a traveler's free-text request into structured constraints
@@ -14,10 +12,10 @@ error here becomes a wrong itinerary. The goal is to choose the model and prompt
 deterministic post-processing adds.
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Experimental Setup and Scope}
+\subsubsection{Experimental Setup and Scope}
 \label{sec:eval-extraction-setup}
 
-\subparagraph{Configurations.}
+\paragraph{Configurations.}
 Four configurations were compared on the same test set:
 \begin{enumerate}
   \item \textbf{Gemini 3.5 Flash-Lite, baseline prompt.} Google's model through the Google AI Studio API, with the
@@ -33,7 +31,7 @@ retries or JSON repair. After the model answers, a deterministic post-processing
 recomputes the list of missing information from the extracted values; it changes no other field. Each answer is scored
 twice: as the raw model output and after post-processing.
 
-\subparagraph{Test Set.}
+\paragraph{Test Set.}
 The test set has 120 hand-written requests, 20 of each type: \emph{basic} (a few clear facts), \emph{multiple} (several
 requirements in one request), \emph{missing} (vague or incomplete requests), \emph{conflicting} (contradictory
 requirements), \emph{noisy} (typos, mixed languages, pasted text) and \emph{adversarial} (instructions that try to change
@@ -41,7 +39,7 @@ the task or the output). 86 requests contain Vietnamese, often mixed with Englis
 request has a complete gold answer, and relative dates such as ``tomorrow'' are resolved against a fixed date, 3 October
 2026. Each request was sent three times, giving 360 attempts per configuration.
 
-\subparagraph{Measures.}
+\paragraph{Measures.}
 \begin{itemize}
   \item \textbf{Exactly right} (main measure): every field, constraint atom, missing item and conflict equals the gold
         answer. A failed or invalid answer counts as wrong.
@@ -54,7 +52,7 @@ repeat the same request, 95\% confidence intervals are computed by resampling th
 samples).
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Overall Results}
+\subsubsection{Overall Results}
 \label{sec:eval-extraction-results}
 
 Table~\ref{tab:extraction-overview} summarizes the results and Figure~\ref{fig:extraction-exact} compares the
@@ -104,7 +102,7 @@ configurations before and after post-processing.
         answers (64--68\%) are much lower than the per-item scores (above 90\% for Gemini).
 \end{itemize}
 
-\subparagraph{Detailed Measures.}
+\paragraph{Detailed Measures.}
 Table~\ref{tab:extraction-detail} lists the remaining measures for each configuration.
 
 \begin{table}[H]
@@ -141,7 +139,7 @@ Table~\ref{tab:extraction-detail} lists the remaining measures for each configur
   \end{tabularx}
 \end{table}
 
-\subparagraph{Invalid Answers of the Cloud Gemma Model.}
+\paragraph{Invalid Answers of the Cloud Gemma Model.}
 Table~\ref{tab:extraction-gemma-invalid} lists why the cloud Gemma 26B answers were invalid. Removing the trailing fence
 makes all 174 answers of the first group parseable; whether they would then pass the schema was not measured.
 
@@ -162,14 +160,14 @@ makes all 174 answers of the first group parseable; whether they would then pass
   \end{tabularx}
 \end{table}
 
-\subparagraph{Repeatability.}
+\paragraph{Repeatability.}
 Although the temperature was 0, the same request did not always give the same answer. Gemini returned an identical valid
 answer in all three attempts for 71 of the 120 requests (74 with the reinforced prompt), the local Gemma model for 101.
 After post-processing, Gemini with the baseline prompt was exactly right in all three attempts for 69 requests, in none
 for 38, and in one or two for 13.
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Results by Request Type}
+\subsubsection{Results by Request Type}
 \label{sec:eval-extraction-types}
 
 Figure~\ref{fig:extraction-types} breaks the exact answers of the two Gemini configurations down by request type.
@@ -192,7 +190,7 @@ Figure~\ref{fig:extraction-types} breaks the exact answers of the two Gemini con
 \end{itemize}
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Representative Cases and Error Analysis}
+\subsubsection{Representative Cases and Error Analysis}
 \label{sec:eval-extraction-cases}
 
 The following requests show typical results of Gemini 3.5 Flash-Lite with the baseline prompt. Each result held in all
@@ -223,7 +221,7 @@ least 1 million VND''), destination names written without Vietnamese diacritics 
 them following an instruction in the request).
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Strengths}
+\subsubsection{Strengths}
 \label{sec:eval-extraction-strengths}
 
 \begin{itemize}
@@ -245,7 +243,7 @@ them following an instruction in the request).
 \end{itemize}
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Limitations}
+\subsubsection{Limitations}
 \label{sec:eval-extraction-limitations}
 
 \begin{itemize}
@@ -263,7 +261,7 @@ them following an instruction in the request).
 \end{itemize}
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Future Improvements}
+\subsubsection{Future Improvements}
 \label{sec:eval-extraction-improvements}
 
 \begin{itemize}
@@ -279,7 +277,7 @@ them following an instruction in the request).
 \end{itemize}
 
 % -------------------------------------------------------------------------------------
-\subsubsubsection{Summary}
+\subsubsection{Summary}
 \label{sec:eval-extraction-summary}
 
 The evaluation supports the design of the extraction step. Gemini 3.5 Flash-Lite with schema-constrained output gives
@@ -288,7 +286,7 @@ Deterministic post-processing adds about 9 points of exact answers without break
 specific and repeatable (derived end dates, minimum budgets, injected values), so they can be targeted with further
 deterministic checks.
 
-\subparagraph{Data and Reproduction.}
+\paragraph{Data and Reproduction.}
 The analysis uses the saved runs of the extraction benchmark in the \texttt{journie-data} repository
 (\texttt{src/journie-llm}): \texttt{data/run1} (baseline prompt, three models, 3--4 October 2026),
 \texttt{data/run1-processing} (the same answers after post-processing, recomputed offline) and \texttt{data/run2}
@@ -302,6 +300,254 @@ uv run --with 'matplotlib>=3.8,<4' python docs/evaluation/make_evaluation.py
 }
 The script recomputes every number from the saved answers, checks 104 values against the benchmark's own summary files,
 and writes \texttt{docs/evaluation/metrics.json} and the two figures (PNG and PDF).
+
+% -------------------------------------------------------------------------------------
+\subsection{Retrieval Evaluation}
+\label{sec:eval-retrieval}
+
+After extraction, the itinerary generation flow has two core stages: retrieval, which
+selects the candidate places, and routing, which turns them into a day-by-day schedule. Each
+stage is evaluated on its own, against a baseline, so that errors of one stage do not
+hide or cause errors in the other. The goal is to measure how much the proposed design improves
+the correctness of the results (hard constraints) and their quality (soft constraints) on the
+same set of test cases.
+
+\subsubsection{Experimental Setup and Scope}
+To keep the comparison fair, both methods run on the same PostgreSQL database, the same test
+cases and the same fixed random seed. They differ only in the semantic search step.
+
+\noindent\textbf{Definition and configuration of the compared methods:}
+\begin{enumerate}
+  \item \textbf{Full-text retrieval (Baseline):}
+  \begin{itemize}
+    \item \textit{Configuration:} the retrieval pipeline without the semantic step. Places are
+    found through name resolution, the mapping of interests to categories and cuisines, and
+    accent-aware full-text search on names and descriptions.
+    \item \textit{Execution context:} a free-text wish is matched only when its words appear in
+    the data, so a wish described in other words returns few or no places.
+  \end{itemize}
+  \item \textbf{Hybrid retrieval (Journie):}
+  \begin{itemize}
+    \item \textit{Configuration:} the complete pipeline described in the design chapter. It
+    keeps all the steps of the baseline and adds semantic search over Gemini embeddings stored
+    in pgvector, with the similarity threshold $\tau = 0.65$.
+    \item \textit{Execution context:} a wish such as ``a place with a nice sunset view'' is also
+    matched by meaning, so places whose descriptions use other words can still be found. The
+    ranking then combines both kinds of evidence with the scoring function.
+  \end{itemize}
+\end{enumerate}
+
+\noindent\textbf{Scope:} the evaluation uses 92 hand-written test cases over five destinations
+(60 in Ho Chi Minh City, 12 in Hanoi, 11 in Da Nang, 8 in Hue and 1 in Da Lat). They cover
+place names, interests and keywords, opening hours, places to avoid, free-text wishes, drinks
+and nightlife, and unsupported destinations. The input of each case is a hand-written
+extraction rather than Gemini output, so every failure is a retrieval failure. The evaluation
+is divided into two groups:
+\begin{itemize}
+  \item \textbf{Constraint checks:} each case defines checks that its result must pass, such as
+  the categories or places expected among the first $k$ items, a minimum number of matches,
+  and a \texttt{must\_not\_contain} list of places that must never appear (for example, a bar
+  for a children's wish). Nine cases also check that a place name is resolved to the correct
+  place.
+  \item \textbf{Ranking quality:} 24 cases (25 result sections) have graded relevance labels
+  built by pooling~\cite{voorhees2005trec}. The first 10 places of each section were judged on
+  a scale of 0 to 2 (2: clearly relevant, 1: partly relevant, 0: not relevant), 238 places in
+  total. Quality is measured with Precision@5 (P@5) and
+  nDCG@5~\cite{jarvelin2002ndcg}.
+\end{itemize}
+
+\subsubsection{Constraint Check Results}
+Table~\ref{tab:eval_retrieval} compares the two methods on the 92 test cases.
+
+\begin{table}[H]
+\centering
+\caption{Comparison between full-text and hybrid retrieval ($n = 92$)}
+\label{tab:eval_retrieval}
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}
+\toprule
+\textbf{Criterion} & \textbf{Full-text (Baseline)} & \textbf{Hybrid (Journie)} \\
+\midrule
+Cases passing all checks & 79/92 (85.9\%) & 89/92 (96.7\%) \\
+Name resolution accuracy & 9/9 & 9/9 \\
+\texttt{must\_not\_contain} violations & 0 & 0 \\
+Share of famous places on the first page (top 6) & 0.081 & 0.084 \\
+Distinct wards on the first page (top 6) & 3.54 & 3.57 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Free-text wishes:} the baseline fails 13 cases, almost all of them wishes
+  described in the traveller's own words, such as rooftop bars, craft beer, places for
+  children, a quiet café, a sunset view, war history, seafood by the sea or exploring the old capital of Hue. Semantic search fixes 11 of them, raising the pass rate from 85.9\% to 96.7\%.
+  \item \textbf{Remaining failures:} two cases fail with both methods. A drinking request in
+  Hanoi places only one of the expected \textit{bia hoi} venues in the top six, and a
+  live-music request in Ho Chi Minh City finds two matching places where three are expected.
+  One case fails only with the hybrid method: a ``quiet'' wish in Hue brings a bar onto the
+  first page, because no Hue description in the data mentions quietness.
+  \item \textbf{Safety and diversity:} neither method returns a place from a
+  \texttt{must\_not\_contain} list, and both resolve all nine place names correctly. The
+  share of famous places and the spread across wards stay almost the same, so the semantic
+  step improves recall without pushing the same well-known places to the top.
+\end{itemize}
+
+\subsubsection{Ranking Quality Results}
+Over the 25 judged sections, the hybrid retrieval reaches a mean P@5 of 0.960 and a mean
+nDCG@5 of 0.792, and every section has at least one relevant place in its top five. The high
+P@5 shows that almost all of the first five suggestions are relevant. The lower nDCG@5 shows
+that the most relevant places (grade 2) are not always ranked first. The labels were taken from
+the results of the hybrid method, so they are not used to score the baseline, whose unjudged
+places would count as not relevant.
+
+\noindent\textbf{Typical cases:}
+\begin{itemize}
+  \item \textbf{Sunset view (P@5 = 1.00):} the wish ``a place with a nice view to watch the
+  sunset'' returns four rooftop bars with a city view, such as Chang Vang Rooftop and Twilight
+  Sky Bar, found by the meaning of the request rather than by its words.
+  \item \textbf{War history (P@5 = 1.00):} the interest ``war history'' returns the War
+  Remnants Museum, the Ho Chi Minh Campaign Museum and two other history museums, all judged
+  clearly relevant.
+\end{itemize}
+
+\noindent\textbf{Observed limitations:} the weakest results come from noisy data rather than from the
+ranking. The keyword ``banh mi'' reaches only P@5 = 0.60 because the \textit{sandwich} tag is
+also attached to a Western fast-food restaurant and to cafés. In the seafood case, a Chinese
+eatery tagged \textit{seafood} appears in the top five. A wish for places for children brings a
+nightlife venue to rank five through semantic similarity.
+
+\subsubsection{Summary}
+The experiment shows that the hybrid design is effective. Adding semantic search to the
+structured and full-text steps raises the share of passing cases from 85.9\% to 96.7\%, mainly
+on free-text wishes, without any violation of the places to avoid and without reducing the
+diversity of the results. On the judged sections, almost all of the first five suggestions are
+relevant (P@5 = 0.960). The remaining errors point to the quality of tags and descriptions in
+the place data, which is the main direction for further improvement.
+
+% ------------------------------------------------------------------------------------------
+\subsection{Routing Evaluation}
+\label{sec:eval-routing}
+
+\subsubsection{Experimental Setup and Scope}
+Both methods solve the same TOPTW instances with the same 6-second time limit as the
+production service. Every solution is re-checked by the independent validator used in
+production, which checks time windows, opening hours and day lengths. Each run uses one
+process on a desktop Intel CPU.
+
+\noindent\textbf{Definition and configuration of the compared methods:}
+\begin{enumerate}
+  \item \textbf{OR-Tools routing solver (Baseline)~\cite{ortools_routing}:}
+  \begin{itemize}
+    \item \textit{Configuration:} the TOPTW is modelled as a prize-collecting vehicle routing
+    problem with time windows. Each place is optional, with a drop penalty proportional to its
+    score, so the solver maximises the collected score first and minimises travel time second.
+    The first solution is built by parallel cheapest insertion and then improved by Guided
+    Local Search.
+    \item \textit{Execution context:} the solver is deterministic, so each case is run once.
+  \end{itemize}
+  \item \textbf{Iterated Local Search (Journie)~\cite{vansteenwegen2009ils}:}
+  \begin{itemize}
+    \item \textit{Configuration:} the planner described in the design chapter. It inserts
+    places by the ratio $\text{score}^2/\text{shift}$, removes consecutive stops in a shake
+    step to escape local optima, and restarts from the best solution after a long period
+    without improvement.
+    \item \textit{Execution context:} the search is randomised, so each case is run with 10
+    different seeds and the results are averaged.
+  \end{itemize}
+\end{enumerate}
+
+\noindent\textbf{Scope:} the evaluation is divided into two groups:
+\begin{itemize}
+  \item \textbf{Benchmark instances:} the KU Leuven TOPTW benchmark, derived from the
+  Solomon and Cordeau vehicle routing instances. The INST-M set has 76 instances solved with
+  $m = 1$ to 4 tours (304 cases) and is compared with the best known values collected from the
+  KU Leuven results and Gunawan et al.~\cite{gunawan2017welltuned}. The OPT set has 66
+  instances in which visiting every customer is optimal. In total, 4,070 runs were made
+  (3,700 with ILS and 370 with OR-Tools). Quality is measured by the gap
+  $(\text{ref} - \text{score})/\text{ref}$ to the reference value, at the time limit and after
+  1 and 3 seconds.
+  \item \textbf{Ho Chi Minh City trips:} 10 trips built from the Journie place data around Ben
+  Thanh, Thao Dien and Cho Lon, with 30 to 120 candidate places within 8\,km and 1 to 3 days
+  (110 runs). Unlike the benchmark, they start from the traveller's location rather than a
+  place, have several opening windows per day and hours that change by weekday, and use the
+  walk-or-ride travel rule. Since no optimum is known, the collected scores of the two solvers
+  are compared, with the total score of all candidates as an upper bound.
+\end{itemize}
+
+\subsubsection{Feasibility Results}
+All 4,180 solutions of both solvers pass the validator: no visit starts outside its time
+window, and no tour exceeds the length of its day. No solution exceeds a proven optimum, which
+confirms that the model of the problem is correct. Table~\ref{tab:eval_routing} summarises the
+results on the benchmark.
+
+\begin{table}[H]
+\centering
+\caption{Comparison between OR-Tools and ILS on the KU Leuven benchmark}
+\label{tab:eval_routing}
+\begin{tabularx}{\textwidth}{@{}Ycc@{}}
+\toprule
+\textbf{Criterion} & \textbf{OR-Tools (Baseline)} & \textbf{ILS (Journie)} \\
+\midrule
+Feasible solutions & 100\% & 100\% \\
+Average gap, INST-M (304 cases) & 10.01\% & 2.90\% \\
+Average gap, OPT (66 cases) & 0.68\% & 2.73\% \\
+Average gap after 1\,s / 3\,s, INST-M & 12.05\% / 10.53\% & 5.62\% / 3.47\% \\
+Cases reaching the reference value, INST-M & 81 & 121 \\
+Average time to the best solution, INST-M & 1.75\,s & 1.96\,s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Solution Quality Results}
+\begin{itemize}
+  \item \textbf{INST-M:} ILS reduces the average gap from 10.01\% to 2.90\% and reaches the
+  reference value in 121 cases against 81. The difference is largest on the r1, rc1 and pr
+  families, where OR-Tools stays 13\% to 20\% below the reference while ILS stays within
+  8.3\%. On the clustered c1 and c2 families, both solvers are within 1\% of the reference.
+  \item \textbf{OPT:} OR-Tools performs better (0.68\% against 2.73\%), mostly on the pr01--10
+  family. In these instances every customer can be visited, so the problem is closer to vehicle
+  routing, which OR-Tools is built for. Journie's trips have more candidate places than the
+  available time, so the selection of places matters, as in INST-M.
+  \item \textbf{Speed:} after only 1 second, ILS is already closer to the reference (5.62\%)
+  than OR-Tools at the full time limit (10.01\%). A good itinerary is therefore available well
+  within the 6-second budget of a request.
+\end{itemize}
+
+On the Ho Chi Minh City trips (Table~\ref{tab:eval_routing_hcmc}), ILS collects a higher score
+than OR-Tools on all 10 trips, by 6.0\% on average (from 1.3\% to 20.1\%). Even its worst
+seed beats OR-Tools on every trip. The largest margin is on the two-day trip from Ben Thanh
+with 118 candidates (203 against 169).
+
+\begin{table}[H]
+\centering
+\caption{Collected score on the Ho Chi Minh City trips (ILS: mean of 10 seeds, best in
+brackets)}
+\label{tab:eval_routing_hcmc}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Start area} & \textbf{Places} & \textbf{Days} & \textbf{OR-Tools} &
+  \textbf{ILS} & \textbf{Upper bound} \\
+\midrule
+Ben Thanh & 30 & 1 & 92 & 97.0 (97) & 168 \\
+Ben Thanh & 30 & 2 & 150 & 152.0 (152) & 168 \\
+Ben Thanh & 59 & 1 & 103 & 108.0 (108) & 312 \\
+Ben Thanh & 60 & 2 & 180 & 186.2 (187) & 318 \\
+Ben Thanh & 118 & 2 & 169 & 203.0 (203) & 549 \\
+Ben Thanh & 118 & 3 & 250 & 275.1 (276) & 549 \\
+Thao Dien & 60 & 2 & 174 & 176.4 (177) & 312 \\
+Thao Dien & 119 & 3 & 253 & 265.4 (266) & 521 \\
+Cho Lon & 59 & 1 & 102 & 107.0 (107) & 298 \\
+Cho Lon & 118 & 3 & 268 & 278.3 (279) & 532 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Summary}
+The experiment confirms the choice of ILS for the routing stage. Both solvers always return
+feasible itineraries, but ILS collects more score on the instances that resemble Journie's
+problem: its average gap on INST-M is 3.5 times smaller than that of OR-Tools, and it wins on
+every Ho Chi Minh City trip. OR-Tools remains better when every place can be visited, a case
+that rarely occurs when a traveller has more wishes than time. Since ILS also reaches a good
+solution within the first second, it fits the response time of an interactive planner.
 
 % ---------------------------------------------------------------------
 % \subsubsection{Experimental Setup and Scope}
